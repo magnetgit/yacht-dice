@@ -845,6 +845,7 @@ button.chip:hover{border-color:var(--accent)}
   .a-create:not(.open) .field{display:none}
   #createOpts{display:inline-flex}
 }
+.plabel{margin:0;font-size:13.5px;font-weight:700;color:var(--ink2)}
 </style>
 </head>
 <body>
@@ -1090,6 +1091,7 @@ button.chip:hover{border-color:var(--accent)}
           <label><input type="radio" name="recperiod" value="month"><span>이번 달</span></label>
           <label><input type="radio" name="recperiod" value="year"><span>올해</span></label>
         </div>
+        <p class="plabel" id="recLabel"></p>
         <div id="recBody"><p class="note">불러오는 중…</p></div>
         <p class="note" style="margin:0">각자 최고 점수로 줄 세운 상위 10명이에요. 점수가 같으면 먼저 낸 사람이 앞서요. 이름을 누르면 프로필이 열려요.</p>
       </div>
@@ -1101,6 +1103,7 @@ button.chip:hover{border-color:var(--accent)}
         <label><input type="radio" name="rperiod" value="year"><span>올해</span></label>
         <label><input type="radio" name="rperiod" value="all"><span>전체</span></label>
       </div>
+      <p class="plabel" id="rLabel"></p>
       <div id="ranksBody"></div>
       <p class="note" style="margin:0">1등 횟수로 순위를 매기고, 같으면 평균 등수가 더 좋은 사람이 앞서요. 로그인한 참가자가 2명 이상인 온라인 판만 기록돼요.</p>
       </div>
@@ -3472,12 +3475,25 @@ function recNote(){
     :st==="none"?"게임 시작 뒤에 로그인해서 이번 판은 기록되지 않았어요.":"";
 }
 // rankings
+/* Which day / week / month / year a ranking tab covers, in Korean time (weeks start on Monday, as
+   the database counts them). A week belongs to the month its Thursday falls in, so the week of
+   Dec 29 ~ Jan 4 is "1월 1주차"; its number counts the Thursdays of that month. */
+function periodLabel(p){
+  const k=new Date(Date.now()+9*3600e3),D=(d,o)=>new Date(Date.UTC(d.getUTCFullYear(),d.getUTCMonth(),d.getUTCDate()+o));
+  const md=d=>`${d.getUTCMonth()+1}.${d.getUTCDate()}`,day="일월화수목금토"[k.getUTCDay()];
+  if(p==="day")return`${k.getUTCMonth()+1}월 ${k.getUTCDate()}일 (${day}) 기록이에요.`;
+  if(p==="week"){const mon=D(k,-((k.getUTCDay()+6)%7)),thu=D(mon,3),sun=D(mon,6),n=Math.ceil(thu.getUTCDate()/7);
+    return`${thu.getUTCMonth()+1}월 ${n}주차 · ${md(mon)} ~ ${md(sun)} 기록이에요.`}
+  if(p==="month")return`${k.getUTCFullYear()}년 ${k.getUTCMonth()+1}월 기록이에요.`;
+  if(p==="year")return`${k.getUTCFullYear()}년 기록이에요.`;
+  return"처음부터 지금까지의 기록이에요.";
+}
 let rPeriod="week",rMode="best";
 function openRanks(m){if(m)rMode=m;$("ranks").hidden=false;setRMode(rMode)}
 function setRMode(m){rMode=m;document.querySelectorAll("#rMode [data-rmode]").forEach(b=>b.setAttribute("aria-selected",String(b.dataset.rmode===m)));
   $("rBest").hidden=m!=="best";$("rWins").hidden=m!=="wins";if(m==="best")loadRec(recPeriod);else loadRanks(rPeriod)}
 async function loadRanks(p){
-  rPeriod=p;document.querySelectorAll("#rTabs input").forEach(i=>i.checked=i.value===p);
+  rPeriod=p;document.querySelectorAll("#rTabs input").forEach(i=>i.checked=i.value===p);$("rLabel").textContent=periodLabel(p);
   const body=$("ranksBody");
   if(!ACC.sb){body.innerHTML='<p class="note">전적 서버에 연결하지 못했어요.</p>';return}
   body.innerHTML='<p class="note">불러오는 중…</p>';
@@ -3502,7 +3518,7 @@ function shortWhen(s,period){const d=new Date(s);return period==="day"?`${p2(d.g
 let recPeriod="week",recSeq=0,recData=null;
 let refreshT=0;function refreshNames(){clearTimeout(refreshT);refreshT=setTimeout(()=>{document.querySelectorAll(".plink[data-prof]").forEach(b=>{if(b.dataset.raw)return;const lk=lookOfUid(b.dataset.prof),h=nickHTML(b.textContent,lk);if(b.innerHTML!==h)b.innerHTML=h})},50)}
 async function loadRec(p){
-  recPeriod=p;document.querySelectorAll("#recTabs input").forEach(i=>i.checked=i.value===p);
+  recPeriod=p;document.querySelectorAll("#recTabs input").forEach(i=>i.checked=i.value===p);$("recLabel").textContent=periodLabel(p);
   const body=$("recBody"),seq=++recSeq;
   if(!ACC.sb){body.innerHTML='<p class="note">전적 서버에 연결하지 못했어요.</p>';return}
   if(!body.querySelector("table"))body.innerHTML='<p class="note">불러오는 중…</p>';
@@ -4099,6 +4115,8 @@ $("feedbackBtn").onclick=()=>openBoard("feedback");
    One line on the start screen shows the newest version ("2026.11.25 ver 1.6 업데이트 공지");
    clicking it lists what changed, newest first. Add an entry at the top for every release. */
 const CHANGELOG=[
+  {ver:"2.20",time:"11:20",date:"2026.11.29",items:[
+    "순위 창에 어느 기간의 기록인지 보여 줘요. 오늘은 '11월 29일 (일)', 이번 주는 '11월 4주차 · 11.23 ~ 11.29', 이번 달은 '2026년 11월', 올해는 '2026년'처럼 나와요."]},
   {ver:"2.19",time:"10:57",date:"2026.11.29",items:[
     "원카드가 생겼어요! 시작 화면 위쪽 링크나 게임 고르기 페이지에서 갈 수 있어요. 같은 아이디로 로그인되고 포인트도 함께 써요.",
     "포인트 내역에 원카드에서 모은 포인트도 함께 보여요. 업적은 게임마다 따로 보여요.",
@@ -4636,7 +4654,7 @@ $("netErr").hidden=netReady();
 renderRooms();dirStart();
 // New-version notice: every few minutes, compare our version with the one now on the site.
 // (Reloading mid-game is safe: the page rejoins the table and keeps the scores.)
-const APP_VER="2026-11-29b";
+const APP_VER="2026-11-29c";
 // version.txt (a few bytes, written on every deploy) instead of downloading the whole page
 function checkVersion(){
   if(!/^https?:$/.test(location.protocol)||document.hidden)return;
