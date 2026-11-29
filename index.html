@@ -846,6 +846,11 @@ button.chip:hover{border-color:var(--accent)}
   #createOpts{display:inline-flex}
 }
 .plabel{margin:0;font-size:13.5px;font-weight:700;color:var(--ink2)}
+.vlist{list-style:none;margin:0 0 10px;padding:0;display:grid;grid-template-columns:repeat(auto-fill,minmax(210px,1fr));gap:6px}
+.vlist li{display:flex;align-items:center;gap:8px;padding:8px 10px;border:1px solid var(--line);border-radius:12px;background:var(--panel2)}
+.vlist li.on{border-color:var(--accent);background:color-mix(in srgb,var(--accent) 8%,var(--panel2))}
+.vlist label{flex:1;display:flex;align-items:center;gap:8px;cursor:pointer;font-weight:600}
+.ttson{display:flex;align-items:center;gap:8px;flex-wrap:wrap;font-weight:600}
 </style>
 </head>
 <body>
@@ -1916,6 +1921,7 @@ function attach(t){
   T=t;
   T.onPeers(onPeers,onLost);
   T.presence({name:myName,ready:myReady,game:G,cid:myCid,board:myBoard,chat:chat.mine,spec:mySpec,uid:ACC.uid}).catch(()=>{});
+  ttsAnnounce();
 }
 let tablePw="",newRoom=null,joining=false;
 // Returns "ok" or an error code. restoreG: reopen this code myself with my saved copy of the game.
@@ -3917,7 +3923,7 @@ async function openProfile(uid){
     const lose=d.games-d.wins,best=top[0];
     const felt=lk&&lk.felt,fa=felt&&hex(felt.a,null),fb=felt&&hex(felt.b,null);
     const rate=d.games?Math.round(d.wins/d.games*100):null;
-    const tabs=[["rec","전적"],["ach","업적"]].concat(mine?[["prac","연습"],["pts","포인트"]]:[]);
+    const tabs=[["rec","전적"],["ach","업적"]].concat(mine?[["prac","연습"],["pts","포인트"],["voice","목소리"]]:[]);
     body.innerHTML=`<div class="pcard" style="${fa&&fb?`--pa:${fa};--pb:${fb}`:""}">
         <span class="pav" aria-hidden="true">${esc([...(d.name||"?")][0]||"?")}</span>
         <div class="pid"><b>${nickHTML(d.name,lk)}${medalHTML(d.wins)}${adminTag(d.id)}</b>${titleHTML(lk)?`<div>${titleHTML(lk)}</div>`:""}
@@ -3934,11 +3940,13 @@ async function openProfile(uid){
       </section>
       <section class="ppane" data-pane="ach" hidden><p class="note">업적 불러오는 중…</p></section>
       ${mine?`<section class="ppane" data-pane="prac" hidden>${practiceHTML(pr)}</section>
-      <section class="ppane" data-pane="pts" hidden><h3>포인트</h3><div class="pts">${ptsHTML(pt)}</div><button class="btn small" type="button" id="profShop">꾸미기 상점 열기</button></section>`:""}`;
+      <section class="ppane" data-pane="pts" hidden><h3>포인트</h3><div class="pts">${ptsHTML(pt)}</div><button class="btn small" type="button" id="profShop">꾸미기 상점 열기</button></section>
+      <section class="ppane" data-pane="voice" hidden>${voicePaneHTML()}</section>`:""}`;
     body.querySelector(".ptabs").addEventListener("click",e=>{const b=e.target.closest("[data-ptab]");if(!b)return;
       body.querySelectorAll("[data-ptab]").forEach(x=>x.setAttribute("aria-selected",String(x===b)));
       body.querySelectorAll(".ppane").forEach(x=>x.hidden=x.dataset.pane!==b.dataset.ptab)});
     const ps=$("profShop");if(ps)ps.onclick=()=>{$("prof").hidden=true;openShop()};
+    wireVoicePane(body);
     achSection(d.id,mine).then(h=>{if(seq===profSeq){const a=body.querySelector('[data-pane="ach"]');if(a)a.innerHTML=h;const n=/업적 (\d+)/.exec(h);const t=body.querySelector('[data-ptab="ach"]');if(n&&t)t.textContent="업적 "+n[1]}});
     if(!mine){const rb=document.createElement("button");rb.className="btn ghost small repb";rb.type="button";rb.textContent="이 사람 신고하기";rb.style.alignSelf="flex-start";rb.onclick=()=>openReport({uid:d.id,name:d.name+" (@"+d.username+")"});body.appendChild(rb)}
   }catch(e){if(seq===profSeq)body.innerHTML='<p class="note">프로필을 불러오지 못했어요. 잠시 후 다시 해 주세요.</p>'}
@@ -4115,6 +4123,10 @@ $("feedbackBtn").onclick=()=>openBoard("feedback");
    One line on the start screen shows the newest version ("2026.11.25 ver 1.6 업데이트 공지");
    clicking it lists what changed, newest first. Add an entry at the top for every release. */
 const CHANGELOG=[
+  {ver:"2.21",time:"16:11",date:"2026.11.29",items:[
+    "방 채팅을 소리 내어 읽어 줘요. 마이페이지의 '목소리' 탭에서 내 목소리(기본, 낮고 굵은, 높고 맑은, 빠른, 느긋한, 아나운서, 아이, 할아버지, 로봇)를 고르면, 내가 쓴 채팅이 다른 사람에게 그 목소리로 들려요. 목소리는 계정에 저장돼서 요트 다이스와 원카드에서 똑같아요.",
+    "읽어 주기를 듣기 싫으면 마이페이지 '목소리' 탭에서 끌 수 있어요(이 기기에서만). 소리가 꺼져 있으면 읽지 않아요.",
+    "방 채팅에도 라운지처럼 링크·전화번호·광고 문구를 막고, 같은 말을 연달아 보내지 못하게 했어요. 욕설은 가려지고 읽어 줄 때도 빠져요."]},
   {ver:"2.20",time:"11:20",date:"2026.11.29",items:[
     "순위 창에 어느 기간의 기록인지 보여 줘요. 오늘은 '11월 29일 (일)', 이번 주는 '11월 4주차 · 11.23 ~ 11.29', 이번 달은 '2026년 11월', 올해는 '2026년'처럼 나와요."]},
   {ver:"2.19",time:"10:57",date:"2026.11.29",items:[
@@ -4545,6 +4557,75 @@ function chatReset(c){
 function chatSave(){if(chat.code)tabStore.set("yd-chat-"+chat.code,JSON.stringify(chat.log.slice(-150)))}
 function chatClear(){if(chat.code)tabStore.del("yd-chat-"+chat.code);chat.code=null;chat.mine=[];chat.log=[];chat.seen=new Set();$("chatFeed").innerHTML="";$("chatHist").hidden=true}
 const validMsg=m=>m&&typeof m==="object"&&typeof m.id==="string"&&/^[a-z0-9]{4,16}$/.test(m.id)&&typeof m.x==="string"&&m.x.length>0&&m.x.length<=100&&typeof m.t==="number"&&isFinite(m.t);
+/* ---------- chat read aloud (TTS) ----------
+   Each member picks a voice in 마이페이지; it is saved with the account (same in both games and on
+   every device) and travels in the room presence ("tv"), so everyone hears that person's chat lines
+   in it. Devices have different voices, so a voice here is a pitch, a speed and a preference for a
+   lower or higher Korean voice; each device does its best with what it has. */
+const TTS_V={
+  basic:{n:"기본",p:1,r:1},
+  low:{n:"낮고 굵은 목소리",p:.6,r:.95,g:"m"},
+  high:{n:"높고 맑은 목소리",p:1.45,r:1.05,g:"f"},
+  fast:{n:"빠른 말투",p:1.05,r:1.45},
+  slow:{n:"느긋한 말투",p:.95,r:.78},
+  anchor:{n:"아나운서",p:1,r:1.12,g:"f"},
+  kid:{n:"아이",p:1.9,r:1.15,g:"f"},
+  grandpa:{n:"할아버지",p:.45,r:.8,g:"m"},
+  robot:{n:"로봇",p:.1,r:1.05}};
+const TTS={on:store.get("yd-chattts")!=="off",mine:TTS_V[store.get("yd-ttsv")]?store.get("yd-ttsv"):"basic",q:0,acct:null};
+const ttsOK="speechSynthesis" in window;
+function ttsVoices(){if(!ttsOK)return[];try{return speechSynthesis.getVoices().filter(x=>/^ko/i.test(x.lang))}catch(e){return[]}}
+const TTS_MALE=/injoon|hyunsu|minjun|bongjin|gookmin|jimin|male|남성|남자/i;
+function ttsPickVoice(g){
+  const vs=ttsVoices();if(!vs.length)return null;
+  const sc=x=>(/natural|neural/i.test(x.name)?8:0)+(/premium|enhanced|향상|고품질/i.test(x.name)?6:0)+(/online/i.test(x.name)?3:0)+(/google/i.test(x.name)?2:0);
+  const m=vs.filter(x=>TTS_MALE.test(x.name)),f=vs.filter(x=>!TTS_MALE.test(x.name));
+  const pool=(g==="m"&&m.length?m:g==="f"&&f.length?f:vs).slice().sort((a,b)=>sc(b)-sc(a));
+  return pool[0];
+}
+function ttsText(x){return String(x||"").replace(/https?:\/\/\S+/gi,"링크").replace(/\*{2,}/g," ").replace(/(.)\1{3,}/g,"$1$1$1").slice(0,80)}
+// say a chat line (force: preview in 마이페이지 even when reading is off)
+function ttsSay(text,key,force){
+  if(!ttsOK)return;
+  if(!force&&(!TTS.on||!S.on||S.vol<=0))return;
+  const pr=TTS_V[key]||TTS_V.basic,t=ttsText(text);if(!t.trim())return;
+  try{
+    if(TTS.q>=3){speechSynthesis.cancel();TTS.q=0}   // a busy chat: skip ahead rather than fall behind
+    const u=new SpeechSynthesisUtterance(t);u.lang="ko-KR";u.pitch=pr.p;u.rate=pr.r;u.volume=Math.min(1,Math.max(.1,force?Math.max(.5,S.vol):S.vol));
+    const v=ttsPickVoice(pr.g);if(v)u.voice=v;
+    TTS.q++;u.onend=u.onerror=()=>{TTS.q=Math.max(0,TTS.q-1)};
+    speechSynthesis.speak(u);
+  }catch(e){}
+}
+function ttsAnnounce(){if(typeof T!=="undefined"&&T)T.presence({tv:TTS.mine}).catch(()=>{})}
+// the account's voice: read once after logging in
+function ttsLoadAcct(){
+  if(!ACC.sb||!ACC.uid||TTS.acct===ACC.uid)return;TTS.acct=ACC.uid;
+  ACC.sb.from("profiles").select("tts_voice").eq("id",ACC.uid).single().then(({data})=>{
+    const v=data&&data.tts_voice;if(v&&TTS_V[v]&&v!==TTS.mine){TTS.mine=v;store.set("yd-ttsv",v);ttsAnnounce()}
+  },()=>{});
+}
+setInterval(ttsLoadAcct,3000);
+function ttsSet(v){
+  if(!TTS_V[v])return;TTS.mine=v;store.set("yd-ttsv",v);ttsAnnounce();
+  if(ACC.sb&&ACC.uid)ACC.sb.rpc("set_tts_voice",{v}).then(({error})=>{if(error)toast("목소리를 저장하지 못했어요. 이 기기에서만 바뀌었어요.")},()=>{});
+}
+// 마이페이지 tab
+function voicePaneHTML(){
+  return`<h3>내 목소리 <span class="lock">방 채팅을 읽어 줄 때 다른 사람에게 이 목소리로 들려요</span></h3>
+    <ul class="vlist">${Object.entries(TTS_V).map(([k,v])=>`<li class="${k===TTS.mine?"on":""}"><label><input type="radio" name="ttsv" value="${k}" ${k===TTS.mine?"checked":""}><span>${esc(v.n)}</span></label><button class="btn ghost small" type="button" data-ttstry="${k}">들어보기</button></li>`).join("")}</ul>
+    <label class="ttson"><input type="checkbox" id="ttsOn" ${TTS.on?"checked":""}> 방 채팅을 소리 내어 읽어 주기 <span class="note">(이 기기에서만, 소리가 켜져 있을 때)</span></label>
+    ${ttsOK?"":'<p class="note">이 브라우저는 읽어 주기를 지원하지 않아요.</p>'}`;
+}
+function wireVoicePane(root){
+  const pane=root.querySelector('[data-pane="voice"]');if(!pane)return;
+  pane.addEventListener("change",e=>{
+    if(e.target.name==="ttsv"){ttsSet(e.target.value);pane.querySelectorAll(".vlist li").forEach(li=>li.classList.toggle("on",li.querySelector("input").value===TTS.mine));ttsSay("안녕하세요, 제 목소리예요.",TTS.mine,true)}
+    else if(e.target.id==="ttsOn"){TTS.on=e.target.checked;store.set("yd-chattts",TTS.on?"on":"off");if(!TTS.on&&ttsOK)try{speechSynthesis.cancel()}catch(_){};toast(TTS.on?"방 채팅을 읽어 줘요.":"방 채팅을 읽어 주지 않아요.")}
+  });
+  pane.addEventListener("click",e=>{const b=e.target.closest("[data-ttstry]");if(b)ttsSay("안녕하세요, 이 목소리로 읽어 줄게요.",b.dataset.ttstry,true)});
+}
+
 function chatAdd(m,float){
   if(chat.seen.has(m.id))return;chat.seen.add(m.id);
   m.x=maskBad(m.x);m.name=maskBad(m.name);
@@ -4562,15 +4643,20 @@ function chatIngest(){
     const c=peerCid(p),list=p.presence&&p.presence.chat;
     if(!c||banned.has(c)||!Array.isArray(list))continue;
     for(const m of list.slice(-12))if(validMsg(m)&&!chat.seen.has(m.id)){
+      {const why=spamWhy(m.x);if(why&&why!=="abuse"){chat.seen.add(m.id);continue}}   // an older page may still send links: don't show them
       // float only fresh messages, and not the backlog we receive right after joining
       chatAdd({id:m.id,cid:c,name:peerName(p),t:m.t,x:m.x},chat.ready&&Date.now()-m.t<20000);
       if(chat.ready&&ready())blip(880,1320,.06,.07);
+      if(chat.ready&&Date.now()-m.t<20000)ttsSay(maskBad(m.x),p.presence.tv);   // read it out in the sender's voice
     }
   }
   chat.ready=true;
 }
 function chatSend(){
   const inp=$("chatInput"),raw=inp.value.replace(/\s+/g," ").trim().slice(0,100),x=maskBad(raw);
+  // same rules as the lounge: no links, phone numbers or ad words; the same line twice in a row is not sent
+  const why=raw&&spamWhy(raw);if(why&&why!=="abuse"){toast(SPAM_MSG[why]);return}
+  const last=chat.mine[chat.mine.length-1];if(last&&last.x===x&&Date.now()-last.t<15000){toast("같은 말을 연달아 보낼 수 없어요.");return}
   if(x!==raw)toast("욕설이나 비속어는 *로 가려서 보내요.");
   if(!x||mode!=="online"||!T)return;
   const now=Date.now();if(now-chat.lastSend<600)return;chat.lastSend=now;
@@ -4654,7 +4740,7 @@ $("netErr").hidden=netReady();
 renderRooms();dirStart();
 // New-version notice: every few minutes, compare our version with the one now on the site.
 // (Reloading mid-game is safe: the page rejoins the table and keeps the scores.)
-const APP_VER="2026-11-29c";
+const APP_VER="2026-11-29d";
 // version.txt (a few bytes, written on every deploy) instead of downloading the whole page
 function checkVersion(){
   if(!/^https?:$/.test(location.protocol)||document.hidden)return;
