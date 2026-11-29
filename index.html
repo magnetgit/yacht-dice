@@ -823,6 +823,28 @@ button.chip:hover{border-color:var(--accent)}
   #chatBar input,#chatBar .btn{height:34px}
   #chatFeed{bottom:calc(52px + env(safe-area-inset-bottom,0px))}
 }
+.homeback{margin:4px 0 0;font-size:13.5px}.homeback a{color:var(--accent);font-weight:700;text-decoration:none}.homeback a:hover{text-decoration:underline}
+
+/* phones: the start screen fits in far less scrolling (short hints hidden, room options folded) */
+#createOpts{display:none;margin-left:auto}
+@media (max-width:860px){
+  .home-grid{gap:10px;grid-template-areas:"me" "join" "create" "ai" "rooms" "lchat";margin-top:12px}
+  .home-grid .panel{padding:14px}
+  .home-grid .panel.stack{gap:10px}
+  .hero .lead{display:none}
+  .homelinks{margin-top:6px;flex-wrap:nowrap}
+  .homelinks .newsline{flex:0 1 auto;min-width:0;white-space:nowrap}
+  .homelinks .newsline .nt{min-width:0;overflow:hidden;text-overflow:ellipsis}
+  .homelinks .newsline.sm{flex:none}
+  .hero{padding-bottom:0}
+  .hero>div{min-width:0;flex:1 1 100%}
+  .a-ai>p.note,.rooms>p.note,.lchat>p.note{display:none}
+  .lcmsgs{height:130px}
+  .card-h h2{font-size:19px}
+  .card-h .ic{width:30px;height:30px}
+  .a-create:not(.open) .field{display:none}
+  #createOpts{display:inline-flex}
+}
 </style>
 </head>
 <body>
@@ -847,7 +869,7 @@ button.chip:hover{border-color:var(--accent)}
   <section id="home">
     <div class="hero">
       <div>
-        <p class="eyebrow">가입 없이 · 2~8명 · 모두 동시에</p>
+        <p class="eyebrow">가입 없이 · 2~8명 · 모두 동시에</p><p class="homeback"><a href="../">← 게임 고르기</a> · <a href="../onecard/">원카드도 있어요</a></p>
         <p class="lead">방을 만들고 코드나 링크를 보내면 끝이에요. 중간에 튕겨도 같은 코드로 들어오면 하던 데서 이어서 해요.</p>
         <div class="homelinks">
         <button id="newsBtn" class="newsline" type="button" aria-haspopup="dialog"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.1" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M3 11v2a1 1 0 0 0 1 1h2l5 4V6L6 10H4a1 1 0 0 0-1 1z"/><path d="M15.5 8.5a5 5 0 0 1 0 7M18.5 6a9 9 0 0 1 0 12"/></svg><span class="nt" id="newsText"></span><span class="nb" id="newsNew" hidden>NEW</span><span class="ar" aria-hidden="true">›</span></button>
@@ -876,7 +898,7 @@ button.chip:hover{border-color:var(--accent)}
           <button id="aiBtn" class="btn block" type="button">AI와 대결 시작</button>
         </div>
         <div class="panel stack a-create">
-          <div class="card-h"><span class="ic"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round"><path d="M12 5v14M5 12h14"/></svg></span><h2>방 만들기</h2></div>
+          <div class="card-h"><span class="ic"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round"><path d="M12 5v14M5 12h14"/></svg></span><h2>방 만들기</h2><button id="createOpts" class="btn ghost small" type="button" aria-expanded="false">설정 열기</button></div>
           <div class="field"><label for="roomTitle">방 이름</label><input id="roomTitle" type="text" maxlength="20" placeholder="비워 두면 '닉네임의 방'"></div>
           <div class="field"><span class="lbl">공개 설정</span>
             <div class="seg" role="radiogroup" aria-label="공개 설정">
@@ -3664,7 +3686,7 @@ function achShow(){
 }
 async function achSection(uid,mine){
   try{
-    if(!ACH.catalog){const r=await ACC.sb.from("achievements").select("id,name,descr,hidden,points,sort").order("sort");if(r.error)throw r.error;ACH.catalog=r.data||[]}
+    if(!ACH.catalog){const r=await ACC.sb.from("achievements").select("id,name,descr,hidden,points,sort").eq("game","yacht").order("sort");if(r.error)throw r.error;ACH.catalog=r.data||[]}
     const u=await ACC.sb.from("user_achievements").select("ach_id,at").eq("user_id",uid);if(u.error)throw u.error;
     const got=new Map((u.data||[]).map(r=>[r.ach_id,r.at])),all=ACH.catalog;
     const list=mine?all:all.filter(a=>got.has(a.id));
@@ -3782,7 +3804,7 @@ $("adminClose").onclick=()=>{$("admin").hidden=true};
 $("admin").addEventListener("click",e=>{if(e.target.id==="admin")$("admin").hidden=true});
 const SHOP={kind:"nick",items:null,owned:new Set(),eq:{},pts:null,busy:false};
 const SLOT_COL={nick:"eq_nick",title:"eq_title",dice:"eq_dice",felt:"eq_felt"};
-function ptsHTML(pt){return pt?`<span>내 포인트</span><b>${pt.balance}P</b><span class="how">1등 ${pt.wins}번 × 10P = ${pt.win_pts}P · 봇전 승리 ${pt.bot_pts}P${pt.ach_pts?` · 업적 ${pt.ach_pts}P`:""}${pt.spent?` · 사용 ${pt.spent}P`:""}</span><span class="how">온라인 1등 10P, 봇전 승리 쉬움 1P·보통 2P·어려움 3P (봇전은 하루 10P까지), 업적 달성 보상</span>`:'<span>포인트를 불러오지 못했어요.</span>'}
+function ptsHTML(pt){return pt?`<span>내 포인트</span><b>${pt.balance}P</b><span class="how">요트 1등 ${pt.wins}번 ${pt.win_pts}P · 요트 봇전 ${pt.bot_pts}P${pt.oc_wins!==undefined?` · 원카드 1등 ${pt.oc_wins}번 ${pt.oc_win_pts}P · 원카드 봇전 ${pt.oc_bot_pts}P`:""}${pt.ach_pts?` · 업적 ${pt.ach_pts}P`:""}${pt.spent?` · 사용 ${pt.spent}P`:""}</span><span class="how">온라인 1등 10P, 봇전 승리 쉬움 1P·보통 2P·어려움 3P(게임마다 하루 최대 10P), 업적 보상. 원카드와 같은 포인트예요.</span>`:"<span>포인트를 불러오지 못했어요.</span>"}
 async function openShop(){
   $("shop").hidden=false;$("shopPts").innerHTML='<span>포인트 불러오는 중…</span>';
   if(!ACC.sb||!ACC.uid){$("shopPts").innerHTML='<span>로그인하면 포인트를 모으고 꾸미기를 살 수 있어요.</span>';}
@@ -4077,6 +4099,10 @@ $("feedbackBtn").onclick=()=>openBoard("feedback");
    One line on the start screen shows the newest version ("2026.11.25 ver 1.6 업데이트 공지");
    clicking it lists what changed, newest first. Add an entry at the top for every release. */
 const CHANGELOG=[
+  {ver:"2.19",time:"10:57",date:"2026.11.29",items:[
+    "원카드가 생겼어요! 시작 화면 위쪽 링크나 게임 고르기 페이지에서 갈 수 있어요. 같은 아이디로 로그인되고 포인트도 함께 써요.",
+    "포인트 내역에 원카드에서 모은 포인트도 함께 보여요. 업적은 게임마다 따로 보여요.",
+    "휴대폰 시작 화면을 3분의 1쯤 짧게 줄였어요. 방 만들기는 버튼만 보이고, 방 이름·공개 설정·비밀번호는 '설정 열기'를 누르면 나와요."]},
   {ver:"2.18",time:"09:28",date:"2026.11.29",items:[
     "휴대폰에서 한 화면으로 할 수 있게 바꿨어요. 세로로 들면 내 주사위판이 위에 고정되고 점수판이 바로 아래에 보여요. 가로로 돌리면 왼쪽에 내 주사위판, 오른쪽에 점수판이 나란히 놓여요. 화면을 돌리면 알아서 바뀌어요.",
     "주사위판 위쪽(굴린 횟수·라운드·점수)이 세 줄로 늘어져 있던 것을 한 줄로 고쳐서 판이 더 작아졌어요.",
@@ -4428,6 +4454,7 @@ $("pwCancel").onclick=hidePwBox;
 $("roomRefresh").onclick=refreshRooms;
 function paintVis(){const pub=document.querySelector('input[name=vis]:checked').value==="pub";$("visNote").textContent=pub?"방 목록에서 누구나 보고 바로 들어올 수 있어요.":"방 목록에 '비공개'로만 보이고, 코드나 링크를 받은 사람만 들어와요."}
 document.querySelectorAll('input[name=vis]').forEach(r=>r.addEventListener("change",paintVis));paintVis();
+$("createOpts").onclick=()=>{const c=$("createOpts").closest(".a-create"),on=!c.classList.contains("open");c.classList.toggle("open",on);$("createOpts").textContent=on?"설정 닫기":"설정 열기";$("createOpts").setAttribute("aria-expanded",String(on))};
 
 // AI 1v1: my board and 요트봇's board, played at the same time on this device
 let botLevel="normal",botGen=0,botTimer=null;
@@ -4609,7 +4636,7 @@ $("netErr").hidden=netReady();
 renderRooms();dirStart();
 // New-version notice: every few minutes, compare our version with the one now on the site.
 // (Reloading mid-game is safe: the page rejoins the table and keeps the scores.)
-const APP_VER="2026-11-29a";
+const APP_VER="2026-11-29b";
 // version.txt (a few bytes, written on every deploy) instead of downloading the whole page
 function checkVersion(){
   if(!/^https?:$/.test(location.protocol)||document.hidden)return;
