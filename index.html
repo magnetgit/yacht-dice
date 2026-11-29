@@ -280,6 +280,7 @@ details.rules-d[open] summary::before{transform:rotate(45deg)}
   #colL{align-items:flex-end}#colR{align-items:flex-start}
   .bcol .pboard{max-width:280px}
 }
+
 /* live standings under the score table */
 .standings{display:flex;flex-wrap:wrap;align-items:center;gap:6px;margin-top:10px;padding-top:10px;border-top:1px solid var(--line);font-size:13px}
 .standings .lbl{font-size:12px;letter-spacing:.04em;color:var(--muted);margin-right:2px}
@@ -708,6 +709,13 @@ button.chip:hover{border-color:var(--accent)}
 .acct{display:flex;align-items:center;gap:8px;flex-wrap:wrap;margin-top:12px;padding-top:12px;border-top:1px dashed var(--line2);font-size:14px}
 .acct .who{flex:1 1 140px;min-width:0}
 .acct .who.note{margin:0}
+/* the account buttons sit in one even row under the name; 관리/로그아웃 are small links beside it */
+.acct .acts{flex:1 1 100%;display:grid;grid-auto-flow:column;grid-auto-columns:minmax(0,1fr);gap:6px}
+.acct .acts .btn{width:100%;padding-left:6px;padding-right:6px;white-space:nowrap}
+.acct .links{display:flex;gap:10px;flex:none}
+.tlink{all:unset;cursor:pointer;font-size:12.5px;color:var(--muted);text-decoration:underline;text-underline-offset:3px}
+.tlink:hover{color:var(--ink)}
+.tlink:focus-visible{outline:2px solid var(--brass);border-radius:3px}
 .medal{display:inline-block;width:.85em;height:.85em;border-radius:50%;margin-left:.3em;vertical-align:-.06em;flex:none;
   box-shadow:inset 0 -2px 0 rgba(0,0,0,.22),0 0 0 1.5px rgba(255,255,255,.75),0 1px 2px rgba(0,0,0,.35)}
 .medal.m1{background:radial-gradient(circle at 35% 30%,#f6d0a8,#a85f27 72%)}
@@ -757,6 +765,63 @@ button.chip:hover{border-color:var(--accent)}
   .lobby-card{padding:18px}
   .codebox{width:100%}
   .hero .lead{font-size:14px}
+}
+/* board header: one row (the profile window's .phead rule above must not stack it) */
+.pboard .phead{flex-direction:row;gap:8px}
+/* ---- phones: my dice and the score table on one screen ----
+   Portrait: my board stays pinned at the top while the score table scrolls under it.
+   Landscape: my board on the left, the score table (and the other boards) on the right.
+   Turning the phone switches between the two by itself. */
+@media (max-width:700px) and (orientation:portrait){
+  .arena,.arena[data-k]{grid-template-columns:minmax(0,1fr) minmax(0,1fr);grid-template-areas:"M M" "S S" "L R";gap:10px;margin-top:10px}
+  #colM{position:sticky;top:0;z-index:6;margin:0 -2px;padding:2px 2px 0;background:var(--bg)}
+  .arena>.center>h3{display:none}
+  .pboard.me .tray,.pboard.big .tray{aspect-ratio:16/9}
+}
+/* shorter phones (about 740px tall or less): a little flatter still */
+@media (max-width:700px) and (orientation:portrait) and (max-height:780px){
+  .pboard.me .tray,.pboard.big .tray{aspect-ratio:16/8}
+  .pboard.me .slots,.pboard.big .slots{padding:4px}
+  .pboard.me .controls .btn{padding:8px 16px}
+}
+@media (max-height:520px) and (orientation:landscape) and (max-width:1040px){
+  .arena,.arena[data-k]{grid-template-columns:minmax(0,.92fr) minmax(0,1.08fr);grid-template-areas:"M S" "M L" "M R";gap:10px;margin-top:8px;align-items:start}
+  #colM{position:sticky;top:6px;z-index:6;align-self:start}
+  .arena>.center>h3{display:none}
+  .arena #colL,.arena #colR{align-items:stretch}
+  .bcol .pboard{max-width:none}
+  .pboard.me .tray,.pboard.big .tray{aspect-ratio:16/8.6}
+  /* the other boards beside the table stay small */
+  .bcol .pboard{padding:8px;gap:6px}
+  .bcol .pboard .tray{aspect-ratio:16/7.5;border-width:5px}
+}
+@media (max-width:700px) and (orientation:portrait),(max-height:520px) and (orientation:landscape) and (max-width:1040px){
+  /* a compact board of my own */
+  .pboard.me,.pboard.big{padding:8px 10px;gap:6px;--d:clamp(26px,8.4cqi,42px)}
+  .pboard.me .tray,.pboard.big .tray{border-width:7px}
+  .pboard.me .tray .hint,.pboard.big .tray .hint{font-size:12px}
+  .pboard.me .slots,.pboard.big .slots{gap:8px;padding:5px}
+  .pboard.me .phead{min-height:0}
+  .pboard.me .controls{flex-direction:row;flex-wrap:wrap;gap:4px 8px}
+  .pboard.me .controls .btn{min-width:128px;font-size:15px;padding:9px 18px}
+  .pboard.me .controls .cancelb{min-width:0;padding:9px 14px}
+  .pboard.me .controls .note{flex-basis:100%;font-size:12px;min-height:0}
+  .pboard.me .controls .note:empty{display:none}
+  .pboard.me .pfoot{display:none}
+  .pboard.big:not(.me) .pfoot{padding-top:4px}
+  .pboard.big:not(.me) .pname{font-size:17px}
+  /* a tighter score table */
+  .sheetwrap{padding:8px 10px}
+  .sheet .cat small{display:none}
+  .sheet th,.sheet td{padding:2px 5px;font-size:13px}
+  .sheet .pot{padding:0 7px;line-height:1.45;min-width:40px}
+  .sheet tr.total td{font-size:15px;padding-top:6px}
+  .standings{margin-top:6px;padding-top:6px;font-size:12px}
+  .banner{padding:8px 12px}
+  body.chat-on #app{padding-bottom:72px}
+  #chatBar{padding:4px;bottom:calc(6px + env(safe-area-inset-bottom,0px))}
+  #chatBar input,#chatBar .btn{height:34px}
+  #chatFeed{bottom:calc(52px + env(safe-area-inset-bottom,0px))}
 }
 </style>
 </head>
@@ -1461,7 +1526,7 @@ const Dir={cpeer:null,hpeer:null,hubSlot:-1,hubConns:new Map(),reg:null,rooms:nu
   slots:HUBS.map((id,i)=>({i,id,conn:null,heard:0,retryAt:0,free:0,deadUntil:0,rooms:[],lastReg:0,regSent:""}))};
 // release our ids right away when the page goes, so others can take over quickly
 window.addEventListener("pagehide",()=>{try{if(Dir.cpeer)Dir.cpeer.destroy()}catch(e){}try{if(Dir.hpeer)Dir.hpeer.destroy()}catch(e){}});
-if(new URLSearchParams(location.search).has("debug"))window.__yd={Dir,get G(){return G},get T(){return T},get code(){return code},get boards(){return boards},get myBoard(){return myBoard},get myCid(){return myCid},get acc(){return ACC},get wc(){return winsCache},get ban(){return BAN},get ach(){return ACH},get simc(){return simCache.size},get lc(){return LC},get d3(){return{cupGeom,cupThrowAt,d3SimFrom,CUPH,CUPTH,ok:D3.ok,restQ}},setBoard:(c,b)=>setBoard(c,b)};
+if(new URLSearchParams(location.search).has("debug"))window.__yd={Dir,get G(){return G},get T(){return T},get code(){return code},get boards(){return boards},get myBoard(){return myBoard},get myCid(){return myCid},get acc(){return ACC},acctUI:()=>acctUI(),get wc(){return winsCache},get ban(){return BAN},get ach(){return ACH},get simc(){return simCache.size},get lc(){return LC},get d3(){return{cupGeom,cupThrowAt,d3SimFrom,CUPH,CUPTH,ok:D3.ok,restQ}},setBoard:(c,b)=>setBoard(c,b)};
 // A private room is listed by name only: its code never leaves the table.
 function validRoom(r){return !!r&&typeof r==="object"&&typeof r.id==="string"&&/^[a-z0-9]{6,20}$/.test(r.id)&&typeof r.pub==="boolean"&&(r.pub?typeof r.code==="string"&&/^[A-Z0-9]{4}$/.test(r.code):r.code===undefined)&&typeof r.title==="string"&&r.title.length<=20&&typeof r.lock==="boolean"&&isInt(r.count,0,MAXP)&&["lobby","play","over"].includes(r.phase)&&(r.sc===undefined||isInt(r.sc,0,30))&&(r.ts===undefined||(typeof r.ts==="number"&&isFinite(r.ts)))}
 function liveHubs(){return Dir.slots.filter(s=>s.conn&&s.conn.open).length+(Dir.hubSlot>=0?1:0)}
@@ -2088,8 +2153,7 @@ function doRoll(cid){
   if(b0.rolling){doStop(cid);return}
   if(b0.rolls>=3||b0.held.every(Boolean))return;
   const b=clone(b0);b.rolling=true;setBoard(cid,b);
-  // 흔들기 → 던지기 (or 취소). If nobody presses anything, the dice are thrown after 10 seconds.
-  clearTimeout(stopT.get(cid));stopT.set(cid,setTimeout(()=>{const x=boardOf(cid);if(x&&x.rolling)doStop(cid)},10000));
+  // 흔들기 → 던지기 (or 취소). There is no time limit: the cup shakes until a button is pressed.
 }
 // stop shaking without throwing: no roll is used, and the dice can be held or released again
 function cancelShake(cid){
@@ -2257,15 +2321,20 @@ function d3Mats(v){
     x.fillStyle=gr;x.fillRect(0,0,N,N);
     if(fx==="stars"){for(const [gx,gy,gr,col] of [[.3,.35,.45,"rgba(170,90,255,.55)"],[.72,.65,.4,"rgba(70,150,255,.45)"],[.6,.25,.25,"rgba(255,120,210,.35)"]]){const rg=x.createRadialGradient(gx*N,gy*N,0,gx*N,gy*N,gr*N);rg.addColorStop(0,col);rg.addColorStop(1,"rgba(0,0,0,0)");x.fillStyle=rg;x.fillRect(0,0,N,N)}
       let sd=v*97;const r=()=>(sd=(sd*9301+49297)%233280)/233280;for(let k=0;k<40;k++){x.fillStyle=`rgba(255,255,255,${.35+r()*.6})`;x.beginPath();x.arc(r()*N,r()*N,.6+r()*1.8,0,7);x.fill()}}
-    else if(fx==="marble"){x.strokeStyle="rgba(120,118,126,.35)";x.lineWidth=3;for(let k=0;k<3;k++){x.beginPath();x.moveTo(0,N*(.2+k*.3));x.bezierCurveTo(N*.3,N*(.05+k*.3),N*.6,N*(.45+k*.25),N,N*(.25+k*.3));x.stroke()}}
-    else if(fx==="sheen"||fx==="pearl"||fx==="gold"){const sh=x.createLinearGradient(0,0,N,N);sh.addColorStop(.35,"rgba(255,255,255,0)");sh.addColorStop(.47,"rgba(255,255,255,.6)");sh.addColorStop(.58,"rgba(255,255,255,0)");x.fillStyle=sh;x.fillRect(0,0,N,N)}
+    else if(fx==="marble"){let sd=v*53;const r=()=>(sd=(sd*9301+49297)%233280)/233280;
+      for(let k=0;k<5;k++){x.strokeStyle=k===4?"rgba(184,134,43,.55)":`rgba(80,84,98,${.45+r()*.25})`;x.lineWidth=k===4?3:3+r()*5;x.beginPath();const y0=N*r();x.moveTo(0,y0);x.bezierCurveTo(N*.3,y0+N*(r()-.5)*.8,N*.65,y0+N*(r()-.5)*.8,N,N*r());x.stroke()}}
+    else if(fx==="pearl"){const ir=x.createLinearGradient(0,N,N,0);ir.addColorStop(0,"rgba(255,150,210,.42)");ir.addColorStop(.35,"rgba(150,200,255,.42)");ir.addColorStop(.65,"rgba(170,255,210,.38)");ir.addColorStop(1,"rgba(255,215,160,.38)");x.fillStyle=ir;x.fillRect(0,0,N,N);
+      const sh=x.createRadialGradient(N*.32,N*.3,0,N*.32,N*.3,N*.6);sh.addColorStop(0,"rgba(255,255,255,.75)");sh.addColorStop(1,"rgba(255,255,255,0)");x.fillStyle=sh;x.fillRect(0,0,N,N)}
+    else if(fx==="sheen"||fx==="gold"){const sh=x.createLinearGradient(0,0,N,N);sh.addColorStop(.35,"rgba(255,255,255,0)");sh.addColorStop(.47,"rgba(255,255,255,.6)");sh.addColorStop(.58,"rgba(255,255,255,0)");x.fillStyle=sh;x.fillRect(0,0,N,N)}
     for(const [rr,cc] of PIPS[v]){
       const cx=(.16+(cc-1)*(cell+.05)+cell/2)*N,cy=(.16+(rr-1)*(cell+.05)+cell/2)*N,rad=cell/2*N*(v===1?1.35:1);
       x.fillStyle=v===1?red:pip;x.beginPath();x.arc(cx,cy,rad,0,Math.PI*2);x.fill();
     }
     if(ol){x.strokeStyle=ol==="l"?"rgba(255,255,255,.95)":"rgba(20,20,20,.9)";x.lineWidth=16;x.strokeRect(8,8,N-16,N-16)}
     const t=new T3.CanvasTexture(c);t.colorSpace=T3.SRGBColorSpace;t.anisotropy=4;
-    mats.push(new T3.MeshStandardMaterial({map:t,roughness:fx==="sheen"||fx==="pearl"||fx==="gold"?.3:.55,metalness:0}));
+    // the fancy skins get a clear glossy coat (pearl also shimmers, gold is a little metallic)
+    mats.push(fx==="pearl"||fx==="gold"||fx==="marble"?new T3.MeshPhysicalMaterial({map:t,roughness:fx==="gold"?.28:.35,metalness:fx==="gold"?.35:0,clearcoat:1,clearcoatRoughness:.12,iridescence:fx==="pearl"?1:0,iridescenceIOR:1.6,emissive:fx==="gold"?0x2a1a00:0x000000})
+      :new T3.MeshStandardMaterial({map:t,roughness:fx==="sheen"?.3:.55,metalness:0}));
   }
   return mats;
 }
@@ -3260,8 +3329,8 @@ function acctUI(){
   const el=$("acctBox");let h;
   if(ACC.failed)h='<span class="who note">전적 서버에 연결하지 못했어요. 게임은 그대로 할 수 있어요.</span>';
   else if(!ACC.ready)h='<span class="who note">전적 서버에 연결하는 중…</span>';
-  else if(!ACC.uid)h='<span class="who note">로그인하면 전적과 순위, 메달이 남아요.</span><button class="btn small" type="button" data-a="login">로그인 / 가입</button><button class="btn ghost small" type="button" data-a="ranks">순위</button>';
-  else{const w=winsOf(ACC.uid);h=`<span class="who"><button class="plink" type="button" data-raw="1" data-prof="${ACC.uid}" title="내 프로필 보기"><b>${esc(ACC.username)}</b></button>${medalHTML(w)} <span class="note">· 통산 ${w}승</span></span><button class="btn small" type="button" data-prof="${ACC.uid}">마이페이지</button><button class="btn ghost small" type="button" data-a="shop">상점</button>${ACC.admin?'<button class="btn ghost small" type="button" data-a="admin">관리</button>':""}<button class="btn ghost small" type="button" data-a="ranks">순위</button><button class="btn ghost small" type="button" data-a="logout">로그아웃</button>`}
+  else if(!ACC.uid)h='<span class="who note">로그인하면 전적과 순위, 메달이 남아요.</span><div class="acts"><button class="btn small" type="button" data-a="login">로그인 / 가입</button><button class="btn ghost small" type="button" data-a="ranks">순위</button></div>';
+  else{const w=winsOf(ACC.uid);h=`<span class="who"><button class="plink" type="button" data-raw="1" data-prof="${ACC.uid}" title="내 프로필 보기"><b>${esc(ACC.username)}</b></button>${medalHTML(w)} <span class="note">· 통산 ${w}승</span></span><span class="links">${ACC.admin?'<button class="tlink" type="button" data-a="admin">관리</button>':""}<button class="tlink" type="button" data-a="logout">로그아웃</button></span><div class="acts"><button class="btn small" type="button" data-prof="${ACC.uid}">마이페이지</button><button class="btn ghost small" type="button" data-a="shop">상점</button><button class="btn ghost small" type="button" data-a="ranks">순위</button></div>`}
   if(h!==ACC.shown){ACC.shown=h;el.innerHTML=h}
   if(ACC.uid&&mode==="online"&&G)syncNick();
   reportTick();
@@ -4008,6 +4077,12 @@ $("feedbackBtn").onclick=()=>openBoard("feedback");
    One line on the start screen shows the newest version ("2026.11.25 ver 1.6 업데이트 공지");
    clicking it lists what changed, newest first. Add an entry at the top for every release. */
 const CHANGELOG=[
+  {ver:"2.18",time:"09:28",date:"2026.11.29",items:[
+    "휴대폰에서 한 화면으로 할 수 있게 바꿨어요. 세로로 들면 내 주사위판이 위에 고정되고 점수판이 바로 아래에 보여요. 가로로 돌리면 왼쪽에 내 주사위판, 오른쪽에 점수판이 나란히 놓여요. 화면을 돌리면 알아서 바뀌어요.",
+    "주사위판 위쪽(굴린 횟수·라운드·점수)이 세 줄로 늘어져 있던 것을 한 줄로 고쳐서 판이 더 작아졌어요.",
+    "대리석·진주·황금 주사위가 굴러가는 동안에도 스킨이 잘 보여요. 3D 주사위에 대리석 결, 진주빛 무지개 광택, 금속 광택을 입혔어요.",
+    "흔들기 시간 제한을 없앴어요. 이제 10초가 지나도 저절로 던져지지 않고, 던지기나 취소를 누를 때까지 계속 흔들어요.",
+    "시작 화면의 마이페이지·상점·순위 버튼을 한 줄에 고르게 놓고, 로그아웃(과 관리)은 이름 옆 작은 링크로 옮겼어요."]},
   {ver:"2.17",time:"16:57",date:"2026.11.27",items:[
     "데이터를 아꼈어요. 새 버전 확인은 아주 작은 파일만 받고(예전에는 사이트 전체), 방 목록 자리를 찾는 연결 시도를 줄였고, 쓰지 않는 글꼴 굵기를 뺐어요.",
     "은하수 펠트에 흐르는 성운과 여러 박자로 반짝이는 별, 별똥별이 생겼고, 은하 주사위 안에서도 성운이 돌아요.",
@@ -4497,14 +4572,15 @@ function chatUI(){
 }
 // On the PC game screen, line the chat up under my board so it never covers the score table
 // or the standings beside it; elsewhere it stays centred at the bottom.
+const landPhone=matchMedia("(max-height:520px) and (orientation:landscape) and (max-width:1040px)");
 function chatPlace(){
-  const m=$("colM"),r=!$("game").hidden&&innerWidth>1040&&m?m.getBoundingClientRect():null;
+  const lp=!$("game").hidden&&landPhone.matches,m=lp?document.querySelector(".arena>.center"):$("colM"),r=!$("game").hidden&&(innerWidth>1040||lp)&&m?m.getBoundingClientRect():null;
   for(const el of [$("chatBar"),$("chatFeed")]){
     if(r&&r.width>200){el.style.left=Math.round(r.left+r.width/2)+"px";el.style.width=Math.round(Math.min(560,r.width))+"px"}
     else{el.style.left="";el.style.width=""}
   }
 }
-addEventListener("resize",chatPlace);
+addEventListener("resize",chatPlace);try{landPhone.addEventListener("change",chatPlace)}catch(e){}
 // resting 3D dice are a picture of the tray, so redraw them once the size settles
 let rzT=0;addEventListener("resize",()=>{clearTimeout(rzT);rzT=setTimeout(()=>{if(views.size)render()},200)});
 $("chatBar").addEventListener("submit",e=>{e.preventDefault();chatSend()});
@@ -4533,7 +4609,7 @@ $("netErr").hidden=netReady();
 renderRooms();dirStart();
 // New-version notice: every few minutes, compare our version with the one now on the site.
 // (Reloading mid-game is safe: the page rejoins the table and keeps the scores.)
-const APP_VER="2026-11-27s";
+const APP_VER="2026-11-29a";
 // version.txt (a few bytes, written on every deploy) instead of downloading the whole page
 function checkVersion(){
   if(!/^https?:$/.test(location.protocol)||document.hidden)return;
