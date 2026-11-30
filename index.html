@@ -436,8 +436,12 @@ body.chat-on #app{padding-bottom:96px}
 .cbub{max-width:92%;padding:1px 4px;color:#fff;font-size:15px;font-weight:600;line-height:1.35;overflow-wrap:anywhere;
   text-shadow:0 0 2px rgba(0,0,0,.95),0 0 4px rgba(0,0,0,.8),0 1px 2px rgba(0,0,0,.9);
   animation:cbIn .25s ease-out;transition:opacity .6s,transform .6s}
-.cbub b{color:#ffd76a;font-weight:800;margin-right:6px}
-.cbub.mine b{color:#ff9f7a}
+/* the name sits on a small light tag (the shop colours are made for a light background), so names with a colour or effect from the
+   shop read as well as they do in the lists (dark names vanished into the dark outline before) */
+.cbub b{display:inline-block;color:#1c2420;font-weight:800;margin-right:6px;padding:0 6px;border-radius:7px;background:#fffdf8;
+  text-shadow:none;box-shadow:0 1px 3px rgba(0,0,0,.45);line-height:1.45;vertical-align:1px}
+.cbub.mine b{color:#c6442f}
+.cbub b .nk.nk-neon{color:#0b8fa6;text-shadow:0 0 3px rgba(20,200,255,.55)}   /* the dark-theme neon is too pale on the light tag */
 .cbub.out{opacity:0;transform:translateY(-6px)}
 @keyframes cbIn{from{opacity:0;transform:translateY(10px)}to{opacity:1;transform:none}}
 #chatHist{position:fixed;inset:0;z-index:35;display:grid;place-items:center;padding:16px;background:rgba(8,14,12,.5);-webkit-backdrop-filter:blur(4px);backdrop-filter:blur(4px)}
@@ -851,6 +855,20 @@ button.chip:hover{border-color:var(--accent)}
 .vlist li.on{border-color:var(--accent);background:color-mix(in srgb,var(--accent) 8%,var(--panel2))}
 .vlist label{flex:1;display:flex;align-items:center;gap:8px;cursor:pointer;font-weight:600}
 .ttson{display:flex;align-items:center;gap:8px;flex-wrap:wrap;font-weight:600}
+/* themed nicknames (shop) */
+.nk-sakura{background:linear-gradient(90deg,#ff7aa8,#ffb3cf,#e0457b,#ff9cc0,#ff7aa8);background-size:200% 100%;-webkit-background-clip:text;background-clip:text;color:transparent;animation:nkflow 5s linear infinite}
+.nk-sakura::after{content:"🌸";font-size:.7em;margin-left:.15em;-webkit-text-fill-color:initial}
+.nk-ocean{background:linear-gradient(90deg,#1f6fb8,#38b6e8,#0d4f8a,#5fd1ff,#1f6fb8);background-size:250% 100%;-webkit-background-clip:text;background-clip:text;color:transparent;animation:nkflow 4s ease-in-out infinite}
+.nk-ocean::after{content:"🌊";font-size:.7em;margin-left:.15em;-webkit-text-fill-color:initial}
+.nk-pumpkin{color:#e06b10;text-shadow:0 0 6px rgba(255,140,30,.55),0 1px 0 #3b0d55}
+.nk-pumpkin::after{content:"🎃";font-size:.75em;margin-left:.15em}
+.nk-xmas{background:repeating-linear-gradient(90deg,#d42a2a 0 .5em,#1f7a3f .5em 1em);-webkit-background-clip:text;background-clip:text;color:transparent;font-weight:800}
+.nk-xmas::after{content:"🎄";font-size:.75em;margin-left:.15em;-webkit-text-fill-color:initial}
+.nk-cyber{position:relative;display:inline-block;color:#0fd6e8;text-shadow:-1.5px 0 #ff2bd6,1.5px 0 #39f3ff;animation:nkglitch 2.6s steps(1) infinite}
+@keyframes nkglitch{0%,86%,100%{text-shadow:-1.5px 0 #ff2bd6,1.5px 0 #39f3ff;transform:none}88%{text-shadow:2px 0 #ff2bd6,-2px 0 #39f3ff;transform:translateX(1px)}92%{text-shadow:-3px 0 #ff2bd6,3px 0 #39f3ff;transform:translateX(-1px) skewX(-6deg)}}
+.nk-fire{position:relative;display:inline-block;background:linear-gradient(0deg,#ff3b1f,#ff8a1f 45%,#ffd84a 80%,#fff3b0);background-size:100% 200%;-webkit-background-clip:text;background-clip:text;color:transparent;animation:nkfire 1.2s ease-in-out infinite alternate;filter:drop-shadow(0 0 4px rgba(255,110,30,.75))}
+@keyframes nkfire{from{background-position:0 0;filter:drop-shadow(0 0 3px rgba(255,110,30,.6))}to{background-position:0 100%;filter:drop-shadow(0 -2px 7px rgba(255,150,30,.95))}}
+@media (prefers-reduced-motion:reduce){.nk-sakura,.nk-ocean,.nk-cyber,.nk-fire{animation:none}}
 </style>
 </head>
 <body>
@@ -1390,19 +1408,14 @@ $("soundBtn").onclick=()=>{
 const PFX="ydlounge-";
 // Relay (TURN) servers. Two devices normally connect directly; on mobile networks (5G/LTE),
 // many iPhones and some Wi-Fi this fails and the data must go through a relay. PeerJS's own
-// free relays are gone, so we use a Metered TURN credential (TURN-only; it cannot manage the
+// free relays are gone, so we use a free TURN relay credential (TURN-only; it cannot manage the
 // account). The TLS-on-443 entry gets through strict networks that only allow web traffic.
 // Test hook: add ?relay to the address to force every connection through the relay.
 const ICE_SERVERS=[
   {urls:"stun:stun.l.google.com:19302"},
-  {urls:"stun:stun.relay.metered.ca:80"},
-  {urls:["turn:global.relay.metered.ca:80","turn:global.relay.metered.ca:80?transport=tcp",
-         "turn:global.relay.metered.ca:443","turns:global.relay.metered.ca:443?transport=tcp"],
-   username:"4b03f6e616c1f0533e50746b",credential:"ON8PZuwcRO1HihNK"}
 ];
-// Second relay: ExpressTURN free plan (1,000 GB a month, port 3478 TCP/UDP only). Metered above keeps
-// ports 80/443 for strict networks but its free plan is only 500 MB a month; with both listed the
-// connection uses whichever works, so play continues when one of them has run out.
+// Relay: ExpressTURN free plan (1,000 GB a month, port 3478 TCP/UDP). The Metered relay that was here
+// was a one-time free trial; it ran out on 2026-11-29 and its login was switched off, so it is gone.
 ICE_SERVERS.push({urls:["turn:free.expressturn.com:3478","turn:free.expressturn.com:3478?transport=tcp"],
   username:"000000002111202594",credential:"wJgCYhntF6auPGuVum3GTSL5zlA="});
 // test hook: ?turnonly=xt (ExpressTURN) or ?turnonly=mt (Metered) keeps just that relay
@@ -3263,7 +3276,7 @@ function lookOfCid(cid){
   return lookOfUid(uid);
 }
 const HEX=/^#[0-9a-f]{6}$/i,hex=(x,d)=>typeof x==="string"&&HEX.test(x)?x:d;
-const NICK_FX=new Set(["gold","neon","rainbow","aurora"]),TIERS=new Set(["plain","silver","gold","legend","god"]);
+const NICK_FX=new Set(["gold","neon","rainbow","aurora","sakura","ocean","pumpkin","xmas","cyber","fire"]),TIERS=new Set(["plain","silver","gold","legend","god"]);
 function nickHTML(name,lk){
   const n=lk&&lk.nick;if(!n)return esc(name);
   if(NICK_FX.has(n.fx))return`<span class="nk nk-${n.fx}">${esc(name)}</span>`;
@@ -3826,7 +3839,7 @@ $("adminClose").onclick=()=>{$("admin").hidden=true};
 $("admin").addEventListener("click",e=>{if(e.target.id==="admin")$("admin").hidden=true});
 const SHOP={kind:"nick",items:null,owned:new Set(),eq:{},pts:null,busy:false};
 const SLOT_COL={nick:"eq_nick",title:"eq_title",dice:"eq_dice",felt:"eq_felt"};
-function ptsHTML(pt){return pt?`<span>내 포인트</span><b>${pt.balance}P</b><span class="how">요트 1등 ${pt.wins}번 ${pt.win_pts}P · 요트 봇전 ${pt.bot_pts}P${pt.oc_wins!==undefined?` · 원카드 1등 ${pt.oc_wins}번 ${pt.oc_win_pts}P · 원카드 봇전 ${pt.oc_bot_pts}P`:""}${pt.ach_pts?` · 업적 ${pt.ach_pts}P`:""}${pt.spent?` · 사용 ${pt.spent}P`:""}</span><span class="how">온라인 1등 10P, 봇전 승리 쉬움 1P·보통 2P·어려움 3P(게임마다 하루 최대 10P), 업적 보상. 원카드와 같은 포인트예요.</span>`:"<span>포인트를 불러오지 못했어요.</span>"}
+function ptsHTML(pt){if(!pt)return"<span>포인트를 불러오지 못했어요.</span>";const n=x=>x||0;return`<span>내 포인트</span><b>${pt.balance}P</b><span class="how">요트 대전 ${n(pt.games)}판 ${n(pt.win_pts)}P · 원카드 대전 ${n(pt.oc_games)}판 ${n(pt.oc_win_pts)}P · 매일 첫 판 ${n(pt.daily_pts)}P · 봇전 ${n(pt.bot_pts)+n(pt.oc_bot_pts)}P${pt.ach_pts?` · 업적 ${pt.ach_pts}P`:""}${pt.spent?` · 사용 ${pt.spent}P`:""}</span><span class="how">온라인 판마다 참가 3P에 1등 +15P, 2등 +7P(3명 이상), 3등 +3P(4명 이상). 하루 첫 온라인 판 +10P. 봇전 승리 쉬움 2P·보통 3P·어려움 5P(게임마다 하루 최대 20P). 업적 보상도 있어요. 요트 다이스와 원카드가 같은 포인트예요.</span>`}
 async function openShop(){
   $("shop").hidden=false;$("shopPts").innerHTML='<span>포인트 불러오는 중…</span>';
   if(!ACC.sb||!ACC.uid){$("shopPts").innerHTML='<span>로그인하면 포인트를 모으고 꾸미기를 살 수 있어요.</span>';}
@@ -4123,6 +4136,12 @@ $("feedbackBtn").onclick=()=>openBoard("feedback");
    One line on the start screen shows the newest version ("2026.11.25 ver 1.6 업데이트 공지");
    clicking it lists what changed, newest first. Add an entry at the top for every release. */
 const CHANGELOG=[
+  {ver:"2.22",time:"19:04",date:"2026.11.30",items:[
+    "포인트를 훨씬 쉽게 모을 수 있게 바꿨어요. 온라인 판마다 참가 3P에 1등 +15P, 2등 +7P(3명 이상), 3등 +3P(4명 이상)를 받아요. 하루 첫 온라인 판은 +10P를 더 받아요. 봇전 승리는 쉬움 2P·보통 3P·어려움 5P(게임마다 하루 최대 20P)예요. 지금까지 한 판에도 똑같이 적용돼요.",
+    "상점에 벚꽃·바다·할로윈·크리스마스·사이버 네온·보석 테마 상품 42가지를 더했어요(닉네임, 칭호, 주사위, 펠트, 카드 뒷면, 카드 앞면).",
+    "채팅 말풍선의 닉네임을 밝은 이름표 위에 보여 줘서, 어두운 색이나 네온 닉네임도 잘 보여요.",
+    "휴대폰에서 채팅 읽어 주기가 안 들리던 문제를 고쳤어요. 화면을 처음 터치할 때 소리를 미리 깨워 둬요.",
+    "연결을 도와주던 중계 서버 중 하나(체험판)가 끝나서 빼고, 남은 무료 중계 서버로 연결해요."]},
   {ver:"2.21",time:"16:11",date:"2026.11.29",items:[
     "방 채팅을 소리 내어 읽어 줘요. 마이페이지의 '목소리' 탭에서 내 목소리(기본, 낮고 굵은, 높고 맑은, 빠른, 느긋한, 아나운서, 아이, 할아버지, 로봇)를 고르면, 내가 쓴 채팅이 다른 사람에게 그 목소리로 들려요. 목소리는 계정에 저장돼서 요트 다이스와 원카드에서 똑같아요.",
     "읽어 주기를 듣기 싫으면 마이페이지 '목소리' 탭에서 끌 수 있어요(이 기기에서만). 소리가 꺼져 있으면 읽지 않아요.",
@@ -4590,13 +4609,22 @@ function ttsSay(text,key,force){
   if(!force&&(!TTS.on||!S.on||S.vol<=0))return;
   const pr=TTS_V[key]||TTS_V.basic,t=ttsText(text);if(!t.trim())return;
   try{
+    if(!speechSynthesis.speaking&&!speechSynthesis.pending)TTS.q=0;   // some phones never report the end
     if(TTS.q>=3){speechSynthesis.cancel();TTS.q=0}   // a busy chat: skip ahead rather than fall behind
+    if(speechSynthesis.paused)speechSynthesis.resume();   // Android Chrome can get stuck paused
     const u=new SpeechSynthesisUtterance(t);u.lang="ko-KR";u.pitch=pr.p;u.rate=pr.r;u.volume=Math.min(1,Math.max(.1,force?Math.max(.5,S.vol):S.vol));
     const v=ttsPickVoice(pr.g);if(v)u.voice=v;
     TTS.q++;u.onend=u.onerror=()=>{TTS.q=Math.max(0,TTS.q-1)};
     speechSynthesis.speak(u);
   }catch(e){}
 }
+/* Phones (iPhone Safari above all) only let a page speak after it has spoken once during a tap.
+   So on the first taps a silent, empty line is spoken; after that chat lines can be read anytime. */
+function ttsWarm(){
+  if(!ttsOK||TTS.warmed)return;
+  try{const u=new SpeechSynthesisUtterance(" ");u.volume=0;u.lang="ko-KR";speechSynthesis.speak(u);TTS.warmed=true}catch(e){}
+}
+for(const ev of ["touchend","click","keydown"])document.addEventListener(ev,ttsWarm,true);
 function ttsAnnounce(){if(typeof T!=="undefined"&&T)T.presence({tv:TTS.mine}).catch(()=>{})}
 // the account's voice: read once after logging in
 function ttsLoadAcct(){
@@ -4740,7 +4768,7 @@ $("netErr").hidden=netReady();
 renderRooms();dirStart();
 // New-version notice: every few minutes, compare our version with the one now on the site.
 // (Reloading mid-game is safe: the page rejoins the table and keeps the scores.)
-const APP_VER="2026-11-29d";
+const APP_VER="2026-11-30a";
 // version.txt (a few bytes, written on every deploy) instead of downloading the whole page
 function checkVersion(){
   if(!/^https?:$/.test(location.protocol)||document.hidden)return;
