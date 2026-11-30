@@ -522,6 +522,92 @@ button.chip:hover{border-color:var(--accent)}
 .pboard.ft-gold .tray:not(.c3),.pboard.ft-gold .tray .felt{box-shadow:inset 0 0 0 3px #d9b25a,inset 0 0 0 5px rgba(0,0,0,.5),inset 0 8px 22px rgba(0,0,0,.5)}
 .pboard.ft-velvet .tray:not(.c3),.pboard.ft-velvet .tray .felt{background:repeating-linear-gradient(45deg,rgba(255,215,120,.09) 0 2px,transparent 2px 16px),repeating-linear-gradient(-45deg,rgba(255,215,120,.09) 0 2px,transparent 2px 16px),radial-gradient(120% 90% at 50% 40%,var(--felt) 0%,var(--felt2) 100%);box-shadow:inset 0 0 0 3px #c9a24a,inset 0 8px 22px rgba(0,0,0,.5)}
 .pboard.ft-stars .tray:not(.c3),.pboard.ft-stars .tray .felt{background:radial-gradient(circle at 12% 20%,#fff 0 1px,transparent 1.6px),radial-gradient(circle at 38% 70%,#fff 0 1.2px,transparent 1.8px),radial-gradient(circle at 63% 28%,#e6dcff 0 1px,transparent 1.6px),radial-gradient(circle at 82% 62%,#fff 0 1.3px,transparent 2px),radial-gradient(circle at 27% 44%,#bfe6ff 0 .8px,transparent 1.4px),radial-gradient(circle at 55% 88%,#fff 0 .9px,transparent 1.5px),radial-gradient(circle at 90% 15%,#fff 0 .8px,transparent 1.4px),radial-gradient(60% 50% at 70% 35%,rgba(150,90,255,.35),transparent 70%),radial-gradient(120% 90% at 50% 40%,var(--felt) 0%,var(--felt2) 100%);background-size:140px 120px,140px 120px,140px 120px,140px 120px,140px 120px,140px 120px,140px 120px,100% 100%,100% 100%}
+/* ---- themed dice: particle layer (under the dice) ---- */
+.tray canvas.fxc,.pv canvas.fxc{position:absolute;inset:0;width:100%;height:100%;pointer-events:none;z-index:1}
+.sitem .pv{position:relative}
+.sitem .pv .dxwrap{position:relative;z-index:2}
+.sitem .pv .dxwrap.roll{animation:pvRoll 2.6s cubic-bezier(.45,.05,.55,.95) infinite}
+@keyframes pvRoll{0%{transform:translateX(-46px) rotate(-200deg)}45%{transform:translateX(46px) rotate(20deg)}50%{transform:translateX(46px) rotate(20deg)}95%{transform:translateX(-46px) rotate(-200deg)}100%{transform:translateX(-46px) rotate(-200deg)}}
+/* flat dice (2D view, held dice, shop): what each theme looks like without 3D */
+:is(.pboard,.dxwrap).dx-fire .die{box-shadow:0 0 0 1px rgba(255,140,40,.8),0 0 10px rgba(255,100,20,.7),0 3px 6px rgba(0,0,0,.3);animation:dxFire 1.1s ease-in-out infinite alternate}
+@keyframes dxFire{from{box-shadow:0 0 0 1px rgba(255,140,40,.8),0 0 8px rgba(255,90,20,.55),0 3px 6px rgba(0,0,0,.3)}to{box-shadow:0 0 0 1px rgba(255,200,80,.95),0 0 16px rgba(255,120,30,.9),0 3px 6px rgba(0,0,0,.3)}}
+:is(.pboard,.dxwrap).dx-fire .die i{box-shadow:0 0 5px rgba(255,180,60,.9)}
+:is(.pboard,.dxwrap).dx-cyber .die{box-shadow:0 0 0 1px #39f3ff,0 0 9px rgba(57,243,255,.6),0 3px 6px rgba(0,0,0,.3);animation:dxCyG 2.4s steps(1) infinite}
+@keyframes dxCyG{0%,86%,100%{filter:none;translate:0 0}88%{filter:hue-rotate(80deg) brightness(1.3);translate:2px 0}90%{filter:none;translate:-2px 0}92%{translate:0 0}}
+:is(.pboard,.dxwrap):is(.dx-cyber,.dx-stars) .die i{box-shadow:0 0 4px currentColor}
+:is(.pboard,.dxwrap):is(.dx-ruby,.dx-emerald,.dx-sapphire) .die::after{background:linear-gradient(115deg,transparent 40%,rgba(255,255,255,.85) 50%,transparent 60%);transform:translateX(-130%);animation:dxSweep 3.2s ease-in-out infinite}
+.tray .die.ghost{animation:none!important;box-shadow:none!important}
+/* ---- themed felts: a layer of moving things over the felt ---- */
+.pboard[class*="ft-"] .tray:not(.c3),.pboard[class*="ft-"] .tray .felt{overflow:hidden}
+.fz{position:absolute;inset:0;overflow:hidden;pointer-events:none;z-index:1;border-radius:inherit}
+.fz i{position:absolute;display:block}
+/* sakura: petals drifting down and across, a few blossoms printed on the cloth */
+.pboard.ft-sakura .tray:not(.c3),.pboard.ft-sakura .tray .felt{background:
+  radial-gradient(circle at 18% 22%,rgba(255,235,242,.18) 0 9px,transparent 10px),radial-gradient(circle at 78% 68%,rgba(255,235,242,.14) 0 12px,transparent 13px),
+  radial-gradient(circle at 60% 18%,rgba(255,235,242,.12) 0 6px,transparent 7px),radial-gradient(120% 90% at 50% 40%,var(--felt) 0%,var(--felt2) 100%)}
+.fz-sakura .pt{top:-10%;left:var(--x);width:9px;height:6px;border-radius:60% 40% 60% 40%;background:linear-gradient(135deg,#fff3f7,#ffb3cc);opacity:.9;animation:ptFall var(--d) linear infinite;animation-delay:var(--dl)}
+@keyframes ptFall{0%{transform:translate(0,0) rotate(0)}25%{transform:translate(18px,30cqh) rotate(120deg)}50%{transform:translate(-8px,60cqh) rotate(220deg)}75%{transform:translate(14px,88cqh) rotate(320deg)}100%{transform:translate(0,125cqh) rotate(420deg)}}
+.fz{container-type:size}
+/* ocean: light ripples moving under the water, a wave line rolling across */
+.fz-ocean .cs{inset:-30%;background:radial-gradient(circle at 30% 40%,rgba(160,230,255,.22) 0 6%,transparent 14%),radial-gradient(circle at 70% 60%,rgba(160,230,255,.18) 0 5%,transparent 12%);background-size:120px 90px;animation:csMove 9s linear infinite}
+.fz-ocean .c2{background-size:170px 130px;opacity:.7;animation-duration:14s;animation-direction:reverse}
+@keyframes csMove{to{transform:translate(120px,90px)}}
+.fz-ocean .wv{left:-50%;right:-50%;height:30%;background:repeating-radial-gradient(ellipse at 50% 100%,transparent 0 16px,rgba(255,255,255,.16) 17px 19px,transparent 20px 34px);animation:wvRoll 6s ease-in-out infinite}
+.fz-ocean .w1{bottom:0}.fz-ocean .w2{top:0;transform:scaleY(-1);animation-delay:-3s;opacity:.6}
+@keyframes wvRoll{0%,100%{translate:-6% 0}50%{translate:6% 4px}}
+/* halloween: low fog, candle glows, a bat now and then */
+.fz-halloween .fog{left:-60%;width:220%;height:55%;bottom:-12%;background:radial-gradient(40% 50% at 30% 60%,rgba(200,170,230,.22),transparent 70%),radial-gradient(35% 45% at 70% 55%,rgba(200,170,230,.18),transparent 70%);animation:fogMove 16s linear infinite}
+.fz-halloween .f2{bottom:auto;top:-20%;opacity:.6;animation-duration:24s;animation-direction:reverse}
+@keyframes fogMove{to{transform:translateX(30%)}}
+.fz-halloween .gl{width:40px;height:40px;border-radius:50%;background:radial-gradient(circle,rgba(255,170,60,.45),transparent 70%);animation:candle 1.6s ease-in-out infinite alternate}
+.fz-halloween .g1{left:8%;top:14%}.fz-halloween .g2{right:10%;bottom:12%;animation-delay:-.7s}
+@keyframes candle{from{opacity:.45;transform:scale(.9)}to{opacity:1;transform:scale(1.15)}}
+.fz-halloween .bt{left:-12%;top:30%;width:22px;height:11px;background:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 40 20'%3E%3Cpath fill='%23120818' d='M20 6c-1-3-3-3-3-3l1 4c-4-2-9-4-17-1 5 0 8 3 9 7 2-2 5-2 7 1 1-2 2-3 3-3s2 1 3 3c2-3 5-3 7-1 1-4 4-7 9-7-8-3-13-1-17 1l1-4s-2 0-3 3z'/%3E%3C/svg%3E") center/contain no-repeat;animation:batFly 9s linear infinite;opacity:0}
+.fz-halloween .b2{top:58%;animation-duration:13s;animation-delay:-5s;width:16px;height:8px}
+@keyframes batFly{0%{opacity:0;transform:translate(0,0)}5%{opacity:.9}30%{transform:translate(45cqw,-14px)}55%{opacity:.9;transform:translate(90cqw,10px)}60%,100%{opacity:0;transform:translate(130cqw,-6px)}}
+.pboard.ft-halloween .tray:not(.c3),.pboard.ft-halloween .tray .felt{background:radial-gradient(circle at 50% 50%,rgba(255,140,40,.1),transparent 60%),radial-gradient(120% 90% at 50% 40%,var(--felt) 0%,var(--felt2) 100%)}
+/* christmas: tartan cloth, snow falling, little lights blinking along the edge */
+.pboard.ft-xmas .tray:not(.c3),.pboard.ft-xmas .tray .felt{background:
+  repeating-linear-gradient(0deg,rgba(200,30,40,.16) 0 6px,transparent 6px 30px,rgba(255,230,160,.08) 30px 32px,transparent 32px 60px),
+  repeating-linear-gradient(90deg,rgba(200,30,40,.16) 0 6px,transparent 6px 30px,rgba(255,230,160,.08) 30px 32px,transparent 32px 60px),
+  radial-gradient(120% 90% at 50% 40%,var(--felt) 0%,var(--felt2) 100%)}
+.fz-xmas .sn{inset:-100% 0 0;background:radial-gradient(circle at 20% 30%,#fff 0 1.6px,transparent 2.2px) 0 0/53px 47px,radial-gradient(circle at 70% 60%,rgba(255,255,255,.85) 0 1.1px,transparent 1.7px) 0 0/37px 41px,radial-gradient(circle at 40% 80%,#fff 0 1.3px,transparent 1.9px) 0 0/89px 73px;animation:snow 7s linear infinite}
+.fz-xmas .s2{background:radial-gradient(circle at 60% 20%,#fff 0 2.2px,transparent 2.8px) 0 0/97px 83px,radial-gradient(circle at 15% 65%,rgba(255,255,255,.9) 0 1.8px,transparent 2.4px) 0 0/131px 109px;animation-duration:11s;opacity:.85}
+@keyframes snow{to{transform:translate(12px,50%)}}
+.fz-xmas .lt{inset:3px;border-radius:inherit;background:radial-gradient(circle,#ff5252 0 2px,transparent 2.6px) 0 0/22px 22px,radial-gradient(circle,#ffe082 0 2px,transparent 2.6px) 11px 0/22px 22px;
+  -webkit-mask:linear-gradient(#000 0 0) content-box,linear-gradient(#000 0 0);-webkit-mask-composite:xor;mask:linear-gradient(#000 0 0) content-box exclude,linear-gradient(#000 0 0);padding:4px;animation:blink 1.2s steps(2) infinite}
+@keyframes blink{50%{filter:hue-rotate(140deg) brightness(1.3)}}
+/* cyber grid: a neon floor running toward you, a scan line, glitches */
+.pboard.ft-cyber .tray:not(.c3),.pboard.ft-cyber .tray .felt{background:linear-gradient(180deg,#05030f 0%,var(--felt) 55%,#2a0d4a 100%)}
+.fz-cyber .gd{left:-60%;right:-60%;top:35%;bottom:-40%;transform:perspective(140px) rotateX(58deg);transform-origin:50% 0;
+  background:linear-gradient(rgba(57,243,255,.75) 1.5px,transparent 1.5px) 0 0/26px 26px,linear-gradient(90deg,rgba(255,43,214,.6) 1.5px,transparent 1.5px) 0 0/26px 26px;animation:gdRun 1.4s linear infinite;
+  -webkit-mask:linear-gradient(transparent,#000 35%);mask:linear-gradient(transparent,#000 35%)}
+@keyframes gdRun{to{background-position:0 26px,0 26px}}
+.fz-cyber .hz{left:0;right:0;top:34%;height:2px;background:#ff2bd6;box-shadow:0 0 10px #ff2bd6,0 0 22px #39f3ff}
+.fz-cyber .sc{left:0;right:0;height:22%;background:linear-gradient(transparent,rgba(57,243,255,.14),transparent);animation:scan 3.6s linear infinite}
+@keyframes scan{from{top:-25%}to{top:105%}}
+.fz-cyber .gl{left:0;right:0;height:6px;top:40%;background:linear-gradient(90deg,transparent 10%,rgba(57,243,255,.5) 10% 35%,transparent 35% 52%,rgba(255,43,214,.55) 52% 80%,transparent 80%);opacity:0;animation:glitch 4.2s steps(1) infinite}
+.fz-cyber .g2{top:72%;height:4px;animation-duration:5.7s;animation-delay:-2s}
+@keyframes glitch{0%,90%,100%{opacity:0}91%{opacity:1;transform:translateX(-8px)}93%{opacity:.6;transform:translateX(10px)}95%{opacity:1;transform:translateX(0)}97%{opacity:0}}
+/* royal velvet: deep crimson, gold damask print, a gold double border, a crown, a soft sheen */
+.pboard.ft-royal .tray:not(.c3),.pboard.ft-royal .tray .felt{background:
+  url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='56' height='56' viewBox='0 0 56 56'%3E%3Cg fill='none' stroke='%23f3d27a' stroke-opacity='.17' stroke-width='1.3'%3E%3Cpath d='M28 6c6 6 6 12 0 16-6-4-6-10 0-16zM28 50c6-6 6-12 0-16-6 4-6 10 0 16zM6 28c6-6 12-6 16 0-4 6-10 6-16 0zM50 28c-6-6-12-6-16 0 4 6 10 6 16 0z'/%3E%3Ccircle cx='28' cy='28' r='3'/%3E%3Ccircle cx='0' cy='0' r='5'/%3E%3Ccircle cx='56' cy='0' r='5'/%3E%3Ccircle cx='0' cy='56' r='5'/%3E%3Ccircle cx='56' cy='56' r='5'/%3E%3C/g%3E%3C/svg%3E") 0 0/56px 56px,
+  radial-gradient(120% 90% at 50% 40%,var(--felt) 0%,var(--felt2) 100%);
+  box-shadow:inset 0 0 0 3px #c9a043,inset 0 0 0 6px rgba(40,0,6,.6),inset 0 0 0 7.5px #f3d27a,inset 0 10px 26px rgba(0,0,0,.55)}
+.fz-royal .cr{left:50%;top:50%;width:54px;height:40px;transform:translate(-50%,-50%);opacity:.22;background:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 54 40'%3E%3Cpath fill='%23f3d27a' d='M3 12l10 9 7-15 7 12 7-12 7 15 10-9-5 22H8z'/%3E%3Crect x='8' y='35' width='38' height='4' fill='%23f3d27a'/%3E%3C/svg%3E") center/contain no-repeat}
+.fz-royal .sh{top:0;bottom:0;left:-100%;width:300%;background:linear-gradient(115deg,transparent 42%,rgba(255,220,160,.2) 50%,transparent 58%);animation:ftSheen 7s ease-in-out infinite alternate}
+/* jewel velvet: deep green, prism light drifting, gems glinting here and there */
+.pboard.ft-jewel .tray:not(.c3),.pboard.ft-jewel .tray .felt{background:
+  repeating-linear-gradient(60deg,rgba(255,255,255,.035) 0 1px,transparent 1px 12px),repeating-linear-gradient(-60deg,rgba(255,255,255,.035) 0 1px,transparent 1px 12px),
+  radial-gradient(120% 90% at 50% 40%,var(--felt) 0%,var(--felt2) 100%);box-shadow:inset 0 0 0 2px rgba(155,231,255,.35),inset 0 10px 26px rgba(0,0,0,.5)}
+.fz-jewel .pr{inset:-50%;background:conic-gradient(from 0deg at 50% 50%,rgba(255,80,120,.0),rgba(255,80,120,.12),rgba(255,220,80,.12),rgba(80,255,160,.12),rgba(80,160,255,.14),rgba(200,80,255,.12),rgba(255,80,120,.0));animation:gxSpin 26s linear infinite;mix-blend-mode:screen}
+.fz-jewel .gm{width:12px;height:12px;left:var(--x);top:var(--y);opacity:0;animation:gem 3.2s ease-in-out infinite;animation-delay:var(--dl)}
+.fz-jewel .gm::before{content:"";position:absolute;inset:0;background:var(--c);clip-path:polygon(50% 0,100% 40%,50% 100%,0 40%)}
+.fz-jewel .gm::after{content:"";position:absolute;left:50%;top:40%;width:26px;height:26px;margin:-13px;background:radial-gradient(circle,rgba(255,255,255,.95) 0 1.5px,transparent 2px),linear-gradient(transparent 48%,rgba(255,255,255,.8) 50%,transparent 52%),linear-gradient(90deg,transparent 48%,rgba(255,255,255,.8) 50%,transparent 52%)}
+@keyframes gem{0%,100%{opacity:0;transform:scale(.6) rotate(0)}40%,60%{opacity:1;transform:scale(1) rotate(20deg)}}
+/* black & gold: an art-deco fan print under the gold rim */
+.pboard.ft-gold .tray:not(.c3),.pboard.ft-gold .tray .felt{background:repeating-radial-gradient(circle at 50% 100%,transparent 0 14px,rgba(217,178,90,.13) 14px 15.5px,transparent 15.5px 22px) 0 0/44px 22px,radial-gradient(120% 90% at 50% 40%,var(--felt) 0%,var(--felt2) 100%)}
+@media (prefers-reduced-motion:reduce){.fz i,.fz i::before,.fz i::after,.sitem .pv .dxwrap.roll,:is(.pboard,.dxwrap)[class*="dx-"] .die{animation:none!important}}
 /* shop */
 #shop{position:fixed;inset:0;z-index:36;display:grid;place-items:center;padding:16px;background:rgba(8,14,12,.5);-webkit-backdrop-filter:blur(4px);backdrop-filter:blur(4px)}
 #shop .panel{width:min(620px,100%);max-height:min(720px,calc(100vh - 32px));display:flex;flex-direction:column;gap:12px;padding:18px;overflow:auto}
@@ -2370,15 +2456,16 @@ function d3Mats(v){
     else if(fx==="pearl"){const ir=x.createLinearGradient(0,N,N,0);ir.addColorStop(0,"rgba(255,150,210,.42)");ir.addColorStop(.35,"rgba(150,200,255,.42)");ir.addColorStop(.65,"rgba(170,255,210,.38)");ir.addColorStop(1,"rgba(255,215,160,.38)");x.fillStyle=ir;x.fillRect(0,0,N,N);
       const sh=x.createRadialGradient(N*.32,N*.3,0,N*.32,N*.3,N*.6);sh.addColorStop(0,"rgba(255,255,255,.75)");sh.addColorStop(1,"rgba(255,255,255,0)");x.fillStyle=sh;x.fillRect(0,0,N,N)}
     else if(fx==="sheen"||fx==="gold"){const sh=x.createLinearGradient(0,0,N,N);sh.addColorStop(.35,"rgba(255,255,255,0)");sh.addColorStop(.47,"rgba(255,255,255,.6)");sh.addColorStop(.58,"rgba(255,255,255,0)");x.fillStyle=sh;x.fillRect(0,0,N,N)}
+    const em=DTEX[fx]?DTEX[fx](x,v,N):null,eg=em&&em.getContext("2d");
     for(const [rr,cc] of PIPS[v]){
       const cx=(.16+(cc-1)*(cell+.05)+cell/2)*N,cy=(.16+(rr-1)*(cell+.05)+cell/2)*N,rad=cell/2*N*(v===1?1.35:1);
       x.fillStyle=v===1?red:pip;x.beginPath();x.arc(cx,cy,rad,0,Math.PI*2);x.fill();
+      if(eg){eg.fillStyle=v===1?red:pip;eg.beginPath();eg.arc(cx,cy,rad,0,Math.PI*2);eg.fill()}
     }
     if(ol){x.strokeStyle=ol==="l"?"rgba(255,255,255,.95)":"rgba(20,20,20,.9)";x.lineWidth=16;x.strokeRect(8,8,N-16,N-16)}
     const t=new T3.CanvasTexture(c);t.colorSpace=T3.SRGBColorSpace;t.anisotropy=4;
-    // the fancy skins get a clear glossy coat (pearl also shimmers, gold is a little metallic)
-    mats.push(fx==="pearl"||fx==="gold"||fx==="marble"?new T3.MeshPhysicalMaterial({map:t,roughness:fx==="gold"?.28:.35,metalness:fx==="gold"?.35:0,clearcoat:1,clearcoatRoughness:.12,iridescence:fx==="pearl"?1:0,iridescenceIOR:1.6,emissive:fx==="gold"?0x2a1a00:0x000000})
-      :new T3.MeshStandardMaterial({map:t,roughness:fx==="sheen"?.3:.55,metalness:0}));
+    let te=null;if(em){te=new T3.CanvasTexture(em);te.colorSpace=T3.SRGBColorSpace}
+    mats.push(skinMat(T3,fx,t,te));
   }
   return mats;
 }
@@ -2654,6 +2741,7 @@ function d3Draw(a,now){
   a.meshes.forEach((m,i)=>{const p=f[i];m.position.set(p[0],p[1],p[2]);m.quaternion.set(p[3],p[4],p[5],p[6]);m.layers.set(p[7]===0?0:1)});
   if(a.cupM)cupThrow(a.cupM,(now-a.start)/1000);
   d3Blit(a,true);
+  fxFrom3D(a,now);
 }
 // pixel ratio and shadow detail: a bit lower on phones, where the 3D view is small anyway
 const D3PR=()=>Math.min(window.innerWidth<=600?1.5:2,window.devicePixelRatio||1);
@@ -2815,12 +2903,9 @@ function makeView(cid){
 // sparks (gold) or stardust (galaxy) where each thrown die comes to rest
 function landFx(v,b,rid0){
   if(!v.el.isConnected||!b||b.rollId!==rid0)return;
-  const gold=v.el.classList.contains("dx-gold"),pos=positions(rid0),box=document.createElement("div");box.className="lfx";
-  let h="";
-  for(let i=0;i<5;i++){if(!b.mask[i]||b.held[i]||!pos[i])continue;
-    for(let k=0;k<7;k++){const a=k/7*Math.PI*2+Math.random()*.6,r=18+Math.random()*16;
-      h+=`<span class="${gold?"g":"s"}" style="left:${pos[i].x}%;top:${pos[i].y}%;--dx:${(Math.cos(a)*r).toFixed(1)}px;--dy:${(Math.sin(a)*r).toFixed(1)}px;animation-delay:${(Math.random()*.12).toFixed(2)}s">${gold?"✦":k%2?"✧":"·"}</span>`}}
-  if(!h)return;box.innerHTML=h;v.tray.appendChild(box);setTimeout(()=>box.remove(),1300);
+  const pos=positions(rid0),pts=[];
+  for(let i=0;i<5;i++)if(b.mask[i]&&!b.held[i]&&pos[i])pts.push([pos[i].x,pos[i].y]);
+  if(pts.length)fxLand(v,pts);
 }
 function syncTray(v,b,act,away){
   const rolling=!!b&&b.rolling&&!away;
@@ -2834,7 +2919,7 @@ function syncTray(v,b,act,away){
   const pos=positions(b?b.rollId:0);
   let trect=null;const TR=()=>trect||(trect=v.tray.getBoundingClientRect());
   const can=act&&b&&!rolling&&b.rolls>0&&b.rolls<3;
-  let maxDur=0;
+  let maxDur=0;const fly2d=[];
   for(let i=0;i<5;i++){
     const el=v.dieEls[i];
     el.classList.toggle("can",!!can);el.disabled=!can;
@@ -2860,6 +2945,7 @@ function syncTray(v,b,act,away){
         {offset:.6,transform:`translate(-50%,-50%) translate(${dx*.05}px,${dy*.05}px) rotate(${p.r+18}deg) scale(1.1)`},
         {offset:.78,transform:`translate(-50%,-50%) translate(0px,-7px) rotate(${p.r-6}deg) scale(1.03)`},
         {transform:`translate(-50%,-50%) rotate(${p.r}deg) scale(1)`,opacity:1}],{duration:dur,easing:"cubic-bezier(.2,.6,.3,1)"});
+      fly2d.push(el);
       if(!reduced){
         const final=b.dice[i];let n=0;
         const iv=setInterval(()=>{face(el,1+Math.floor(Math.random()*6));if(++n>dur*.6/70){clearInterval(iv);face(el,final)}},70);
@@ -2868,10 +2954,12 @@ function syncTray(v,b,act,away){
     }else face(el,b.dice[i]);
   }
   if(landed){busy.set(v.cid,true);setTimeout(()=>{busy.set(v.cid,false);render()},maxDur+40)}
-  if(landed&&!reduced&&(v.el.classList.contains("dx-gold")||v.el.classList.contains("dx-stars"))){const rid0=b.rollId;setTimeout(()=>landFx(v,b,rid0),Math.max(0,maxDur-120))}
+  if(fly2d.length&&!reduced)fxFrom2D(v,fly2d,maxDur);
+  if(landed&&!reduced&&skinOf(v)){const rid0=b.rollId;setTimeout(()=>landFx(v,b,rid0),Math.max(0,sim3?sim3.rest-60:maxDur-120))}
   if(rolling&&d3on()&&!(v.anim&&v.anim.live)){const idx=[];for(let i=0;i<5;i++)if(!b.held[i])idx.push(i);if(idx.length)d3Shake(v,b,idx)}
   if(!rolling&&v.anim&&v.anim.live)v.anim.stop();   // shaking cancelled
   const ghost=d3Rest(v,b);
+  fxAuraSync(v);
   for(const el of v.dieEls)el.classList.toggle("ghost",ghost&&el.parentNode===v.tray);
   // fresh landing that makes a scoring combo: show it on that board (and say it) for everyone watching.
   // It is announced as the dice settle; speech starts a little early because voices take a moment to start.
@@ -3283,6 +3371,323 @@ function nickHTML(name,lk){
   const c=hex(n.c,null);return c?`<span class="nk" style="color:${c}">${esc(name)}</span>`:esc(name);
 }
 function titleHTML(lk){const t=lk&&lk.title;if(!t||typeof t.t!=="string")return"";return`<span class="ttl t-${TIERS.has(t.tier)?t.tier:"plain"}">${esc(t.t.slice(0,16))}</span>`}
+/* ---------- themed dice faces for the 3D dice: a picture under the pips, and for some skins a glow map ----------
+   Each draws on a 256px face canvas x (already filled with the skin's colors). v = face number (seed).
+   Returns a second canvas of what glows (cyber lines, lava cracks), or nothing. */
+const sRand=seed=>{let sd=seed;return()=>(sd=(sd*9301+49297)%233280)/233280};
+function glowCanvas(N){const c=document.createElement("canvas");c.width=c.height=N;const g=c.getContext("2d");g.fillStyle="#000";g.fillRect(0,0,N,N);return c}
+function gemFacets(x,N,r,dark,lite){
+  // a cut stone seen from above: a table in the middle, rings of triangles around it
+  const c=N/2,pts=8,ring=(rad,off)=>Array.from({length:pts},(_,i)=>{const a=(i+off)/pts*Math.PI*2;return[c+Math.cos(a)*rad,c+Math.sin(a)*rad]});
+  const inner=ring(N*.2,.5),mid=ring(N*.42,0),out=[[0,0],[c,0],[N,0],[N,c],[N,N],[c,N],[0,N],[0,c]];
+  const tri=(a,b,d,al)=>{x.beginPath();x.moveTo(a[0],a[1]);x.lineTo(b[0],b[1]);x.lineTo(d[0],d[1]);x.closePath();x.fillStyle=al>0?`rgba(255,255,255,${al})`:`rgba(0,0,0,${-al})`;x.fill()};
+  for(let i=0;i<pts;i++){const j=(i+1)%pts;
+    tri(inner[i],inner[j],mid[j],(r()-.45)*lite);tri(inner[i],mid[i],mid[j],(r()-.5)*dark);
+    tri(mid[i],mid[j],out[j],(r()-.55)*dark);tri(mid[i],out[i],out[j],(r()-.4)*lite)}
+  x.beginPath();inner.forEach((p,i)=>i?x.lineTo(p[0],p[1]):x.moveTo(p[0],p[1]));x.closePath();x.fillStyle="rgba(255,255,255,.07)";x.fill();
+  x.strokeStyle="rgba(255,255,255,.2)";x.lineWidth=1.2;
+  for(let i=0;i<pts;i++){x.beginPath();x.moveTo(inner[i][0],inner[i][1]);x.lineTo(mid[i][0],mid[i][1]);x.lineTo(out[i][0],out[i][1]);x.stroke()}
+  const sh=x.createRadialGradient(N*.3,N*.26,0,N*.3,N*.26,N*.35);sh.addColorStop(0,"rgba(255,255,255,.32)");sh.addColorStop(1,"rgba(255,255,255,0)");x.fillStyle=sh;x.fillRect(0,0,N,N);
+}
+function sakuraFlower(x,cx,cy,r,rot,a){
+  x.save();x.translate(cx,cy);x.rotate(rot);x.globalAlpha=a;
+  for(let i=0;i<5;i++){x.rotate(Math.PI*2/5);x.fillStyle="#fff7fa";x.beginPath();x.ellipse(0,-r*.55,r*.36,r*.55,0,0,7);x.fill();
+    x.fillStyle="rgba(255,150,190,.55)";x.beginPath();x.ellipse(0,-r*.95,r*.1,r*.12,0,0,7);x.fill()}
+  x.fillStyle="#ff8fb5";x.beginPath();x.arc(0,0,r*.18,0,7);x.fill();x.restore();
+}
+const DTEX={
+  ink(x,v,N){const r=sRand(v*71);x.lineCap="round";
+    for(let k=0;k<4;k++){x.strokeStyle=`rgba(${150+r()*60|0},${155+r()*60|0},${165+r()*60|0},${.12+r()*.14})`;x.lineWidth=18+r()*34;x.beginPath();const y0=N*r();x.moveTo(-10,y0);x.bezierCurveTo(N*.3,y0+(r()-.5)*N,N*.7,y0+(r()-.5)*N,N+10,N*r());x.stroke()}
+    for(let k=0;k<14;k++){x.fillStyle=`rgba(200,205,215,${.12+r()*.2})`;x.beginPath();x.arc(N*r(),N*r(),1+r()*5,0,7);x.fill()}},
+  ruby(x,v,N){gemFacets(x,N,sRand(v*13),.7,.28)},
+  emerald(x,v,N){gemFacets(x,N,sRand(v*17),.7,.28)},
+  sapphire(x,v,N){gemFacets(x,N,sRand(v*19),.7,.28)},
+  mint(x,v,N){const r=sRand(v*29);
+    for(let k=0;k<7;k++){x.save();x.translate(N*r(),N*r());x.rotate(r()*6.3);const s=14+r()*14;x.fillStyle="rgba(255,255,255,.32)";x.beginPath();x.moveTo(-s,0);x.quadraticCurveTo(0,-s*.7,s,0);x.quadraticCurveTo(0,s*.7,-s,0);x.fill();
+      x.strokeStyle="rgba(40,140,100,.35)";x.lineWidth=1.5;x.beginPath();x.moveTo(-s*.8,0);x.lineTo(s*.8,0);x.stroke();x.restore()}},
+  sakura(x,v,N){const r=sRand(v*37);
+    for(let k=0;k<5;k++)sakuraFlower(x,N*r(),N*r(),22+r()*20,r()*6.3,.55+r()*.3);
+    for(let k=0;k<10;k++){x.save();x.translate(N*r(),N*r());x.rotate(r()*6.3);x.fillStyle="rgba(255,255,255,.6)";x.beginPath();x.ellipse(0,0,6,3.6,0,0,7);x.fill();x.restore()}},
+  ocean(x,v,N){const r=sRand(v*41);
+    for(let k=0;k<5;k++){const y0=N*(.1+k*.2)+r()*10,A=6+r()*8,kk=.02+r()*.015,ph=r()*6;
+      x.beginPath();x.moveTo(0,N);for(let px=0;px<=N;px+=4)x.lineTo(px,y0+Math.sin(px*kk+ph)*A);x.lineTo(N,N);x.closePath();x.fillStyle="rgba(0,40,90,.12)";x.fill();
+      x.beginPath();for(let px=0;px<=N;px+=4)px?x.lineTo(px,y0+Math.sin(px*kk+ph)*A):x.moveTo(px,y0+Math.sin(ph)*A);x.strokeStyle="rgba(255,255,255,.55)";x.lineWidth=3;x.stroke()}
+    for(let k=0;k<16;k++){x.fillStyle="rgba(255,255,255,.5)";x.beginPath();x.arc(N*r(),N*r(),1+r()*2.5,0,7);x.fill()}},
+  pumpkin(x,v,N){
+    for(let k=-3;k<=3;k++){const cx=N/2+k*N*.17;x.strokeStyle="rgba(110,35,0,.38)";x.lineWidth=5;x.beginPath();x.moveTo(cx,0);x.quadraticCurveTo(cx+k*N*.07,N/2,cx,N);x.stroke();
+      x.strokeStyle="rgba(255,220,150,.22)";x.lineWidth=3;x.beginPath();x.moveTo(cx+10,0);x.quadraticCurveTo(cx+10+k*N*.07,N/2,cx+10,N);x.stroke()}
+    const g=x.createRadialGradient(N/2,N/2,N*.1,N/2,N/2,N*.75);g.addColorStop(0,"rgba(255,240,150,.2)");g.addColorStop(1,"rgba(80,20,0,.35)");x.fillStyle=g;x.fillRect(0,0,N,N)},
+  xmas(x,v,N){x.save();x.beginPath();x.rect(0,0,N,N);x.rect(22,22,N-44,N-44);x.clip("evenodd");
+    x.fillStyle="#fff";x.fillRect(0,0,N,N);x.fillStyle="#d42a2a";for(let k=-N;k<N*2;k+=26){x.beginPath();x.moveTo(k,0);x.lineTo(k+13,0);x.lineTo(k+13-N,N);x.lineTo(k-N,N);x.closePath();x.fill()}x.restore();
+    x.strokeStyle="rgba(31,122,63,.5)";x.lineWidth=2;x.strokeRect(22,22,N-44,N-44);
+    const holly=(cx,cy,rot)=>{x.save();x.translate(cx,cy);x.rotate(rot);x.fillStyle="#1f7a3f";for(const s of[-1,1]){x.beginPath();x.ellipse(s*14,0,15,7,s*.3,0,7);x.fill()}x.fillStyle="#d42a2a";for(const [bx,by] of[[0,-5],[-5,3],[5,3]]){x.beginPath();x.arc(bx,by,4.5,0,7);x.fill()}x.restore()};
+    holly(48,48,-.6);holly(N-48,N-48,2.5)},
+  cyber(x,v,N){const r=sRand(v*53),em=glowCanvas(N),g=em.getContext("2d");
+    x.strokeStyle="rgba(57,243,255,.08)";x.lineWidth=1;for(let k=0;k<=N;k+=32){x.beginPath();x.moveTo(k,0);x.lineTo(k,N);x.moveTo(0,k);x.lineTo(N,k);x.stroke()}
+    const trace=(ctx,col,w)=>{ctx.strokeStyle=col;ctx.lineWidth=w;ctx.lineJoin="round"};
+    const paths=[];for(let k=0;k<7;k++){let px=Math.round(r()*8)*32,py=Math.round(r()*8)*32;const pts=[[px,py]];for(let s=0;s<4;s++){if(r()<.5)px+=(r()<.5?-1:1)*32*(1+Math.floor(r()*3));else py+=(r()<.5?-1:1)*32*(1+Math.floor(r()*3));pts.push([px,py])}paths.push([pts,r()<.3?"#ff2bd6":"#39f3ff"])}
+    for(const ctx of[x,g])for(const [pts,col] of paths){trace(ctx,col,3);ctx.beginPath();pts.forEach((p,i)=>i?ctx.lineTo(p[0],p[1]):ctx.moveTo(p[0],p[1]));ctx.stroke();ctx.fillStyle=col;for(const p of[pts[0],pts[pts.length-1]]){ctx.beginPath();ctx.arc(p[0],p[1],5,0,7);ctx.fill()}}
+    for(const ctx of[x,g]){ctx.strokeStyle="#ff2bd6";ctx.lineWidth=5;ctx.strokeRect(6,6,N-12,N-12);ctx.strokeStyle="#39f3ff";ctx.lineWidth=2;ctx.strokeRect(14,14,N-28,N-28)}
+    return em},
+  fire(x,v,N){const r=sRand(v*61),em=glowCanvas(N),g=em.getContext("2d");
+    // dark cooled rock with molten light in the seams and a hot glow from the edges
+    for(let k=0;k<14;k++){x.fillStyle=`rgba(${20+r()*30|0},${8+r()*10|0},4,${.35+r()*.3})`;x.beginPath();x.arc(N*r(),N*r(),18+r()*40,0,7);x.fill()}
+    for(const ctx of[x,g]){const eg=ctx.createRadialGradient(N/2,N/2,N*.3,N/2,N/2,N*.75);eg.addColorStop(0,"rgba(255,90,10,0)");eg.addColorStop(1,ctx===g?"rgba(255,90,10,.55)":"rgba(255,90,10,.4)");ctx.fillStyle=eg;ctx.fillRect(0,0,N,N)}
+    const cracks=[];for(let k=0;k<4;k++){let px=r()*N,py=r()*N,a=r()*6.3;const pts=[[px,py]];for(let s=0;s<7;s++){a+=(r()-.5)*1.8;px+=Math.cos(a)*16;py+=Math.sin(a)*16;pts.push([px,py])}cracks.push(pts)}
+    for(const ctx of[x,g])for(const [w,col] of[[7,"rgba(255,70,10,.35)"],[3.5,"#ff7a1a"],[1.3,"#ffe27a"]]){ctx.strokeStyle=col;ctx.lineWidth=w;ctx.lineCap=ctx.lineJoin="round";for(const pts of cracks){ctx.beginPath();pts.forEach((p,i)=>i?ctx.lineTo(p[0],p[1]):ctx.moveTo(p[0],p[1]));ctx.stroke()}}
+    return em},
+  stars(x,v,N){const em=glowCanvas(N),g=em.getContext("2d"),r=sRand(v*97+3);for(let k=0;k<26;k++){const px=r()*N,py=r()*N,s=.8+r()*2.2;g.fillStyle=`rgba(255,255,255,${.4+r()*.6})`;g.beginPath();g.arc(px,py,s,0,7);g.fill()}
+    // a little spiral galaxy on one corner
+    const cx=N*(.2+r()*.6),cy=N*(.2+r()*.6);for(let k=0;k<120;k++){const t=k/120*9,rad=t*5,arm=k%2?Math.PI:0;const px=cx+Math.cos(t+arm)*rad,py=cy+Math.sin(t+arm)*rad*.6;x.fillStyle=`rgba(230,210,255,${.5*(1-k/120)})`;x.beginPath();x.arc(px,py,1.6,0,7);x.fill();g.fillStyle=`rgba(255,240,255,${.6*(1-k/120)})`;g.beginPath();g.arc(px,py,1.4,0,7);g.fill()}
+    return em},
+  gold(x,v,N){x.strokeStyle="rgba(120,80,10,.45)";x.lineWidth=3;x.strokeRect(18,18,N-36,N-36);x.strokeStyle="rgba(255,250,215,.5)";x.lineWidth=1.5;x.strokeRect(22,22,N-44,N-44);
+    x.fillStyle="rgba(120,80,10,.4)";for(const [cx,cy] of[[18,18],[N-18,18],[18,N-18],[N-18,N-18]]){x.beginPath();x.moveTo(cx,cy-9);x.lineTo(cx+9,cy);x.lineTo(cx,cy+9);x.lineTo(cx-9,cy);x.closePath();x.fill()}}
+};
+// how each skin's surface feels in light
+function skinMat(T3,fx,t,em){
+  if(fx==="ruby"||fx==="emerald"||fx==="sapphire")return new T3.MeshPhysicalMaterial({map:t,roughness:.18,metalness:.05,clearcoat:.8,clearcoatRoughness:.06,iridescence:.12,iridescenceIOR:1.6});
+  if(fx==="cyber")return new T3.MeshStandardMaterial({map:t,roughness:.3,metalness:.35,emissiveMap:em,emissive:0xffffff,emissiveIntensity:1.25});
+  if(fx==="fire")return new T3.MeshStandardMaterial({map:t,roughness:.75,metalness:.05,emissiveMap:em,emissive:0xffffff,emissiveIntensity:1.5});
+  if(fx==="stars")return new T3.MeshPhysicalMaterial({map:t,roughness:.3,clearcoat:.45,clearcoatRoughness:.2,emissiveMap:em,emissive:0xffffff,emissiveIntensity:.9});
+  if(fx==="pearl"||fx==="gold"||fx==="marble")return new T3.MeshPhysicalMaterial({map:t,roughness:fx==="gold"?.28:.35,metalness:fx==="gold"?.35:0,clearcoat:1,clearcoatRoughness:.12,iridescence:fx==="pearl"?1:0,iridescenceIOR:1.6,emissive:fx==="gold"?0x2a1a00:0x000000});
+  if(fx==="ocean"||fx==="xmas"||fx==="sakura")return new T3.MeshPhysicalMaterial({map:t,roughness:.32,clearcoat:.6,clearcoatRoughness:.2});
+  return new T3.MeshStandardMaterial({map:t,roughness:fx==="sheen"?.3:fx==="ink"?.7:.55,metalness:0});
+}
+/* ---------- themed dice: particles while thrown, a burst on landing, a glow at rest ----------
+   One small 2D canvas per tray (under the dice), drawn by one shared animation loop that stops
+   when nothing is left to draw. Which effect a die gets comes from its skin (item data fx). */
+const SKIN={
+  ink:{trail:["ink","ink","inkdrop"],land:"ink"},
+  ruby:{trail:["spark"],col:["#ff5a6e","#ffd0d6","#ff9aa8"],land:"gem",glint:1},
+  mint:{trail:["leaf","spark"],col:["#8ff0c8","#e8fff6"],land:"leaf"},
+  sakura:{trail:["petal","petal"],land:"petal"},
+  ocean:{trail:["bubble","drop"],land:"splash"},
+  pumpkin:{trail:["smoke","bat"],land:"spook"},
+  xmas:{trail:["snow","snow","spark"],col:["#ffe08a","#ff6b6b","#7be08f"],land:"snow"},
+  marble:{trail:["dust"],land:"dust"},
+  pearl:{trail:["pearl","spark"],col:["#ffffff","#ffd6ec","#d6ecff"],land:"pearl",glint:1},
+  cyber:{trail:["glitch","zap"],land:"zap",aura:"zap"},
+  emerald:{trail:["gem","spark"],col:["#5fe0a8","#d9fff0","#13c27a"],land:"gem",glint:1},
+  sapphire:{trail:["gem","spark"],col:["#7fb2ff","#e1ecff","#3a7bff"],land:"gem",glint:1},
+  gold:{trail:["gold","spark"],col:["#ffe08a","#fff6d0","#e3b440"],land:"gold",aura:"glint"},
+  stars:{trail:["meteor","star"],col:["#ffffff","#e3d7ff","#9fd0ff","#ff9ae6"],land:"star",aura:"twinkle"},
+  fire:{trail:["flame","flame","ember"],land:"fire",aura:"flame"}
+};
+const skinOf=v=>{const d=v&&v.look&&v.look.dice;return d&&SKIN[d.fx]?d.fx:null};
+const FXP={max:420,run:0,last:0,layers:new Set()};
+const fxReduced=()=>typeof reduced!=="undefined"&&reduced;
+// soft round sprites, made once per color (much cheaper than gradients per particle)
+const fxSpr=new Map();
+function fxSprite(col){
+  let c=fxSpr.get(col);if(c)return c;
+  c=document.createElement("canvas");c.width=c.height=64;const x=c.getContext("2d"),g=x.createRadialGradient(32,32,0,32,32,32);
+  g.addColorStop(0,col);g.addColorStop(.35,col.replace(/[\d.]+\)$/,m=>(parseFloat(m)*.55)+")"));g.addColorStop(1,col.replace(/[\d.]+\)$/,"0)"));
+  x.fillStyle=g;x.fillRect(0,0,64,64);fxSpr.set(col,c);return c;
+}
+function fxLayer(host){
+  let L=host.__fx;if(L&&L.cv.parentNode===host)return L;
+  const cv=document.createElement("canvas");cv.className="fxc";host.appendChild(cv);
+  L={host,cv,ctx:cv.getContext("2d"),ps:[],rb:new Map(),W:0,H:0,pr:Math.min(2,window.devicePixelRatio||1),aura:null,d:40};
+  host.__fx=L;FXP.layers.add(L);fxFit(L);return L;
+}
+function fxFit(L){
+  const W=L.host.clientWidth,H=L.host.clientHeight;
+  if(W!==L.W||H!==L.H){L.W=W;L.H=H;L.cv.width=Math.max(1,Math.round(W*L.pr));L.cv.height=Math.max(1,Math.round(H*L.pr))}
+}
+function fxGo(){if(!FXP.run)FXP.run=requestAnimationFrame(fxFrame)}
+const fxR=(a,b)=>a+Math.random()*(b-a),fxPick=a=>a[Math.floor(Math.random()*a.length)];
+let fxCount=0;
+function fxAdd(L,p){if(fxCount>=FXP.max)return;p.t=0;p.vr=p.vr||0;p.rot=p.rot||0;L.ps.push(p);fxCount++}
+/* one particle of a kind at x,y (px), moving roughly along vx,vy (px/s); s = die size in px */
+function fxSpawn(L,kind,x,y,vx,vy,s,col){
+  const k=s/40,c=col||[];
+  switch(kind){
+  case"petal":return fxAdd(L,{k:"petal",x,y,vx:vx*.15+fxR(-40,40)*k,vy:vy*.15+fxR(-30,20)*k,ay:28*k,dr:1.6,life:fxR(1.1,1.8),sz:fxR(4,6.5)*k,rot:fxR(0,6.3),vr:fxR(-6,6),sw:fxR(0,6.3),col:fxPick(["#ffd3e2","#ffb7cf","#fff0f5","#ff9fc0"])});
+  case"leaf":return fxAdd(L,{k:"leaf",x,y,vx:vx*.12+fxR(-30,30)*k,vy:vy*.12+fxR(-30,20)*k,ay:22*k,dr:1.8,life:fxR(.9,1.4),sz:fxR(4,6)*k,rot:fxR(0,6.3),vr:fxR(-5,5),sw:fxR(0,6.3),col:fxPick(["#5fd39a","#8ff0c8","#3fb07c"])});
+  case"bubble":return fxAdd(L,{k:"bubble",x:x+fxR(-.3,.3)*s,y:y+fxR(-.3,.3)*s,vx:vx*.08+fxR(-12,12)*k,vy:-fxR(20,55)*k+vy*.05,dr:1.2,life:fxR(.8,1.4),sz:fxR(2,5)*k,sw:fxR(0,6.3)});
+  case"drop":return fxAdd(L,{k:"dot",x,y,vx:-vx*.1+fxR(-60,60)*k,vy:-vy*.1+fxR(-70,10)*k,ay:220*k,dr:.6,life:fxR(.35,.6),sz:fxR(1.2,2.4)*k,col:fxPick(["rgba(190,235,255,.95)","rgba(120,200,255,.9)","rgba(255,255,255,.95)"])});
+  case"ink":return fxAdd(L,{k:"blob",x:x+fxR(-.25,.25)*s,y:y+fxR(-.25,.25)*s,vx:vx*.05,vy:vy*.05,dr:2.5,grow:fxR(18,30)*k,life:fxR(.8,1.3),sz:fxR(5,9)*k,a:.62,col:"rgba(8,8,12,1)"});
+  case"inkdrop":return fxAdd(L,{k:"dot",x,y,vx:vx*.12+fxR(-40,40)*k,vy:vy*.12+fxR(-40,20)*k,ay:160*k,dr:.8,life:fxR(.4,.7),sz:fxR(1.4,2.6)*k,col:"rgba(10,10,14,.95)"});
+  case"smoke":return fxAdd(L,{k:"blob",x:x+fxR(-.2,.2)*s,y:y+fxR(-.2,.2)*s,vx:vx*.06+fxR(-10,10)*k,vy:vy*.06-fxR(5,18)*k,dr:1.5,grow:fxR(16,26)*k,life:fxR(.8,1.3),sz:fxR(4,7)*k,a:.5,col:fxPick(["rgba(130,60,190,1)","rgba(255,140,40,1)","rgba(255,110,20,1)","rgba(60,30,80,1)"])});
+  case"bat":if(Math.random()<.6)return;return fxAdd(L,{k:"bat",x,y,vx:fxR(-80,80)*k,vy:-fxR(50,100)*k,dr:.4,life:fxR(1,1.5),sz:fxR(8,11)*k,sw:fxR(0,6.3)});
+  case"snow":return fxAdd(L,{k:"snow",x:x+fxR(-.3,.3)*s,y:y+fxR(-.3,.3)*s,vx:vx*.1+fxR(-20,20)*k,vy:vy*.1+fxR(-20,10)*k,ay:18*k,dr:1.8,life:fxR(1,1.6),sz:fxR(1.8,3.6)*k,sw:fxR(0,6.3),rot:fxR(0,1),vr:fxR(-2,2)});
+  case"dust":return fxAdd(L,{k:"dot",x:x+fxR(-.3,.3)*s,y:y+fxR(-.3,.3)*s,vx:vx*.08+fxR(-15,15)*k,vy:vy*.08+fxR(-15,15)*k,dr:2,life:fxR(.4,.8),sz:fxR(.8,1.8)*k,col:fxPick(["rgba(235,232,225,.9)","rgba(190,186,180,.8)","rgba(214,180,110,.8)"])});
+  case"pearl":return fxAdd(L,{k:"pearl",x:x+fxR(-.3,.3)*s,y:y+fxR(-.3,.3)*s,vx:vx*.08+fxR(-12,12)*k,vy:vy*.08-fxR(5,25)*k,dr:1.2,life:fxR(.7,1.2),sz:fxR(1.8,3.6)*k});
+  case"spark":return fxAdd(L,{k:"spark",x:x+fxR(-.35,.35)*s,y:y+fxR(-.35,.35)*s,vx:vx*.1+fxR(-25,25)*k,vy:vy*.1+fxR(-25,25)*k,dr:2,life:fxR(.3,.6),sz:fxR(2.5,5)*k,col:fxPick(c.length?c:["#fff"]),rot:fxR(0,.8)});
+  case"gem":return fxAdd(L,{k:"gem",x:x+fxR(-.3,.3)*s,y:y+fxR(-.3,.3)*s,vx:vx*.12+fxR(-40,40)*k,vy:vy*.12+fxR(-40,40)*k,ay:60*k,dr:1.4,life:fxR(.45,.8),sz:fxR(2.4,4.2)*k,rot:fxR(0,6.3),vr:fxR(-10,10),col:fxPick(c.length?c:["#fff"])});
+  case"gold":return fxAdd(L,{k:"dot",x:x+fxR(-.35,.35)*s,y:y+fxR(-.35,.35)*s,vx:vx*.1+fxR(-20,20)*k,vy:vy*.1+fxR(-20,20)*k,ay:40*k,dr:1.5,life:fxR(.5,.9),sz:fxR(1,2.2)*k,col:fxPick(["rgba(255,224,138,1)","rgba(255,246,208,1)","rgba(227,180,64,1)"]),glow:1});
+  case"star":return fxAdd(L,{k:"star",x:x+fxR(-.4,.4)*s,y:y+fxR(-.4,.4)*s,vx:vx*.12+fxR(-20,20)*k,vy:vy*.12+fxR(-20,20)*k,dr:1.6,life:fxR(.5,1),sz:fxR(2.5,4.5)*k,col:fxPick(c.length?c:["#fff"]),rot:fxR(0,6.3),vr:fxR(-3,3)});
+  case"flame":return fxAdd(L,{k:"flame",x:x+fxR(-.32,.32)*s,y:y+fxR(-.32,.32)*s,vx:vx*.12+fxR(-12,12)*k,vy:vy*.12-fxR(40,90)*k,dr:1.5,life:fxR(.4,.7),sz:fxR(10,17)*k});
+  case"ember":return fxAdd(L,{k:"dot",x:x+fxR(-.3,.3)*s,y:y+fxR(-.3,.3)*s,vx:vx*.15+fxR(-30,30)*k,vy:vy*.1-fxR(40,90)*k,dr:.8,life:fxR(.5,1),sz:fxR(.9,1.8)*k,col:fxPick(["rgba(255,210,90,1)","rgba(255,140,40,1)","rgba(255,90,30,1)"]),glow:1,flick:1});
+  case"glitch":if(Math.random()<.45)return;return fxAdd(L,{k:"glitch",x:x+fxR(-.6,.6)*s,y:y+fxR(-.5,.5)*s,vx:0,vy:0,life:fxR(.07,.18),w:fxR(.3,1.1)*s,h:fxR(.06,.18)*s,col:fxPick(["rgba(57,243,255,.75)","rgba(255,43,214,.7)","rgba(240,255,255,.6)"])});
+  case"zap":if(Math.random()<.3)return;{const a=fxR(0,6.3),r1=fxR(.35,.55)*s,r2=r1+fxR(.5,1)*s;return fxAdd(L,{k:"zap",x,y,vx:vx*.6,vy:vy*.6,dr:4,life:fxR(.08,.16),x1:Math.cos(a)*r1,y1:Math.sin(a)*r1,x2:Math.cos(a+fxR(-.8,.8))*r2,y2:Math.sin(a+fxR(-.8,.8))*r2,col:fxPick(["#7ff8ff","#ff7ae6","#e9ffff"])})}
+  case"ring":return fxAdd(L,{k:"ring",x,y,vx:0,vy:0,life:.55,sz:.45*s,grow:1.4*s,col:col&&col[0]||"rgba(255,255,255,.7)"});
+  }
+}
+// a die moved from (x0,y0) to (x,y) this frame: leave its skin's trail behind it
+function fxTrail(L,fx,id,x,y,x0,y0,dt,s){
+  const sk=SKIN[fx];if(!sk||dt<=0)return;
+  const dx=x-x0,dy=y-y0,dist=Math.hypot(dx,dy),vx=dx/dt,vy=dy/dt;
+  if(sk.trail.includes("meteor")){let rb=L.rb.get(id);if(!rb){rb=[];L.rb.set(id,rb)}rb.push({x,y,t:performance.now(),s})}
+  if(dist<.4)return;
+  const n=Math.min(6,dist/(s*.12));let acc=n;
+  while(acc>0){if(acc<1&&Math.random()>acc)break;acc--;const f=Math.random(),kind=fxPick(sk.trail);if(kind!=="meteor")fxSpawn(L,kind,x0+dx*f,y0+dy*f,vx,vy,s,sk.col)}
+}
+// a die came to rest at x,y
+function fxBurst(L,fx,x,y,s){
+  const sk=SKIN[fx];if(!sk)return;const c=sk.col;
+  const burst=(kind,m,spd)=>{for(let i=0;i<m;i++){const a=i/m*6.28+fxR(-.3,.3),sp=fxR(.6,1.2)*(spd||90)*s/40;fxSpawn(L,kind,x+Math.cos(a)*s*.3,y+Math.sin(a)*s*.3,Math.cos(a)*sp*6,Math.sin(a)*sp*6,s,c)}};
+  switch(sk.land){
+  case"petal":burst("petal",9,70);break;
+  case"leaf":burst("leaf",6,60);burst("spark",4);break;
+  case"splash":fxSpawn(L,"ring",x,y,0,0,s,["rgba(200,240,255,.85)"]);burst("drop",10,70);burst("bubble",4);break;
+  case"spook":burst("smoke",6,30);fxSpawn(L,"bat",x,y,0,0,s);fxSpawn(L,"bat",x,y,0,0,s);break;
+  case"snow":burst("snow",10,50);break;
+  case"dust":burst("dust",10,50);fxSpawn(L,"ring",x,y,0,0,s,["rgba(235,230,220,.45)"]);break;
+  case"pearl":burst("pearl",7,40);fxSpawn(L,"ring",x,y,0,0,s,["rgba(255,235,250,.6)"]);break;
+  case"zap":for(let i=0;i<5;i++)fxSpawn(L,"zap",x,y,0,0,s);for(let i=0;i<4;i++)fxSpawn(L,"glitch",x,y,0,0,s);fxSpawn(L,"ring",x,y,0,0,s,["rgba(57,243,255,.8)"]);break;
+  case"gem":burst("gem",8,80);burst("spark",4);break;
+  case"gold":burst("gold",12,70);burst("spark",5);break;
+  case"star":burst("star",8,70);fxSpawn(L,"ring",x,y,0,0,s,["rgba(200,180,255,.6)"]);break;
+  case"fire":burst("flame",8,30);burst("ember",10,60);break;
+  case"ink":burst("ink",5,20);break;
+  }
+  fxGo();
+}
+// resting dice of premium skins keep a little life: flames, twinkles, sparks, glints
+function fxAuraTick(L,dt){
+  const a=L.aura;if(!a)return;
+  if(document.hidden)return;
+  const r0=L.host.getBoundingClientRect();if(r0.bottom<0||r0.top>innerHeight)return;
+  a.acc=(a.acc||0)+dt;
+  const rate={flame:34,twinkle:3.5,zap:3.5,glint:1.6}[a.kind]||2;
+  for(const el of a.els()){
+    if(!el.isConnected||el.style.visibility==="hidden"||el.parentNode!==L.host)continue;
+    const s=el.offsetWidth;if(!s)continue;
+    const x=el.offsetLeft,y=el.offsetTop;   // the flat die is centered on its left/top
+    let n=rate*dt;
+    while(n>0){if(n<1&&Math.random()>n)break;n--;
+      if(a.kind==="flame"){const ang=fxR(0,6.3),rr=s*.5;fxSpawn(L,Math.random()<.8?"flame":"ember",x+Math.cos(ang)*rr,y+Math.sin(ang)*rr*.7,0,0,s*.75)}
+      else if(a.kind==="twinkle"){const ang=fxR(0,6.3),rr=fxR(.55,.95)*s;fxAdd(L,{k:"star",x:x+Math.cos(ang)*rr,y:y+Math.sin(ang)*rr,vx:0,vy:0,life:fxR(.6,1.2),sz:fxR(2,3.6)*s/40,col:fxPick(SKIN.stars.col),rot:fxR(0,6),vr:fxR(-1,1),tw:1})}
+      else if(a.kind==="zap"){fxSpawn(L,"zap",x,y,0,0,s);if(Math.random()<.4)fxSpawn(L,"glitch",x,y,0,0,s)}
+      else if(a.kind==="glint"){const cx=x+fxR(-.38,.38)*s,cy=y+fxR(-.38,.38)*s;fxAdd(L,{k:"spark",x:cx,y:cy,vx:0,vy:0,life:.5,sz:fxR(4,6.5)*s/40,col:a.col||"#fff",rot:fxR(0,.8),tw:1})}
+    }
+  }
+}
+function fxFrame(now){
+  FXP.run=0;const dt=Math.min(.05,Math.max(0,(now-(FXP.last||now))/1000));FXP.last=now;
+  for(const L of FXP.layers){
+    if(!L.host.isConnected){FXP.layers.delete(L);fxCount-=L.ps.length;continue}
+    fxFit(L);fxAuraTick(L,dt);
+    const x=L.ctx;x.setTransform(L.pr,0,0,L.pr,0,0);x.clearRect(0,0,L.W,L.H);
+    // comet tails (galaxy dice)
+    for(const [id,rb] of L.rb){while(rb.length&&now-rb[0].t>320)rb.shift();if(!rb.length){L.rb.delete(id);continue}fxTail(x,rb,now)}
+    const keep=[];
+    for(const p of L.ps){
+      p.t+=dt;if(p.t>=p.life){fxCount--;continue}
+      const dr=p.dr?Math.exp(-p.dr*dt):1;p.vx*=dr;p.vy*=dr;p.vy+=(p.ay||0)*dt;p.x+=p.vx*dt;p.y+=p.vy*dt;p.rot+=p.vr*dt;
+      if(p.sw!==undefined){p.sw+=dt*4;p.x+=Math.sin(p.sw)*8*dt*(p.sz/4)}
+      fxDraw(x,p);keep.push(p);
+    }
+    L.ps=keep;
+    if(!L.ps.length&&!L.rb.size&&!L.aura){x.clearRect(0,0,L.W,L.H);L.cv.remove();FXP.layers.delete(L);L.host.__fx=null}
+  }
+  if(FXP.layers.size)FXP.run=requestAnimationFrame(fxFrame);else FXP.last=0;
+}
+function fxTail(x,rb,now){
+  x.save();x.globalCompositeOperation="lighter";x.lineCap="round";
+  for(let i=1;i<rb.length;i++){const a=rb[i-1],b=rb[i],f=1-(now-b.t)/320;if(f<=0)continue;
+    x.strokeStyle=`rgba(${Math.round(170+80*f)},${Math.round(150+90*f)},255,${.55*f})`;x.lineWidth=b.s*.32*f;x.beginPath();x.moveTo(a.x,a.y);x.lineTo(b.x,b.y);x.stroke();
+    x.strokeStyle=`rgba(255,255,255,${.7*f})`;x.lineWidth=b.s*.08*f;x.stroke()}
+  x.restore();
+}
+function fxStarPath(x,r,n,inner){x.beginPath();for(let i=0;i<n*2;i++){const a=i/(n*2)*Math.PI*2-Math.PI/2,rr=i%2?r*inner:r;x.lineTo(Math.cos(a)*rr,Math.sin(a)*rr)}x.closePath()}
+function fxDraw(x,p){
+  const f=p.t/p.life,fade=f<.15?f/.15:1-(f-.15)/.85;
+  x.save();x.translate(p.x,p.y);
+  switch(p.k){
+  case"petal":x.rotate(p.rot);x.globalAlpha=fade*.95;x.fillStyle=p.col;x.beginPath();x.ellipse(0,0,p.sz,p.sz*.62,0,0,7);x.fill();
+    x.fillStyle="rgba(255,255,255,.55)";x.beginPath();x.ellipse(-p.sz*.25,-p.sz*.15,p.sz*.35,p.sz*.2,0,0,7);x.fill();break;
+  case"leaf":x.rotate(p.rot);x.globalAlpha=fade;x.fillStyle=p.col;x.beginPath();x.moveTo(-p.sz,0);x.quadraticCurveTo(0,-p.sz*.7,p.sz,0);x.quadraticCurveTo(0,p.sz*.7,-p.sz,0);x.fill();
+    x.strokeStyle="rgba(255,255,255,.6)";x.lineWidth=.8;x.beginPath();x.moveTo(-p.sz*.8,0);x.lineTo(p.sz*.8,0);x.stroke();break;
+  case"bubble":x.globalAlpha=fade*.9;x.strokeStyle="rgba(220,245,255,.9)";x.lineWidth=Math.max(.8,p.sz*.25);x.beginPath();x.arc(0,0,p.sz,0,7);x.stroke();
+    x.fillStyle="rgba(255,255,255,.8)";x.beginPath();x.arc(-p.sz*.35,-p.sz*.35,p.sz*.28,0,7);x.fill();break;
+  case"dot":x.globalAlpha=fade*(p.flick?.6+.4*Math.random():1);if(p.glow){x.globalCompositeOperation="lighter";x.drawImage(fxSprite(p.col.replace(/,1\)$/,",.8)")),-p.sz*4,-p.sz*4,p.sz*8,p.sz*8)}
+    x.fillStyle=p.col;x.beginPath();x.arc(0,0,p.sz,0,7);x.fill();break;
+  case"blob":{const r=p.sz+(p.grow||0)*f;x.globalAlpha=fade*(p.a||.4);x.drawImage(fxSprite(p.col.replace(/,1\)$/,",.9)")),-r,-r,r*2,r*2);break}
+  case"bat":{const fl=Math.sin(p.t*28)*.6;x.globalAlpha=fade;x.fillStyle="#140a1c";x.scale(1,1);x.beginPath();
+    x.moveTo(0,0);x.quadraticCurveTo(-p.sz*.6,-p.sz*fl,-p.sz*1.4,-p.sz*.2*fl);x.quadraticCurveTo(-p.sz*.9,p.sz*.1,-p.sz*.5,p.sz*.35);x.quadraticCurveTo(-p.sz*.2,p.sz*.15,0,p.sz*.35);
+    x.quadraticCurveTo(p.sz*.2,p.sz*.15,p.sz*.5,p.sz*.35);x.quadraticCurveTo(p.sz*.9,p.sz*.1,p.sz*1.4,-p.sz*.2*fl);x.quadraticCurveTo(p.sz*.6,-p.sz*fl,0,0);x.fill();
+    x.fillStyle="#ffb347";x.fillRect(-p.sz*.18,-p.sz*.02,p.sz*.1,p.sz*.1);x.fillRect(p.sz*.08,-p.sz*.02,p.sz*.1,p.sz*.1);break}
+  case"snow":x.rotate(p.rot);x.globalAlpha=fade;x.strokeStyle="rgba(255,255,255,.95)";x.lineWidth=Math.max(.7,p.sz*.28);x.beginPath();
+    for(let i=0;i<3;i++){const a=i*Math.PI/3;x.moveTo(Math.cos(a)*p.sz,Math.sin(a)*p.sz);x.lineTo(-Math.cos(a)*p.sz,-Math.sin(a)*p.sz)}x.stroke();break;
+  case"pearl":{x.globalAlpha=fade;const g=x.createRadialGradient(-p.sz*.35,-p.sz*.35,0,0,0,p.sz);g.addColorStop(0,"#fff");g.addColorStop(.5,"#ffe3f3");g.addColorStop(1,"#bcd8ff");x.fillStyle=g;x.beginPath();x.arc(0,0,p.sz,0,7);x.fill();break}
+  case"spark":{x.globalCompositeOperation="lighter";const tw=p.tw?Math.sin(f*Math.PI):fade;x.globalAlpha=tw;x.rotate(p.rot);x.fillStyle=p.col;
+    x.beginPath();x.moveTo(0,-p.sz);x.lineTo(p.sz*.18,-p.sz*.18);x.lineTo(p.sz,0);x.lineTo(p.sz*.18,p.sz*.18);x.lineTo(0,p.sz);x.lineTo(-p.sz*.18,p.sz*.18);x.lineTo(-p.sz,0);x.lineTo(-p.sz*.18,-p.sz*.18);x.closePath();x.fill();
+    x.drawImage(fxSprite("rgba(255,255,255,.7)"),-p.sz*.7,-p.sz*.7,p.sz*1.4,p.sz*1.4);break}
+  case"gem":x.globalAlpha=fade;x.rotate(p.rot);x.fillStyle=p.col;x.beginPath();x.moveTo(0,-p.sz);x.lineTo(p.sz*.7,0);x.lineTo(0,p.sz);x.lineTo(-p.sz*.7,0);x.closePath();x.fill();
+    x.fillStyle="rgba(255,255,255,.75)";x.beginPath();x.moveTo(0,-p.sz);x.lineTo(p.sz*.35,-p.sz*.1);x.lineTo(-p.sz*.1,-p.sz*.1);x.closePath();x.fill();break;
+  case"star":{x.globalCompositeOperation="lighter";x.globalAlpha=p.tw?Math.sin(f*Math.PI):fade;x.drawImage(fxSprite("rgba(200,180,255,.55)"),-p.sz*2,-p.sz*2,p.sz*4,p.sz*4);x.rotate(p.rot);x.fillStyle=p.col;fxStarPath(x,p.sz,5,.45);x.fill();break}
+  case"flame":{x.globalCompositeOperation="lighter";const r=p.sz*(1-f*.6);x.globalAlpha=fade*.85;
+    x.drawImage(fxSprite(f<.35?"rgba(255,225,120,.95)":f<.7?"rgba(255,130,40,.9)":"rgba(200,50,20,.75)"),-r,-r*1.3,r*2,r*2.6);break}
+  case"glitch":x.globalCompositeOperation="lighter";x.globalAlpha=Math.random()<.3?.2:.9;x.fillStyle=p.col;x.fillRect(-p.w/2,-p.h/2,p.w,p.h);
+    x.fillStyle="rgba(255,43,214,.5)";x.fillRect(-p.w/2+3,-p.h/2+1,p.w*.6,p.h*.5);break;
+  case"zap":{x.globalCompositeOperation="lighter";x.globalAlpha=Math.random()<.25?.35:1;const seg=5;let px=p.x1,py=p.y1;x.beginPath();x.moveTo(px,py);
+    for(let i=1;i<=seg;i++){const t=i/seg,jx=i<seg?fxR(-1,1)*5:0,jy=i<seg?fxR(-1,1)*5:0;px=p.x1+(p.x2-p.x1)*t+jx;py=p.y1+(p.y2-p.y1)*t+jy;x.lineTo(px,py)}
+    x.strokeStyle=p.col;x.lineWidth=3.2;x.globalAlpha*=.35;x.stroke();x.globalAlpha/=.35;x.lineWidth=1.2;x.strokeStyle="#fff";x.stroke();break}
+  case"ring":x.globalAlpha=(1-f)*.9;x.strokeStyle=p.col;x.lineWidth=2.2*(1-f)+.6;x.beginPath();x.arc(0,0,p.sz+p.grow*f,0,7);x.stroke();break;
+  }
+  x.restore();
+}
+/* hooks used by the tray code */
+// 3D throw: every frame, from the dice meshes (screen position via the camera)
+function fxFrom3D(a,now){
+  const v=a.v,fx=skinOf(v);if(!fx||fxReduced()||!a.cam)return;
+  const L=fxLayer(v.tray),T3=D3.T3;if(!a.fxp){a.fxp=[];a.fxv=new T3.Vector3()}
+  const s=(v.probe&&v.probe.offsetWidth)||40,dt=a.fxl?(now-a.fxl)/1000:0;a.fxl=now;
+  a.meshes.forEach((m,i)=>{
+    if(m.layers.mask===1&&!a.tick)return;            // still inside the cup
+    const p=a.fxv.copy(m.position).project(a.cam),x=(p.x+1)/2*a.W,y=(1-p.y)/2*a.H,o=a.fxp[i];
+    a.fxp[i]={x,y};
+    if(o&&dt>0&&!a.tick)fxTrail(L,fx,"d"+i,x,y,o.x,o.y,dt,s);
+  });
+  fxGo();
+}
+// 2D throw (no 3D): follow the flat dice while they fly in
+function fxFrom2D(v,els,dur){
+  const fx=skinOf(v);if(!fx||fxReduced()||!els.length)return;
+  const t0=performance.now(),prev=new Map();let last=t0;
+  const step=now=>{
+    if(!v.tray.isConnected||now-t0>dur)return;const dt=(now-last)/1000;last=now;const tr=v.tray.getBoundingClientRect(),L=fxLayer(v.tray);
+    els.forEach((el,i)=>{const r=el.getBoundingClientRect(),x=r.left+r.width/2-tr.left,y=r.top+r.height/2-tr.top,o=prev.get(i);prev.set(i,{x,y});if(o&&dt>0)fxTrail(L,fx,"f"+i,x,y,o.x,o.y,dt,el.offsetWidth||40)});
+    fxGo();requestAnimationFrame(step)};
+  requestAnimationFrame(step);
+}
+function fxLand(v,pts){const fx=skinOf(v);if(!fx||fxReduced())return;const L=fxLayer(v.tray),s=(v.probe&&v.probe.offsetWidth)||(v.dieEls[0]&&v.dieEls[0].offsetWidth)||40;for(const [x,y] of pts)fxBurst(L,fx,x*L.W/100,y*L.H/100,s)}
+// keep the resting glow running on boards whose dice have one
+function fxAuraSync(v){
+  const fx=skinOf(v),sk=fx&&SKIN[fx],kind=sk&&(sk.aura||(sk.glint?"glint":null));
+  if(!kind||fxReduced()){if(v.tray.__fx)v.tray.__fx.aura=null;return}
+  const L=fxLayer(v.tray);
+  if(!L.aura||L.aura.kind!==kind)L.aura={kind,col:sk.col&&sk.col[1],els:()=>v.dieEls};
+  fxGo();
+}
+// shop: the die rolls back and forth on a little loop, with its trail
+function fxPreview(box,fx){
+  if(!SKIN[fx]||fxReduced())return;
+  const die=box.querySelector(".die");if(!die)return;
+  const L=fxLayer(box);let prev=null,last=0;
+  L.aura={kind:"pv",els:()=>[]};
+  const step=now=>{
+    if(!box.isConnected){return}
+    const dt=last?(now-last)/1000:0;last=now;const br=box.getBoundingClientRect(),r=die.getBoundingClientRect();
+    const x=r.left+r.width/2-br.left,y=r.top+r.height/2-br.top;
+    if(prev&&dt>0&&br.bottom>0&&br.top<innerHeight)fxTrail(L,fx,"pv",x,y,prev.x,prev.y,dt,r.width*.9);
+    if(SKIN[fx].aura&&Math.random()<dt*3)fxBurst(L,fx,x,y,r.width*.7);
+    prev={x,y};requestAnimationFrame(step);
+  };
+  requestAnimationFrame(step);fxGo();
+}
 // dice look → CSS for the flat dice
 function diceCSS(d){
   const st=(Array.isArray(d.bg)?d.bg:[]).map(x=>hex(x,null)).filter(Boolean);if(!st.length)return null;
@@ -3290,13 +3695,40 @@ function diceCSS(d){
   if(d.fx==="stars")bg="radial-gradient(circle at 24% 30%,#fff 0 1px,transparent 1.6px),radial-gradient(circle at 70% 22%,#fff 0 .8px,transparent 1.4px),radial-gradient(circle at 62% 74%,#fff 0 1px,transparent 1.6px),radial-gradient(circle at 30% 80%,#cfc3ff 0 .8px,transparent 1.4px),radial-gradient(circle at 85% 55%,#fff 0 .7px,transparent 1.3px),"+bg;
   else if(d.fx==="marble")bg="linear-gradient(118deg,transparent 0 30%,rgba(120,118,126,.35) 31%,transparent 34% 58%,rgba(150,146,150,.28) 60%,transparent 63%),linear-gradient(62deg,transparent 0 44%,rgba(130,128,136,.22) 45%,transparent 48%),"+bg;
   else if(d.fx==="sheen"||d.fx==="pearl"||d.fx==="gold")bg="linear-gradient(125deg,transparent 0 35%,rgba(255,255,255,.75) 45%,transparent 56%),"+bg;
+  else if(FLAT_TEX[d.fx])bg=FLAT_TEX[d.fx]+","+bg;
   return{bg,pip:hex(d.pip,"#1c2422"),red:hex(d.red,"#c33f2b")};
 }
-const FELT_FX=new Set(["gold","velvet","stars"]),DICE_FX=new Set(["marble","pearl","gold","stars"]);
+const FELT_FX=new Set(["gold","velvet","stars","royal","jewel","cyber","sakura","ocean","halloween","xmas"]),DICE_FX=new Set(["marble","pearl","gold","stars","ruby","emerald","sapphire","fire","cyber"]);
+const FLAT_TEX={
+  ink:"radial-gradient(ellipse 60% 40% at 30% 35%,rgba(255,255,255,.14),transparent 70%),radial-gradient(ellipse 50% 30% at 70% 72%,rgba(255,255,255,.1),transparent 70%)",
+  ruby:"conic-gradient(from 22deg at 50% 50%,rgba(255,255,255,.3),rgba(0,0,0,.18),rgba(255,255,255,.22),rgba(0,0,0,.25),rgba(255,255,255,.3),rgba(0,0,0,.18),rgba(255,255,255,.22),rgba(0,0,0,.25),rgba(255,255,255,.3))",
+  mint:"radial-gradient(ellipse 22% 10% at 26% 28%,rgba(255,255,255,.45),transparent 75%),radial-gradient(ellipse 22% 10% at 74% 72%,rgba(255,255,255,.4),transparent 75%)",
+  sakura:"radial-gradient(circle at 24% 26%,rgba(255,255,255,.9) 0 2.5px,transparent 3px),radial-gradient(circle at 76% 30%,rgba(255,255,255,.8) 0 2px,transparent 2.6px),radial-gradient(circle at 30% 78%,rgba(255,255,255,.8) 0 2px,transparent 2.6px),radial-gradient(circle at 72% 74%,rgba(255,150,190,.8) 0 2.5px,transparent 3px)",
+  ocean:"repeating-radial-gradient(ellipse 120% 60% at 50% 130%,transparent 0 5px,rgba(255,255,255,.28) 5px 6.5px,transparent 6.5px 11px)",
+  pumpkin:"repeating-linear-gradient(90deg,rgba(110,35,0,.28) 0 2px,transparent 2px 9px)",
+  xmas:"repeating-linear-gradient(45deg,rgba(212,42,42,.85) 0 3px,transparent 3px 7px)",
+  cyber:"linear-gradient(rgba(57,243,255,.22) 1px,transparent 1px) 0 0/7px 7px,linear-gradient(90deg,rgba(57,243,255,.22) 1px,transparent 1px) 0 0/7px 7px",
+  fire:"radial-gradient(circle at 30% 72%,rgba(255,120,30,.75),transparent 38%),radial-gradient(circle at 74% 28%,rgba(255,80,0,.6),transparent 34%),radial-gradient(circle at 60% 60%,rgba(255,210,90,.35),transparent 25%)"};
+FLAT_TEX.emerald=FLAT_TEX.sapphire=FLAT_TEX.ruby;
+// what moves over each themed felt
+function feltLayer(fx){
+  const n=(k,f)=>Array.from({length:k},(_,i)=>f(i)).join(""),r=(a,b)=>(a+Math.random()*(b-a)).toFixed(1);
+  switch(fx){
+  case"stars":return'<div class="gx"><i class="neb"></i><i class="st s1"></i><i class="st s2"></i><i class="st s3"></i><i class="sh"></i><i class="sh h2"></i></div>';
+  case"sakura":return`<div class="fz fz-sakura">${n(9,i=>`<i class="pt" style="--x:${r(0,100)}%;--d:${r(6,11)}s;--dl:-${r(0,10)}s;scale:${r(.7,1.3)}"></i>`)}</div>`;
+  case"ocean":return'<div class="fz fz-ocean"><i class="cs c1"></i><i class="cs c2"></i><i class="wv w1"></i><i class="wv w2"></i></div>';
+  case"halloween":return'<div class="fz fz-halloween"><i class="fog f1"></i><i class="fog f2"></i><i class="gl g1"></i><i class="gl g2"></i><i class="bt b1"></i><i class="bt b2"></i></div>';
+  case"xmas":return'<div class="fz fz-xmas"><i class="sn s1"></i><i class="sn s2"></i><i class="lt"></i></div>';
+  case"cyber":return'<div class="fz fz-cyber"><i class="gd"></i><i class="hz"></i><i class="sc"></i><i class="gl g1"></i><i class="gl g2"></i></div>';
+  case"royal":return'<div class="fz fz-royal"><i class="cr"></i><i class="sh"></i></div>';
+  case"jewel":return`<div class="fz fz-jewel"><i class="pr"></i>${n(9,i=>`<i class="gm" style="--x:${r(6,90)}%;--y:${r(8,86)}%;--dl:-${r(0,3.2)}s;--c:${["#9be7ff","#5fe0a8","#ff7aa8","#ffd36a","#c69bff"][i%5]}"></i>`)}</div>`;
+  }
+  return"";
+}
 function syncGalaxy(v){
-  const want=v.el.classList.contains("ft-stars"),host=v.tray.classList.contains("c3")&&v.felt?v.felt:v.tray;
-  if(!want){if(v.gx){v.gx.remove();v.gx=null}return}
-  if(!v.gx){v.gx=document.createElement("div");v.gx.className="gx";v.gx.innerHTML='<i class="neb"></i><i class="st s1"></i><i class="st s2"></i><i class="st s3"></i><i class="sh"></i><i class="sh h2"></i>'}
+  const fx=[...FELT_FX].find(x=>v.el.classList.contains("ft-"+x)),html=feltLayer(fx),host=v.tray.classList.contains("c3")&&v.felt?v.felt:v.tray;
+  if(!html){if(v.gx){v.gx.remove();v.gx=null}return}
+  if(!v.gx||v.gx.dataset.fx!==fx){if(v.gx)v.gx.remove();const t=document.createElement("div");t.innerHTML=html;v.gx=t.firstChild;v.gx.dataset.fx=fx}
   if(v.gx.parentNode!==host)host.prepend(v.gx);
 }
 // dice and felt too close in brightness: outline the dice (light outline on dark dice, dark on light)
@@ -3864,9 +4296,10 @@ function itemPreview(it){
   if(it.kind==="nick")return`<div class="pv">${nickHTML(myName||$("nick").value.trim()||ACC.username||"닉네임",{nick:d})}</div>`;
   if(it.kind==="title")return`<div class="pv">${titleHTML({title:d})}</div>`;
   if(it.kind==="dice"){const c=diceCSS(d);if(!c)return'<div class="pv"></div>';const pip=[[1,1],[1,3],[2,2],[3,1],[3,3]].map(([r,cc])=>`<i style="grid-area:${r}/${cc}"></i>`).join("");
-    return`<div class="pv" style="--die:${c.bg};--pip:${c.pip};--pipred:${c.red}"><span class="dxwrap${DICE_FX.has(d.fx)?" dx-"+d.fx:""}"><span class="die v5">${pip}</span></span></div>`}
+    const fxn=SKIN[d.fx]?d.fx:"";
+    return`<div class="pv"${fxn?` data-pvfx="${fxn}"`:""} style="--die:${c.bg};--pip:${c.pip};--pipred:${c.red}"><span class="dxwrap${DICE_FX.has(d.fx)?" dx-"+d.fx:""}${fxn&&!reduced?" roll":""}"><span class="die v5">${pip}</span></span></div>`}
   const a=hex(d.a,"#165a4d"),b=hex(d.b,"#0c3a32");
-  return`<div class="pboard ft-${FELT_FX.has(d.fx)?d.fx:"none"}" style="--felt:${a};--felt2:${b};display:block;padding:0;border:0;background:none;box-shadow:none"><div class="tray" style="height:64px;min-height:0;border-radius:10px"></div></div>`;
+  return`<div class="pboard ft-${FELT_FX.has(d.fx)?d.fx:"none"}" style="--felt:${a};--felt2:${b};display:block;padding:0;border:0;background:none;box-shadow:none"><div class="tray" style="height:64px;min-height:0;border-radius:10px">${feltLayer(FELT_FX.has(d.fx)?d.fx:"")}</div></div>`;
 }
 function renderShop(){
   const list=(SHOP.items||[]).filter(i=>i.kind===SHOP.kind),bal=SHOP.pts?SHOP.pts.balance:0,eq=SHOP.eq[SLOT_COL[SHOP.kind]];
@@ -3877,6 +4310,7 @@ function renderShop(){
       :own?`<button class="btn small" type="button" data-eq="${it.id}">장착</button>`
       :`<button class="btn small" type="button" data-buy="${it.id}" ${bal<it.price?"disabled":""}>${bal<it.price?`${it.price-bal}P 부족`:"사기"}</button>`;
     return`<div class="sitem${on?" on":""}">${itemPreview(it)}<div class="nm2"><span>${esc(it.name)}</span><span class="pr">${own?"보유":it.price+"P"}</span></div>${btn}</div>`}).join("")}</div>`;
+  for(const pv of $("shopBody").querySelectorAll("[data-pvfx]"))fxPreview(pv,pv.dataset.pvfx);
 }
 $("shopTabs").addEventListener("change",e=>{if(e.target.name==="shopkind"){SHOP.kind=e.target.value;renderShop()}});
 $("shopBody").addEventListener("click",async e=>{
@@ -4136,6 +4570,12 @@ $("feedbackBtn").onclick=()=>openBoard("feedback");
    One line on the start screen shows the newest version ("2026.11.25 ver 1.6 업데이트 공지");
    clicking it lists what changed, newest first. Add an entry at the top for every release. */
 const CHANGELOG=[
+  {ver:"2.23",time:"02:39",date:"2026.12.01",items:[
+    "상점 주사위마다 이름에 맞는 효과를 넣었어요. 던지면 주사위 궤적을 따라 효과가 나오고, 멈추면 한 번 더 터져요. 벚꽃은 꽃잎이 흩날리고, 바다는 물방울과 물보라, 호박은 연기와 박쥐, 크리스마스는 눈송이, 사이버는 전기 스파크와 글리치, 은하는 별똥별 꼬리와 별, 보석은 반짝이는 조각, 황금은 금가루예요.",
+    "주사위 면 무늬도 테마마다 달라졌어요(벚꽃 무늬, 파도, 호박 골, 사탕 줄무늬, 네온 회로, 보석 컷팅, 먹 번짐). 고급 주사위(은하, 황금, 사이버, 보석, 진주, 불꽃)는 멈춰 있을 때도 별이 반짝이거나 전기가 튀어요.",
+    "새 상품 '불꽃 주사위'(280P)를 더했어요. 용암 무늬 주사위가 던지면 불길을 남기고, 멈춰 있어도 불타올라요.",
+    "펠트도 테마마다 다르게 움직여요. 벚꽃잎이 떨어지고, 바다는 물빛이 일렁이고, 할로윈은 안개와 박쥐, 크리스마스는 눈과 깜빡이는 전구, 사이버 그리드는 네온 바닥이 달려오고, 로열 벨벳은 금색 다마스크 무늬와 왕관, 보석 벨벳은 보석이 반짝여요.",
+    "상점에서 주사위를 미리 볼 때 주사위가 굴러다니며 효과를 보여 줘요."]},
   {ver:"2.22",time:"19:04",date:"2026.11.30",items:[
     "포인트를 훨씬 쉽게 모을 수 있게 바꿨어요. 온라인 판마다 참가 3P에 1등 +15P, 2등 +7P(3명 이상), 3등 +3P(4명 이상)를 받아요. 하루 첫 온라인 판은 +10P를 더 받아요. 봇전 승리는 쉬움 2P·보통 3P·어려움 5P(게임마다 하루 최대 20P)예요. 지금까지 한 판에도 똑같이 적용돼요.",
     "상점에 벚꽃·바다·할로윈·크리스마스·사이버 네온·보석 테마 상품 42가지를 더했어요(닉네임, 칭호, 주사위, 펠트, 카드 뒷면, 카드 앞면).",
@@ -4768,7 +5208,7 @@ $("netErr").hidden=netReady();
 renderRooms();dirStart();
 // New-version notice: every few minutes, compare our version with the one now on the site.
 // (Reloading mid-game is safe: the page rejoins the table and keeps the scores.)
-const APP_VER="2026-11-30a";
+const APP_VER="2026-12-01a";
 // version.txt (a few bytes, written on every deploy) instead of downloading the whole page
 function checkVersion(){
   if(!/^https?:$/.test(location.protocol)||document.hidden)return;
