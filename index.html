@@ -516,6 +516,66 @@ button.chip:hover{border-color:var(--accent)}
   animation:sweep 2.4s linear infinite,godGlow 1.8s ease-in-out infinite alternate}
 .ttl.t-god::before,.ttl.t-god::after{content:"✦";position:absolute;top:50%;margin-top:-.62em;font-size:.95em;color:#fff2b8;text-shadow:0 0 6px #ffd36e;animation:twinkle 1.5s ease-in-out infinite}
 .ttl.t-god::before{left:4px}.ttl.t-god::after{right:4px;animation-delay:.75s}
+/* ---- titles: each one its own look (over the tier look) ---- */
+.ttl[class*="ts-"]{position:relative;overflow:hidden;animation:none;background-size:auto;box-shadow:none;text-shadow:none;letter-spacing:0;padding-left:calc(7px + var(--tpl,0px));padding-right:calc(7px + var(--tpr,0px))}
+.sitem .pv .ttl[class*="ts-"]{padding-left:calc(10px + var(--tpl,0px));padding-right:calc(10px + var(--tpr,0px))}
+/* 새벽반: night sky turning to sunrise */
+.ttl.ts-dawn{color:#fff;border:0;background:linear-gradient(90deg,#27325e,#6a4c93 45%,#f08a5d 85%,#ffc56b)}
+/* 행운의 주사위: fresh green, a clover */
+.ttl.ts-lucky{color:#1f6b35;border-color:#5cbf74;background:linear-gradient(180deg,#f1fff4,#d3f5dc);--tpl:12px}
+.ttl.ts-lucky::before{content:"✤";position:absolute;left:6px;top:50%;translate:0 -52%;color:#2e9a4c;font-size:.95em}
+/* 벚꽃 엔딩: pink blossoms, petals drifting through */
+.ttl.ts-sakura{color:#8a1f4b;border-color:#f39ab8;background:radial-gradient(circle at 12% 30%,#fff 0 1.5px,transparent 2px),radial-gradient(circle at 88% 70%,#fff 0 1.5px,transparent 2px),linear-gradient(90deg,#ffe6ef,#ffc4d8 50%,#ffe6ef)}
+.ttl.ts-sakura::before,.ttl.ts-sakura::after{content:"";position:absolute;top:-6px;width:5px;height:4px;border-radius:60% 40% 60% 40%;background:#ff8fb6;animation:ttPetal 3.2s linear infinite}
+.ttl.ts-sakura::before{left:22%}.ttl.ts-sakura::after{left:68%;animation-delay:-1.6s;background:#fff}
+@keyframes ttPetal{0%{transform:translate(0,0) rotate(0);opacity:0}15%{opacity:1}100%{transform:translate(14px,26px) rotate(260deg);opacity:0}}
+/* 스트레이트 장인: five dice in a row */
+.ttl.ts-straight{color:#24262b;border-color:#2a2c30;background:#fdfbf5;--tpl:38px}
+.ttl.ts-straight::before{content:"";position:absolute;left:7px;top:50%;translate:0 -50%;width:35px;height:6px;background:repeating-linear-gradient(90deg,#c33f2b 0 6px,transparent 6px 7.25px);border-radius:1px}
+/* 라스트 카드 장인: a red-edged playing card */
+.ttl.ts-lastcard{color:#c62828;border:1.5px solid #c62828;background:#fff;border-radius:5px;--tpl:11px;--tpr:11px}
+.ttl.ts-lastcard::before{content:"♠";position:absolute;left:5px;color:#222}.ttl.ts-lastcard::after{content:"♥";position:absolute;right:5px;color:#c62828}
+/* 봇 사냥꾼: hunter green with a sight that sweeps */
+.ttl.ts-hunter{color:#d7ff8a;border:1px solid #5d7a2c;background:repeating-linear-gradient(135deg,#2c3a1c 0 6px,#34451f 6px 12px);--tpl:12px}
+.ttl.ts-hunter::before{content:"◎";position:absolute;left:5px;color:#ff5a4a;animation:ttAim 2.4s ease-in-out infinite}
+@keyframes ttAim{0%,100%{transform:scale(1)}50%{transform:scale(.7);color:#ffd36a}}
+/* 요트 마스터: navy and gold, an anchor, a light swell */
+.ttl.ts-yacht{color:#ffd36a;border:1px solid #c9a043;background:linear-gradient(180deg,#1d4a7a,#0f2a4d);--tpl:13px}
+.ttl.ts-yacht::before{content:"⚓";position:absolute;left:5px;animation:ttBob 2.6s ease-in-out infinite}
+@keyframes ttBob{0%,100%{translate:0 0;rotate:-8deg}50%{translate:0 1px;rotate:8deg}}
+/* 역전의 명수: flames rising, an upward arrow */
+.ttl.ts-comeback{color:#fff;border:0;text-shadow:0 1px 2px rgba(120,20,0,.6);background:linear-gradient(0deg,#c2185b,#ff5a1f 45%,#ffb340);background-size:100% 200%;animation:ttRise 1.4s ease-in-out infinite alternate;--tpl:12px}
+.ttl.ts-comeback::before{content:"⤴";position:absolute;left:5px;font-weight:900}
+@keyframes ttRise{from{background-position:0 100%}to{background-position:0 0}}
+/* 보석 수집가: a cut gem, light moving over its facets */
+.ttl.ts-jewel{color:#fff;border:1px solid #9be7ff;text-shadow:0 1px 2px rgba(0,30,60,.6);background:conic-gradient(from 30deg at 30% 50%,#0e7490,#22d3ee,#6d28d9,#0e7490,#14b8a6,#0e7490);--tpr:11px}
+.ttl.ts-jewel::after{content:"◆";position:absolute;right:5px;color:#e0fbff;animation:twinkle 1.6s ease-in-out infinite}
+.ttl.ts-jewel::before{content:"";position:absolute;inset:0;background:linear-gradient(115deg,transparent 40%,rgba(255,255,255,.7) 50%,transparent 60%);transform:translateX(-120%);animation:dxSweep 3s ease-in-out infinite}
+/* 펠트 위의 전설: a dice table: green felt, a wooden-gold rail, a die */
+.ttl.ts-legend{color:#ffe7a3;font-weight:800;border:2px solid #b8862b;outline:1px solid #5a3a12;background:radial-gradient(120% 140% at 50% 30%,#2a8a6a,#0c3a2e);--tpl:15px;text-shadow:0 1px 2px rgba(0,0,0,.5)}
+.ttl.ts-legend::before{content:"";position:absolute;left:6px;top:50%;margin-top:-5.5px;width:11px;height:11px;border-radius:3px;background:radial-gradient(circle,#1c2422 0 1.2px,transparent 1.5px) 0 0/50% 50%,#fbf8f1;box-shadow:0 1px 2px rgba(0,0,0,.5);animation:ttRoll 3s ease-in-out infinite}
+@keyframes ttRoll{0%,70%{rotate:0deg}80%{rotate:200deg}90%,100%{rotate:360deg}}
+/* 카드의 제왕: black and crimson, a crown, the four suits going by */
+.ttl.ts-cardking{color:#ffd36a;font-weight:800;border:1px solid #d4a63a;background:linear-gradient(135deg,#120606,#5a0f14 55%,#120606);--tpl:15px;--tpr:15px;text-shadow:0 0 6px rgba(255,200,90,.5)}
+.ttl.ts-cardking::before{content:"♛";position:absolute;left:6px;color:#ffd36a}
+.ttl.ts-cardking::after{content:"♠";position:absolute;right:6px;animation:ttSuits 2.4s steps(1) infinite}
+@keyframes ttSuits{0%{content:"♠";color:#e8e8e8}25%{content:"♥";color:#ff5a5a}50%{content:"♣";color:#e8e8e8}75%{content:"♦";color:#ff5a5a}}
+/* 사이버 펑크: black panel, cut corners, neon text split into cyan and magenta, glitching */
+.ttl.ts-cyber{font-family:ui-monospace,"SFMono-Regular",Consolas,monospace;font-weight:800;letter-spacing:.06em;color:#e9ffff;border:0;border-radius:0;--tpl:5px;--tpr:5px;
+  background:linear-gradient(#0a0a12,#0a0a12) padding-box,linear-gradient(90deg,#39f3ff,#ff2bd6) border-box;border:1.5px solid transparent;
+  clip-path:polygon(7px 0,100% 0,100% calc(100% - 7px),calc(100% - 7px) 100%,0 100%,0 7px);text-shadow:-1px 0 #ff2bd6,1px 0 #39f3ff;animation:ttGlitch 3.6s steps(1) infinite}
+.ttl.ts-cyber::before{content:"";position:absolute;inset:0;background:repeating-linear-gradient(0deg,rgba(57,243,255,.12) 0 1px,transparent 1px 3px);pointer-events:none}
+.ttl.ts-cyber::after{content:attr(data-t);position:absolute;inset:0;padding:inherit;color:#39f3ff;clip-path:inset(0 0 100% 0);animation:ttSlice 3.6s steps(1) infinite}
+@keyframes ttGlitch{0%,86%,100%{transform:none}88%{transform:skewX(-12deg) translateX(1px)}90%{transform:skewX(8deg) translateX(-1px)}92%{transform:none}}
+@keyframes ttSlice{0%,86%,100%{clip-path:inset(0 0 100% 0);transform:none}88%{clip-path:inset(20% 0 45% 0);transform:translateX(-3px)}90%{clip-path:inset(60% 0 10% 0);transform:translateX(3px)}92%{clip-path:inset(0 0 100% 0)}}
+/* 주사위의 신 stays the golden aura (t-god) */
+@media (prefers-reduced-motion:reduce){.ttl[class*="ts-"],.ttl[class*="ts-"]::before,.ttl[class*="ts-"]::after{animation:none!important}}
+/* 마이페이지: my titles */
+.tlist{display:flex;flex-direction:column;gap:8px}
+.trow{display:flex;align-items:center;justify-content:space-between;gap:10px;padding:9px 12px;border:1px solid var(--line2);border-radius:12px;background:var(--panel)}
+.trow.on{border-color:var(--accent);box-shadow:0 0 0 1px var(--accent)}
+.trow .ttl{margin-left:0}
+.trow .tsub{font-size:12px;color:var(--muted);margin-right:auto}
 @keyframes sweep{from{background-position:140% 0,0 0}to{background-position:-60% 0,0 0}}
 @keyframes godGlow{from{box-shadow:0 0 0 1px #b8892a,0 0 5px rgba(240,200,110,.35)}to{box-shadow:0 0 0 1.5px #ffe08a,0 0 16px rgba(255,208,100,.9)}}
 @media (prefers-reduced-motion:reduce){.nk-rainbow,.nk-aurora,.nk-aurora::before,.nk-aurora::after,.ttl.t-gold,.ttl.t-legend,.ttl.t-god,.ttl.t-god::before,.ttl.t-god::after{animation:none}}
@@ -689,6 +749,7 @@ button.chip:hover{border-color:var(--accent)}
 .pcard::after{content:"";position:absolute;inset:auto -40px -60px auto;width:180px;height:180px;border-radius:50%;background:radial-gradient(circle,rgba(240,200,110,.28),transparent 70%);pointer-events:none}
 .pav{width:58px;height:58px;border-radius:50%;display:grid;place-items:center;font-family:var(--f-display);font-size:28px;color:#3b2a06;background:linear-gradient(145deg,#ffe9a6,#d9a94c);box-shadow:0 0 0 3px rgba(255,255,255,.25),0 6px 14px rgba(0,0,0,.3)}
 .pid{min-width:0;display:flex;flex-direction:column;gap:4px}
+.ptitle:empty{display:none}
 .pid b{font-size:21px;line-height:1.2;overflow-wrap:anywhere}
 .pid .ttl{margin-left:0}
 .pmeta2{font-size:12.5px;color:rgba(253,246,227,.78)}
@@ -3370,7 +3431,8 @@ function nickHTML(name,lk){
   if(NICK_FX.has(n.fx))return`<span class="nk nk-${n.fx}">${esc(name)}</span>`;
   const c=hex(n.c,null);return c?`<span class="nk" style="color:${c}">${esc(name)}</span>`:esc(name);
 }
-function titleHTML(lk){const t=lk&&lk.title;if(!t||typeof t.t!=="string")return"";return`<span class="ttl t-${TIERS.has(t.tier)?t.tier:"plain"}">${esc(t.t.slice(0,16))}</span>`}
+const TITLE_ST=new Set(["dawn","lucky","sakura","straight","lastcard","hunter","yacht","comeback","jewel","legend","cardking","cyber"]);
+function titleHTML(lk){const t=lk&&lk.title;if(!t||typeof t.t!=="string")return"";const tx=esc(t.t.slice(0,16));return`<span class="ttl t-${TIERS.has(t.tier)?t.tier:"plain"}${TITLE_ST.has(t.st)?" ts-"+t.st:""}" data-t="${tx}">${tx}</span>`}
 /* ---------- themed dice faces for the 3D dice: a picture under the pips, and for some skins a glow map ----------
    Each draws on a 256px face canvas x (already filled with the skin's colors). v = face number (seed).
    Returns a second canvas of what glows (cyber lines, lava cracks), or nothing. */
@@ -4370,10 +4432,10 @@ async function openProfile(uid){
     const lose=d.games-d.wins,best=top[0];
     const felt=lk&&lk.felt,fa=felt&&hex(felt.a,null),fb=felt&&hex(felt.b,null);
     const rate=d.games?Math.round(d.wins/d.games*100):null;
-    const tabs=[["rec","전적"],["ach","업적"]].concat(mine?[["prac","연습"],["pts","포인트"],["voice","목소리"]]:[]);
+    const tabs=[["rec","전적"],["ach","업적"]].concat(mine?[["prac","연습"],["pts","포인트"],["ttl","칭호"],["voice","목소리"]]:[]);
     body.innerHTML=`<div class="pcard" style="${fa&&fb?`--pa:${fa};--pb:${fb}`:""}">
         <span class="pav" aria-hidden="true">${esc([...(d.name||"?")][0]||"?")}</span>
-        <div class="pid"><b>${nickHTML(d.name,lk)}${medalHTML(d.wins)}${adminTag(d.id)}</b>${titleHTML(lk)?`<div>${titleHTML(lk)}</div>`:""}
+        <div class="pid"><b>${nickHTML(d.name,lk)}${medalHTML(d.wins)}${adminTag(d.id)}</b><div class="ptitle">${titleHTML(lk)}</div>
           <span class="pmeta2">@${esc(d.username)} · ${day(d.joined)} 가입${d.last_played?` · 마지막 판 ${day(d.last_played)}`:""}</span></div>
         <div class="pchips"><span><b>${d.wins}</b>승</span><span><b>${lose}</b>패</span><span><b>${rate===null?"-":rate+"%"}</b>승률</span><span><b>${best?best.score:"-"}</b>최고점</span>${mine&&pt?`<span class="pp"><b>${pt.balance}</b>P</span>`:""}</div>
       </div>
@@ -4388,12 +4450,13 @@ async function openProfile(uid){
       <section class="ppane" data-pane="ach" hidden><p class="note">업적 불러오는 중…</p></section>
       ${mine?`<section class="ppane" data-pane="prac" hidden>${practiceHTML(pr)}</section>
       <section class="ppane" data-pane="pts" hidden><h3>포인트</h3><div class="pts">${ptsHTML(pt)}</div><button class="btn small" type="button" id="profShop">꾸미기 상점 열기</button></section>
+      <section class="ppane" data-pane="ttl" hidden><p class="note">칭호 불러오는 중…</p></section>
       <section class="ppane" data-pane="voice" hidden>${voicePaneHTML()}</section>`:""}`;
     body.querySelector(".ptabs").addEventListener("click",e=>{const b=e.target.closest("[data-ptab]");if(!b)return;
       body.querySelectorAll("[data-ptab]").forEach(x=>x.setAttribute("aria-selected",String(x===b)));
       body.querySelectorAll(".ppane").forEach(x=>x.hidden=x.dataset.pane!==b.dataset.ptab)});
     const ps=$("profShop");if(ps)ps.onclick=()=>{$("prof").hidden=true;openShop()};
-    wireVoicePane(body);
+    wireVoicePane(body);if(mine)loadTitlePane(body);
     achSection(d.id,mine).then(h=>{if(seq===profSeq){const a=body.querySelector('[data-pane="ach"]');if(a)a.innerHTML=h;const n=/업적 (\d+)/.exec(h);const t=body.querySelector('[data-ptab="ach"]');if(n&&t)t.textContent="업적 "+n[1]}});
     if(!mine){const rb=document.createElement("button");rb.className="btn ghost small repb";rb.type="button";rb.textContent="이 사람 신고하기";rb.style.alignSelf="flex-start";rb.onclick=()=>openReport({uid:d.id,name:d.name+" (@"+d.username+")"});body.appendChild(rb)}
   }catch(e){if(seq===profSeq)body.innerHTML='<p class="note">프로필을 불러오지 못했어요. 잠시 후 다시 해 주세요.</p>'}
@@ -4570,6 +4633,10 @@ $("feedbackBtn").onclick=()=>openBoard("feedback");
    One line on the start screen shows the newest version ("2026.11.25 ver 1.6 업데이트 공지");
    clicking it lists what changed, newest first. Add an entry at the top for every release. */
 const CHANGELOG=[
+  {ver:"2.24",time:"02:50",date:"2026.12.01",items:[
+    "칭호마다 디자인이 달라졌어요. 사이버 펑크는 네온 글리치, 벚꽃 엔딩은 꽃잎이 흩날리는 분홍, 펠트 위의 전설은 초록 펠트와 굴러가는 주사위, 카드의 제왕은 왕관과 바뀌는 카드 무늬예요. 주사위의 신은 황금 후광 그대로예요.",
+    "마이페이지에 '칭호' 탭이 생겼어요. 가진 칭호를 모두 볼 수 있고, 그중 하나를 대표 칭호로 고르면 다른 사람에게는 그 칭호만 보여요.",
+    "효과가 화려해진 고급 상품은 값을 올렸어요. 이미 산 상품은 산 값 그대로 계산돼서 남은 포인트는 줄지 않아요."]},
   {ver:"2.23",time:"02:39",date:"2026.12.01",items:[
     "상점 주사위마다 이름에 맞는 효과를 넣었어요. 던지면 주사위 궤적을 따라 효과가 나오고, 멈추면 한 번 더 터져요. 벚꽃은 꽃잎이 흩날리고, 바다는 물방울과 물보라, 호박은 연기와 박쥐, 크리스마스는 눈송이, 사이버는 전기 스파크와 글리치, 은하는 별똥별 꼬리와 별, 보석은 반짝이는 조각, 황금은 금가루예요.",
     "주사위 면 무늬도 테마마다 달라졌어요(벚꽃 무늬, 파도, 호박 골, 사탕 줄무늬, 네온 회로, 보석 컷팅, 먹 번짐). 고급 주사위(은하, 황금, 사이버, 보석, 진주, 불꽃)는 멈춰 있을 때도 별이 반짝이거나 전기가 튀어요.",
@@ -5079,6 +5146,33 @@ function ttsSet(v){
   if(ACC.sb&&ACC.uid)ACC.sb.rpc("set_tts_voice",{v}).then(({error})=>{if(error)toast("목소리를 저장하지 못했어요. 이 기기에서만 바뀌었어요.")},()=>{});
 }
 // 마이페이지 tab
+// 마이페이지 '칭호': every title I own; the one I pick is the only one others see
+async function loadTitlePane(body){
+  const pane=body.querySelector('[data-pane="ttl"]');if(!pane||!ACC.sb||!ACC.uid)return;
+  try{
+    const [ow,it,pr]=await Promise.all([ACC.sb.from("owned").select("item_id").eq("user_id",ACC.uid),
+      ACC.sb.from("items").select("id,name,data,sort").eq("kind","title").order("sort"),
+      ACC.sb.from("profiles").select("eq_title").eq("id",ACC.uid).single()]);
+    if(ow.error||it.error)throw 0;
+    const have=new Set((ow.data||[]).map(r=>r.item_id)),mine=(it.data||[]).filter(t=>have.has(t.id)),cur=pr.data&&pr.data.eq_title||null;
+    const tab=body.querySelector('[data-ptab="ttl"]');if(tab)tab.textContent="칭호 "+mine.length;
+    pane.innerHTML=`<h3>내 칭호 ${mine.length}개</h3><p class="note">다른 사람에게는 대표 칭호 하나만 보여요. 대표를 고르지 않으면 칭호가 보이지 않아요.</p>`+
+      (mine.length?`<div class="tlist">${mine.map(t=>`<div class="trow${t.id===cur?" on":""}">${titleHTML({title:t.data})||esc(t.name)}<span class="tsub">${t.id===cur?"대표 칭호":""}</span><button class="btn small${t.id===cur?" ghost":""}" type="button" data-tsel="${t.id===cur?"":t.id}">${t.id===cur?"대표 해제":"대표로"}</button></div>`).join("")}</div>`
+        :'<p class="note">아직 가진 칭호가 없어요.</p>')+
+      `<p class="note">아직 못 가진 칭호 ${(it.data||[]).length-mine.length}개는 꾸미기 상점에서 살 수 있어요.</p>`;
+    pane.onclick=async e=>{
+      const b=e.target.closest("[data-tsel]");if(!b)return;b.disabled=true;
+      const item=b.dataset.tsel||null,{error}=await ACC.sb.rpc("equip_item",{slot:"title",item});
+      if(error){toast("바꾸지 못했어요. 잠시 후 다시 해 주세요.");b.disabled=false;return}
+      const c=winsCache.get(ACC.uid);if(c)c.t=0;winsOf(ACC.uid);
+      if(typeof T!=="undefined"&&T)T.presence({lkv:Date.now()}).catch(()=>{});
+      if(typeof LC!=="undefined"&&LC&&LC.ch)LC.ch.send({type:"broadcast",event:"look",payload:{uid:ACC.uid}}).catch(()=>{});
+      if(typeof SHOP!=="undefined"&&SHOP.eq)SHOP.eq.eq_title=item;
+      const t=item&&mine.find(x=>x.id===item),hd=body.querySelector(".ptitle");if(hd)hd.innerHTML=t?titleHTML({title:t.data}):"";
+      toast(item?"대표 칭호를 바꿨어요.":"칭호를 숨겼어요.");loadTitlePane(body);
+    };
+  }catch(e){pane.innerHTML='<p class="note">칭호를 불러오지 못했어요. 잠시 후 다시 해 주세요.</p>'}
+}
 function voicePaneHTML(){
   return`<h3>내 목소리 <span class="lock">방 채팅을 읽어 줄 때 다른 사람에게 이 목소리로 들려요</span></h3>
     <ul class="vlist">${Object.entries(TTS_V).map(([k,v])=>`<li class="${k===TTS.mine?"on":""}"><label><input type="radio" name="ttsv" value="${k}" ${k===TTS.mine?"checked":""}><span>${esc(v.n)}</span></label><button class="btn ghost small" type="button" data-ttstry="${k}">들어보기</button></li>`).join("")}</ul>
@@ -5208,7 +5302,7 @@ $("netErr").hidden=netReady();
 renderRooms();dirStart();
 // New-version notice: every few minutes, compare our version with the one now on the site.
 // (Reloading mid-game is safe: the page rejoins the table and keeps the scores.)
-const APP_VER="2026-12-01a";
+const APP_VER="2026-12-01b";
 // version.txt (a few bytes, written on every deploy) instead of downloading the whole page
 function checkVersion(){
   if(!/^https?:$/.test(location.protocol)||document.hidden)return;
