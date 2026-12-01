@@ -333,7 +333,7 @@ details.rules-d[open] summary::before{transform:rotate(45deg)}
 @keyframes pour{0%{transform:translate(-50%,-68%) rotate(0)}45%{transform:translate(-20%,-60%) rotate(78deg)}100%{transform:translate(-50%,-50%) rotate(0)}}
 .die{width:var(--d);height:var(--d);background:var(--die);border-radius:22%;display:grid;grid-template:repeat(3,1fr)/repeat(3,1fr);padding:calc(var(--d)*.16);gap:calc(var(--d)*.05);
   box-shadow:inset 0 -3px 0 rgba(0,0,0,.12),inset 0 2px 0 rgba(255,255,255,.8),0 4px 8px rgba(0,0,0,.35);border:0;flex:none;transition:box-shadow .12s,transform .12s}
-.die i{display:block;border-radius:50%;background:var(--pip);box-shadow:inset 0 1px 1px rgba(0,0,0,.4)}
+.die i{display:block;border-radius:50%;background:var(--pip);box-shadow:inset 0 1px 1px rgba(0,0,0,.4),0 0 0 var(--pipringw,0px) var(--pipring,transparent)}
 .die.v1 i{background:var(--pipred);transform:scale(1.35)}
 .tray.c3 .cup{display:none}
 .tray .felt{display:none}
@@ -2515,7 +2515,7 @@ function rootCols(){
 try{matchMedia("(prefers-color-scheme: dark)").addEventListener("change",()=>{rootColCache=null;for(const v of views.values()){v.lookKey=null;v.rest=null}})}catch(e){}
 function d3Mats(v){
   const rc=rootCols(),dl=v&&v.look&&v.look.dice,dc=dl&&diceCSS(dl),ol=v&&v.outline||"";
-  const stops=dc?dl.bg.map(x=>hex(x,null)).filter(Boolean):[rc.die],pip=dc?dc.pip:rc.pip,red=dc?dc.red:rc.red,fx=dc?dl.fx:null;
+  const stops=dc?dl.bg.map(x=>hex(x,null)).filter(Boolean):[rc.die],pip=dc?dc.pip:rc.pip,red=dc?dc.red:rc.red,fx=dc?dl.fx:null,ring=dc?dc.ring:null;
   const key=[stops.join(","),pip,red,fx,ol].join("|");if(matCache.has(key))return matCache.get(key);
   const T3=D3.T3,mats=[null];mats.key=key;
   if(matCache.size>20){const k0=matCache.keys().next().value;matCache.delete(k0)}
@@ -2536,6 +2536,7 @@ function d3Mats(v){
     const em=DTEX[fx]?DTEX[fx](x,v,N):null,eg=em&&em.getContext("2d");
     for(const [rr,cc] of PIPS[v]){
       const cx=(.16+(cc-1)*(cell+.05)+cell/2)*N,cy=(.16+(rr-1)*(cell+.05)+cell/2)*N,rad=cell/2*N*(v===1?1.35:1);
+      if(ring){x.fillStyle=ring;x.beginPath();x.arc(cx,cy,rad+N*.022,0,Math.PI*2);x.fill()}
       x.fillStyle=v===1?red:pip;x.beginPath();x.arc(cx,cy,rad,0,Math.PI*2);x.fill();
       if(eg){eg.fillStyle=v===1?red:pip;eg.beginPath();eg.arc(cx,cy,rad,0,Math.PI*2);eg.fill()}
     }
@@ -3507,10 +3508,11 @@ const DTEX={
     const holly=(cx,cy,rot)=>{x.save();x.translate(cx,cy);x.rotate(rot);x.fillStyle="#1f7a3f";for(const s of[-1,1]){x.beginPath();x.ellipse(s*14,0,15,7,s*.3,0,7);x.fill()}x.fillStyle="#d42a2a";for(const [bx,by] of[[0,-5],[-5,3],[5,3]]){x.beginPath();x.arc(bx,by,4.5,0,7);x.fill()}x.restore()};
     holly(48,48,-.6);holly(N-48,N-48,2.5)},
   cyber(x,v,N){const r=sRand(v*53),em=glowCanvas(N),g=em.getContext("2d");
-    x.strokeStyle="rgba(57,243,255,.08)";x.lineWidth=1;for(let k=0;k<=N;k+=32){x.beginPath();x.moveTo(k,0);x.lineTo(k,N);x.moveTo(0,k);x.lineTo(N,k);x.stroke()}
+    x.strokeStyle="rgba(150,110,255,.1)";x.lineWidth=1;for(let k=0;k<=N;k+=32){x.beginPath();x.moveTo(k,0);x.lineTo(k,N);x.moveTo(0,k);x.lineTo(N,k);x.stroke()}
     const trace=(ctx,col,w)=>{ctx.strokeStyle=col;ctx.lineWidth=w;ctx.lineJoin="round"};
-    const paths=[];for(let k=0;k<7;k++){let px=Math.round(r()*8)*32,py=Math.round(r()*8)*32;const pts=[[px,py]];for(let s=0;s<4;s++){if(r()<.5)px+=(r()<.5?-1:1)*32*(1+Math.floor(r()*3));else py+=(r()<.5?-1:1)*32*(1+Math.floor(r()*3));pts.push([px,py])}paths.push([pts,r()<.3?"#ff2bd6":"#39f3ff"])}
-    for(const ctx of[x,g])for(const [pts,col] of paths){trace(ctx,col,3);ctx.beginPath();pts.forEach((p,i)=>i?ctx.lineTo(p[0],p[1]):ctx.moveTo(p[0],p[1]));ctx.stroke();ctx.fillStyle=col;for(const p of[pts[0],pts[pts.length-1]]){ctx.beginPath();ctx.arc(p[0],p[1],5,0,7);ctx.fill()}}
+    const paths=[];for(let k=0;k<7;k++){let px=Math.round(r()*8)*32,py=Math.round(r()*8)*32;const pts=[[px,py]];for(let s=0;s<4;s++){if(r()<.5)px+=(r()<.5?-1:1)*32*(1+Math.floor(r()*3));else py+=(r()<.5?-1:1)*32*(1+Math.floor(r()*3));pts.push([px,py])}paths.push([pts,r()<.35?"rgba(255,43,214,.5)":"rgba(132,96,255,.5)"])}
+    // traces in violet/pink, thin, with small pads: only the pips are cyan, so they read at a glance
+    for(const ctx of[x,g])for(const [pts,col] of paths){ctx.globalAlpha=ctx===g?.45:1;trace(ctx,col,2);ctx.beginPath();pts.forEach((p,i)=>i?ctx.lineTo(p[0],p[1]):ctx.moveTo(p[0],p[1]));ctx.stroke();ctx.fillStyle=col;for(const p of[pts[0],pts[pts.length-1]]){ctx.beginPath();ctx.arc(p[0],p[1],2.5,0,7);ctx.fill()}ctx.globalAlpha=1}
     for(const ctx of[x,g]){ctx.strokeStyle="#ff2bd6";ctx.lineWidth=5;ctx.strokeRect(6,6,N-12,N-12);ctx.strokeStyle="#39f3ff";ctx.lineWidth=2;ctx.strokeRect(14,14,N-28,N-28)}
     return em},
   fire(x,v,N){const r=sRand(v*61),em=glowCanvas(N),g=em.getContext("2d");
@@ -3773,6 +3775,8 @@ function fxPreview(box,fx){
   requestAnimationFrame(step);fxGo();
 }
 // dice look → CSS for the flat dice
+const PIP_RING=new Set(["xmas","ocean","marble","sakura","pumpkin","ruby","emerald","sapphire","gold","pearl","mint"]);
+function pipRing(d){if(!d||!PIP_RING.has(d.fx))return null;const n=parseInt(hex(d.pip,"#1c2422").slice(1),16),l=(.2126*(n>>16&255)+.7152*(n>>8&255)+.0722*(n&255))/255;return l>.55?"rgba(8,18,40,.6)":"rgba(255,255,255,.85)"}
 function diceCSS(d){
   const st=(Array.isArray(d.bg)?d.bg:[]).map(x=>hex(x,null)).filter(Boolean);if(!st.length)return null;
   let bg=`linear-gradient(145deg,${st.join(",")})`;
@@ -3780,7 +3784,7 @@ function diceCSS(d){
   else if(d.fx==="marble")bg="linear-gradient(118deg,transparent 0 30%,rgba(120,118,126,.35) 31%,transparent 34% 58%,rgba(150,146,150,.28) 60%,transparent 63%),linear-gradient(62deg,transparent 0 44%,rgba(130,128,136,.22) 45%,transparent 48%),"+bg;
   else if(d.fx==="sheen"||d.fx==="pearl"||d.fx==="gold")bg="linear-gradient(125deg,transparent 0 35%,rgba(255,255,255,.75) 45%,transparent 56%),"+bg;
   else if(FLAT_TEX[d.fx])bg=FLAT_TEX[d.fx]+","+bg;
-  return{bg,pip:hex(d.pip,"#1c2422"),red:hex(d.red,"#c33f2b")};
+  return{bg,pip:hex(d.pip,"#1c2422"),red:hex(d.red,"#c33f2b"),ring:pipRing(d)};
 }
 const FELT_FX=new Set(["gold","velvet","stars","royal","jewel","cyber","sakura","ocean","halloween","xmas"]),DICE_FX=new Set(["marble","pearl","gold","stars","ruby","emerald","sapphire","fire","cyber"]);
 const FLAT_TEX={
@@ -3791,7 +3795,7 @@ const FLAT_TEX={
   ocean:"repeating-radial-gradient(ellipse 120% 60% at 50% 130%,transparent 0 5px,rgba(255,255,255,.28) 5px 6.5px,transparent 6.5px 11px)",
   pumpkin:"repeating-linear-gradient(90deg,rgba(110,35,0,.28) 0 2px,transparent 2px 9px)",
   xmas:"repeating-linear-gradient(45deg,rgba(212,42,42,.85) 0 3px,transparent 3px 7px)",
-  cyber:"linear-gradient(rgba(57,243,255,.22) 1px,transparent 1px) 0 0/7px 7px,linear-gradient(90deg,rgba(57,243,255,.22) 1px,transparent 1px) 0 0/7px 7px",
+  cyber:"linear-gradient(rgba(150,110,255,.2) 1px,transparent 1px) 0 0/7px 7px,linear-gradient(90deg,rgba(150,110,255,.2) 1px,transparent 1px) 0 0/7px 7px",
   fire:"radial-gradient(circle at 30% 72%,rgba(255,120,30,.75),transparent 38%),radial-gradient(circle at 74% 28%,rgba(255,80,0,.6),transparent 34%),radial-gradient(circle at 60% 60%,rgba(255,210,90,.35),transparent 25%)"};
 FLAT_TEX.emerald=FLAT_TEX.sapphire=FLAT_TEX.ruby;
 // what moves over each themed felt
@@ -3828,7 +3832,7 @@ function applyLook(v,lk){
   const key=JSON.stringify([dc,f&&[hex(f.a,""),hex(f.b,""),f.fx]]);
   if(v.lookKey===key)return;v.lookKey=key;v.look=lk&&{dice:dc?d:null,felt:f};
   const st=v.el.style;
-  if(dc){st.setProperty("--die",dc.bg);st.setProperty("--pip",dc.pip);st.setProperty("--pipred",dc.red)}else for(const k of["--die","--pip","--pipred"])st.removeProperty(k);
+  if(dc){st.setProperty("--die",dc.bg);st.setProperty("--pip",dc.pip);st.setProperty("--pipred",dc.red);if(dc.ring){st.setProperty("--pipring",dc.ring);st.setProperty("--pipringw","1.5px")}else{st.removeProperty("--pipring");st.removeProperty("--pipringw")}}else for(const k of["--die","--pip","--pipred","--pipring","--pipringw"])st.removeProperty(k);
   const a=f&&hex(f.a,null),b=f&&hex(f.b,null);
   if(a&&b){st.setProperty("--felt",a);st.setProperty("--felt2",b)}else{st.removeProperty("--felt");st.removeProperty("--felt2")}
   for(const x of FELT_FX)v.el.classList.toggle("ft-"+x,!!(a&&b&&f.fx===x));
@@ -4405,7 +4409,7 @@ function itemPreview(it){
   if(it.kind==="title")return`<div class="pv">${titleHTML({title:d})}</div>`;
   if(it.kind==="dice"){const c=diceCSS(d);if(!c)return'<div class="pv"></div>';const pip=[[1,1],[1,3],[2,2],[3,1],[3,3]].map(([r,cc])=>`<i style="grid-area:${r}/${cc}"></i>`).join("");
     const fxn=SKIN[d.fx]?d.fx:"";
-    return`<div class="pv"${fxn?` data-pvfx="${fxn}"`:""} style="--die:${c.bg};--pip:${c.pip};--pipred:${c.red}"><span class="dxwrap${DICE_FX.has(d.fx)?" dx-"+d.fx:""}${fxn&&!reduced?" roll":""}"><span class="die v5">${pip}</span></span></div>`}
+    return`<div class="pv"${fxn?` data-pvfx="${fxn}"`:""} style="--die:${c.bg};--pip:${c.pip};--pipred:${c.red}${c.ring?`;--pipring:${c.ring};--pipringw:1.5px`:""}"><span class="dxwrap${DICE_FX.has(d.fx)?" dx-"+d.fx:""}${fxn&&!reduced?" roll":""}"><span class="die v5">${pip}</span></span></div>`}
   const a=hex(d.a,"#165a4d"),b=hex(d.b,"#0c3a32");
   return`<div class="pboard ft-${FELT_FX.has(d.fx)?d.fx:"none"}" style="--felt:${a};--felt2:${b};display:block;padding:0;border:0;background:none;box-shadow:none"><div class="tray" style="height:64px;min-height:0;border-radius:10px">${feltLayer(FELT_FX.has(d.fx)?d.fx:"")}</div></div>`;
 }
@@ -4679,6 +4683,11 @@ $("feedbackBtn").onclick=()=>openBoard("feedback");
    One line on the start screen shows the newest version ("2026.11.25 ver 1.6 업데이트 공지");
    clicking it lists what changed, newest first. Add an entry at the top for every release. */
 const CHANGELOG=[
+  {ver:"2.29",time:"13:21",date:"2026.12.01",items:[
+    "주사위 눈이 잘 안 보이던 테마를 고쳤어요. 바다·에메랄드·사파이어는 바탕을 더 깊은 색으로, 황금·민트·벚꽃·대리석·진주는 눈 색을 더 진하게 바꿨어요.",
+    "무늬가 있는 주사위(크리스마스 줄무늬, 바다 물결, 보석 면 등)는 눈 둘레에 얇은 테두리를 넣어 무늬에 묻히지 않아요.",
+    "사이버 주사위는 바탕 회로선을 보라·분홍으로 흐리게 바꿔서, 하늘색으로 빛나는 눈이 또렷이 구별돼요."
+  ]},
   {ver:"2.28",time:"12:09",date:"2026.12.01",items:[
     "채팅 기록을 열면 가장 최근 대화부터 보여요. 게임을 하다 로비로 돌아와도 라운지 채팅이 최신 대화에 맞춰져 있어요.",
     "연말 결산에 원카드, 출석부, 업적 사냥(가장 드문 업적), 꾸미기 상점(가장 인기 있던 꾸미기) 화면이 생겼어요. 로그인했으면 나의 출석·원카드 성적·포인트·대표 칭호·가장 드문 업적도 볼 수 있어요.",
@@ -5405,7 +5414,7 @@ $("netErr").hidden=netReady();
 renderRooms();dirStart();
 // New-version notice: every few minutes, compare our version with the one now on the site.
 // (Reloading mid-game is safe: the page rejoins the table and keeps the scores.)
-const APP_VER="2026-12-01f";
+const APP_VER="2026-12-01g";
 // version.txt (a few bytes, written on every deploy) instead of downloading the whole page
 function checkVersion(){
   if(!/^https?:$/.test(location.protocol)||document.hidden)return;
