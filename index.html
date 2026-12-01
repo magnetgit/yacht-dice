@@ -4261,6 +4261,12 @@ function achFeats(b,turns){
   if(b.scores[10]===30)f.add("l_straight");
   if(b.scores.every(x=>x!==null&&x>0))f.add("no_zero");
   if(b.scores.every(x=>x!==null)&&tt.total<100)f.add("low_score");
+  // the hard ones
+  if(ys.length>=3)f.add("yacht_three");
+  if(b.scores.slice(0,6).every((v,i)=>v!==null&&v>=4*(i+1)))f.add("upper_master");   // four or more of each number
+  if(turns.some(t=>t.c===10&&t.pts===30&&t.r===1))f.add("first_lstraight");
+  const lt=turns[turns.length-1];if(lt&&lt.c===11&&lt.pts===50)f.add("last_yacht");
+  if(turns.length===12&&turns.every(t=>t.r===1)&&tt.total>=150)f.add("gut_feeling");
   return[...f];
 }
 function achTick(){
@@ -4709,6 +4715,10 @@ $("feedbackBtn").onclick=()=>openBoard("feedback");
    One line on the start screen shows the newest version ("2026.11.25 ver 1.6 업데이트 공지");
    clicking it lists what changed, newest first. Add an entry at the top for every release. */
 const CHANGELOG=[
+  {ver:"2.32",time:"17:56",date:"2026.12.01",items:[
+    "얻기 힘든 업적 8개가 생겼어요. 판수가 아니라 실력과 운으로 받는 업적이에요: 3연승·5연승, 어려움 요트봇을 250점 이상으로 이기기, 첫 굴림 L. Straight, 그리고 숨은 업적 몇 개.",
+    "이미 조건을 채운 기록(연승, 어려움 봇 250점)이 있으면 다음 접속 때 바로 받아요.",
+  ]},
   {ver:"2.31",time:"17:16",date:"2026.12.01",items:[
     "누가 방에 들어오면 입장음이, 누가 나가거나 연결이 끊기면 오프라인 효과음이 나요. (소리가 켜져 있을 때)",
     "새로고침하거나 연결이 잠깐 끊겼다 돌아와도 다른 사람 점수표가 빈칸으로 보이지 않고 바로 이어서 보여요.",
@@ -5475,7 +5485,7 @@ $("netErr").hidden=netReady();
 renderRooms();dirStart();
 // New-version notice: every few minutes, compare our version with the one now on the site.
 // (Reloading mid-game is safe: the page rejoins the table and keeps the scores.)
-const APP_VER="2026-12-01i";
+const APP_VER="2026-12-01k";
 // version.txt (a few bytes, written on every deploy) instead of downloading the whole page
 function checkVersion(){
   if(!/^https?:$/.test(location.protocol)||document.hidden)return;
