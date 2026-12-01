@@ -571,6 +571,21 @@ button.chip:hover{border-color:var(--accent)}
 /* 주사위의 신 stays the golden aura (t-god) */
 @media (prefers-reduced-motion:reduce){.ttl[class*="ts-"],.ttl[class*="ts-"]::before,.ttl[class*="ts-"]::after{animation:none!important}}
 /* 마이페이지: my titles */
+/* 출석 */
+.attbox{margin-top:14px;display:flex;flex-direction:column;gap:10px}
+.atthead{display:flex;align-items:baseline;gap:10px;flex-wrap:wrap}
+.atthead b{font-size:17px}.atthead small{font-size:12.5px;color:var(--brass);font-weight:700}
+.attcal{display:grid;grid-template-columns:repeat(7,1fr);gap:4px;width:min(100%,300px);text-align:center;font-size:12px}
+.attcal .attm{grid-column:1/-1;text-align:left;font-weight:700;font-size:13px}
+.attcal em{font-style:normal;color:var(--muted);font-size:11px}
+.attcal i{font-style:normal;aspect-ratio:1;display:grid;place-items:center;border-radius:50%;color:var(--muted)}
+.attcal i.on{background:var(--brass);color:#1d1404;font-weight:800}
+.attcal i.td{box-shadow:0 0 0 2px var(--accent)}
+.attms{display:flex;flex-wrap:wrap;gap:6px}
+.attms span{display:flex;flex-direction:column;align-items:center;padding:5px 9px;border:1px solid var(--line2);border-radius:10px;font-size:12px;color:var(--muted);background:var(--panel2)}
+.attms span b{font-size:11.5px}
+.attms span.got{color:var(--ink,inherit);border-color:var(--brass);background:color-mix(in srgb,var(--brass) 14%,var(--panel))}
+.attms span.got b{color:var(--brass)}
 .tlist{display:flex;flex-direction:column;gap:8px}
 .trow{display:flex;align-items:center;justify-content:space-between;gap:10px;padding:9px 12px;border:1px solid var(--line2);border-radius:12px;background:var(--panel)}
 .trow.on{border-color:var(--accent);box-shadow:0 0 0 1px var(--accent)}
@@ -3842,7 +3857,7 @@ function setAcct(sess){
   const su=sess&&sess.user,u=su&&!su.is_anonymous?su:null,uid=u?u.id:null;   // an anonymous session is only for voting
   ACC.username=u?((u.user_metadata&&u.user_metadata.username)||(u.email||"").split("@")[0]):null;
   if(uid===ACC.uid)return;
-  ACC.uid=uid;ACC.nickSent=null;setTimeout(checkAdmin,0);if(ACC.ready){setTimeout(checkBan,0);if(uid)setTimeout(()=>claimAch([]),1500)}
+  ACC.uid=uid;ACC.nickSent=null;setTimeout(checkAdmin,0);if(ACC.ready){setTimeout(checkBan,0);if(uid){setTimeout(()=>claimAch([]),1500);setTimeout(attendTick,1200)}}
   if(T)T.presence({uid}).catch(()=>{});
   try{render()}catch(e){}
 }
@@ -3852,7 +3867,7 @@ if(!new URLSearchParams(location.search).has("nodb"))
     const {data}=await ACC.sb.auth.getSession();
     setAcct(data&&data.session);
     ACC.sb.auth.onAuthStateChange((ev,sess)=>setTimeout(()=>setAcct(sess),0));
-    ACC.ready=true;acctUI();loadWords();checkBan();wrapInit();lcStart();loadAdmins();if(ACC.uid)setTimeout(()=>claimAch([]),3000);
+    ACC.ready=true;acctUI();loadWords();checkBan();wrapInit();lcStart();loadAdmins();if(ACC.uid)setTimeout(()=>claimAch([]),3000);setTimeout(attendTick,2000);
   }).catch(()=>{ACC.failed=true;acctUI();lcInputState()});
 else{ACC.failed=true}
 // keep the nickname shown on the rankings up to date
@@ -4218,7 +4233,7 @@ async function claimAch(feats){
 function achShow(){
   if(ACH.showing||!ACH.queue.length)return;ACH.showing=true;
   const a=ACH.queue.shift(),el=$("achPop");
-  el.innerHTML=`<span class="ai" aria-hidden="true">🏆</span><span><small>${a.hidden?"히든 업적 달성!":"업적 달성!"}</small><b>${esc(a.name)}</b></span><span class="ap">+${a.points}P</span>`;
+  el.innerHTML=`<span class="ai" aria-hidden="true">🏆</span><span><small>${a.small||(a.hidden?"히든 업적 달성!":"업적 달성!")}</small><b>${esc(a.name)}</b></span><span class="ap">+${a.points}P</span>`;
   el.hidden=false;el.classList.remove("out");void el.offsetWidth;el.classList.add("in");
   if(ready())try{fanfare(.6)}catch(e){}
   setTimeout(()=>{el.classList.add("out");setTimeout(()=>{el.hidden=true;el.classList.remove("in","out");ACH.showing=false;achShow()},400)},3200);
@@ -4346,7 +4361,7 @@ $("adminClose").onclick=()=>{$("admin").hidden=true};
 $("admin").addEventListener("click",e=>{if(e.target.id==="admin")$("admin").hidden=true});
 const SHOP={kind:"nick",items:null,owned:new Set(),eq:{},pts:null,busy:false};
 const SLOT_COL={nick:"eq_nick",title:"eq_title",dice:"eq_dice",felt:"eq_felt"};
-function ptsHTML(pt){if(!pt)return"<span>포인트를 불러오지 못했어요.</span>";const n=x=>x||0;return`<span>내 포인트</span><b>${pt.balance}P</b><span class="how">요트 대전 ${n(pt.games)}판 ${n(pt.win_pts)}P · 원카드 대전 ${n(pt.oc_games)}판 ${n(pt.oc_win_pts)}P · 매일 첫 판 ${n(pt.daily_pts)}P · 봇전 ${n(pt.bot_pts)+n(pt.oc_bot_pts)}P${pt.ach_pts?` · 업적 ${pt.ach_pts}P`:""}${pt.spent?` · 사용 ${pt.spent}P`:""}</span><span class="how">온라인 판마다 참가 3P에 1등 +15P, 2등 +7P(3명 이상), 3등 +3P(4명 이상). 하루 첫 온라인 판 +10P. 봇전 승리 쉬움 2P·보통 3P·어려움 5P(게임마다 하루 최대 20P). 업적 보상도 있어요. 요트 다이스와 원카드가 같은 포인트예요.</span>`}
+function ptsHTML(pt){if(!pt)return"<span>포인트를 불러오지 못했어요.</span>";const n=x=>x||0;return`<span>내 포인트</span><b>${pt.balance}P</b><span class="how">요트 대전 ${n(pt.games)}판 ${n(pt.win_pts)}P · 원카드 대전 ${n(pt.oc_games)}판 ${n(pt.oc_win_pts)}P · 매일 첫 판 ${n(pt.daily_pts)}P · 봇전 ${n(pt.bot_pts)+n(pt.oc_bot_pts)}P${pt.ach_pts?` · 업적 ${pt.ach_pts}P`:""}${pt.att_days?` · 출석 ${pt.att_days}일 ${n(pt.att_pts)}P`:""}${pt.spent?` · 사용 ${pt.spent}P`:""}</span><span class="how">온라인 판마다 참가 3P에 1등 +15P, 2등 +7P(3명 이상), 3등 +3P(4명 이상). 하루 첫 온라인 판 +10P. 봇전 승리 쉬움 2P·보통 3P·어려움 5P(게임마다 하루 최대 20P). 업적 보상도 있어요. 누적 출석 3·7·15·30·50·100일에 보너스(30~800P), 그 뒤로 50일마다 400P. 요트 다이스와 원카드가 같은 포인트예요.</span>`}
 async function openShop(){
   $("shop").hidden=false;$("shopPts").innerHTML='<span>포인트 불러오는 중…</span>';
   if(!ACC.sb||!ACC.uid){$("shopPts").innerHTML='<span>로그인하면 포인트를 모으고 꾸미기를 살 수 있어요.</span>';}
@@ -4462,14 +4477,14 @@ async function openProfile(uid){
       </section>
       <section class="ppane" data-pane="ach" hidden><p class="note">업적 불러오는 중…</p></section>
       ${mine?`<section class="ppane" data-pane="prac" hidden>${practiceHTML(pr)}</section>
-      <section class="ppane" data-pane="pts" hidden><h3>포인트</h3><div class="pts">${ptsHTML(pt)}</div><button class="btn small" type="button" id="profShop">꾸미기 상점 열기</button></section>
+      <section class="ppane" data-pane="pts" hidden><h3>포인트</h3><div class="pts">${ptsHTML(pt)}</div><button class="btn small" type="button" id="profShop">꾸미기 상점 열기</button><div class="attbox"><p class="note">출석 기록 불러오는 중…</p></div></section>
       <section class="ppane" data-pane="ttl" hidden><p class="note">칭호 불러오는 중…</p></section>
       <section class="ppane" data-pane="voice" hidden>${voicePaneHTML()}</section>`:""}`;
     body.querySelector(".ptabs").addEventListener("click",e=>{const b=e.target.closest("[data-ptab]");if(!b)return;
       body.querySelectorAll("[data-ptab]").forEach(x=>x.setAttribute("aria-selected",String(x===b)));
       body.querySelectorAll(".ppane").forEach(x=>x.hidden=x.dataset.pane!==b.dataset.ptab)});
     const ps=$("profShop");if(ps)ps.onclick=()=>{$("prof").hidden=true;openShop()};
-    wireVoicePane(body);if(mine)loadTitlePane(body);
+    wireVoicePane(body);if(mine){loadTitlePane(body);loadAttPane(body)}
     achSection(d.id,mine).then(h=>{if(seq===profSeq){const a=body.querySelector('[data-pane="ach"]');if(a)a.innerHTML=h;const n=/업적 (\d+)/.exec(h);const t=body.querySelector('[data-ptab="ach"]');if(n&&t)t.textContent="업적 "+n[1]}});
     if(!mine){const rb=document.createElement("button");rb.className="btn ghost small repb";rb.type="button";rb.textContent="이 사람 신고하기";rb.style.alignSelf="flex-start";rb.onclick=()=>openReport({uid:d.id,name:d.name+" (@"+d.username+")"});body.appendChild(rb)}
   }catch(e){if(seq===profSeq)body.innerHTML='<p class="note">프로필을 불러오지 못했어요. 잠시 후 다시 해 주세요.</p>'}
@@ -4646,6 +4661,10 @@ $("feedbackBtn").onclick=()=>openBoard("feedback");
    One line on the start screen shows the newest version ("2026.11.25 ver 1.6 업데이트 공지");
    clicking it lists what changed, newest first. Add an entry at the top for every release. */
 const CHANGELOG=[
+  {ver:"2.27",time:"11:57",date:"2026.12.01",items:[
+    "출석 체크가 생겼어요. 로그인하고 들어오면 하루 한 번 자동으로 출석돼요. 누적 출석 3·7·15·30·50·100일에 보너스 포인트(30~800P)를 받고, 그 뒤로는 50일마다 400P를 받아요. 연속이 아니라 누적이라 빠진 날이 있어도 괜찮아요.",
+    "마이페이지 포인트 탭에서 이번 달 출석 달력과 다음 보너스까지 남은 날을 볼 수 있어요."
+  ]},
   {ver:"2.26",time:"09:43",date:"2026.12.01",items:[
     "업적 목록에서 달성한 업적마다 전체 유저의 몇 %가 달성했는지 보여요.",
     "프로필의 업적 개수에 다른 게임 업적까지 같이 세던 문제를 고쳤어요."
@@ -5194,6 +5213,43 @@ async function loadTitlePane(body){
     };
   }catch(e){pane.innerHTML='<p class="note">칭호를 불러오지 못했어요. 잠시 후 다시 해 주세요.</p>'}
 }
+// 출석: logged in and here today = one day (the server picks the date, Korean time).
+// Every so many days in total there is a bonus; the server adds it to the points.
+const ATT={key:null,busy:false};
+function attBonusAt(n){const m={3:30,7:70,15:150,30:300,50:400,100:800};return m[n]||(n>100&&n%50===0?400:0)}
+function attNext(n){for(let x=n+1;x<n+60;x++)if(attBonusAt(x))return x;return 0}
+const kstDay=()=>new Date(Date.now()+9*3600e3).toISOString().slice(0,10);
+async function attendTick(){
+  if(!ACC.sb||!ACC.uid||ATT.busy||document.hidden)return;
+  const key=ACC.uid+":"+kstDay();if(ATT.key===key)return;
+  ATT.busy=true;
+  try{
+    const {data,error}=await ACC.sb.rpc("attend");if(error||!data)return;
+    ATT.key=key;
+    if(!data.new)return;
+    if(data.bonus>0){ACH.queue.push({name:`누적 출석 ${data.days}일`,points:data.bonus,small:"출석 보너스!"});achShow()}
+    else toast(`출석 ${data.days}일째예요!${data.next_at?` ${data.next_at-data.days}일 더 오면 +${data.next_pts}P 보너스`:""}`);
+    if(typeof SHOP!=="undefined"&&SHOP)SHOP.pts=null;
+  }catch(e){}finally{ATT.busy=false}
+}
+document.addEventListener("visibilitychange",()=>{if(!document.hidden)setTimeout(attendTick,800)});
+setInterval(attendTick,10*60e3);   // a page left open past midnight
+// 마이페이지 > 포인트: this month's calendar, the total, the next bonus
+async function loadAttPane(body){
+  const box=body.querySelector(".attbox");if(!box||!ACC.sb||!ACC.uid)return;
+  try{
+    const r=await ACC.sb.from("attendance").select("day",{count:"exact"}).eq("user_id",ACC.uid).order("day",{ascending:false}).limit(62);
+    if(r.error)throw 0;
+    const days=new Set((r.data||[]).map(x=>x.day)),n=r.count||days.size,today=kstDay(),[Y,M]=today.split("-").map(Number);
+    const first=new Date(Date.UTC(Y,M-1,1)).getUTCDay(),len=new Date(Date.UTC(Y,M,0)).getUTCDate(),nx=attNext(n);
+    let cal="";for(let i=0;i<first;i++)cal+="<i></i>";
+    for(let d=1;d<=len;d++){const k=`${Y}-${String(M).padStart(2,"0")}-${String(d).padStart(2,"0")}`;cal+=`<i class="${days.has(k)?"on":""}${k===today?" td":""}">${d}</i>`}
+    const ms=[3,7,15,30,50,100,150,200].map(x=>`<span class="${n>=x?"got":""}">${x}일<b>+${attBonusAt(x)}P</b></span>`).join("");
+    box.innerHTML=`<div class="atthead"><b>누적 출석 ${n}일</b>${nx?`<small>${nx-n}일 더 오면 +${attBonusAt(nx)}P 보너스</small>`:""}</div>
+      <div class="attcal"><div class="attm">${M}월</div>${["일","월","화","수","목","금","토"].map(x=>`<em>${x}</em>`).join("")}${cal}</div>
+      <div class="attms">${ms}</div><p class="note">로그인하고 들어오면 하루 한 번 자동으로 출석돼요. 연속이 아니라 누적이라 빠진 날이 있어도 괜찮아요. 100일 뒤로는 50일마다 +400P예요.</p>`;
+  }catch(e){box.innerHTML='<p class="note">출석 기록을 불러오지 못했어요.</p>'}
+}
 function voicePaneHTML(){
   return`<h3>내 목소리 <span class="lock">방 채팅을 읽어 줄 때 다른 사람에게 이 목소리로 들려요</span></h3>
     <ul class="vlist">${Object.entries(TTS_V).map(([k,v])=>`<li class="${k===TTS.mine?"on":""}"><label><input type="radio" name="ttsv" value="${k}" ${k===TTS.mine?"checked":""}><span>${esc(v.n)}</span></label><button class="btn ghost small" type="button" data-ttstry="${k}">들어보기</button></li>`).join("")}</ul>
@@ -5323,7 +5379,7 @@ $("netErr").hidden=netReady();
 renderRooms();dirStart();
 // New-version notice: every few minutes, compare our version with the one now on the site.
 // (Reloading mid-game is safe: the page rejoins the table and keeps the scores.)
-const APP_VER="2026-12-01d";
+const APP_VER="2026-12-01e";
 // version.txt (a few bytes, written on every deploy) instead of downloading the whole page
 function checkVersion(){
   if(!/^https?:$/.test(location.protocol)||document.hidden)return;
