@@ -4683,6 +4683,9 @@ $("feedbackBtn").onclick=()=>openBoard("feedback");
    One line on the start screen shows the newest version ("2026.11.25 ver 1.6 업데이트 공지");
    clicking it lists what changed, newest first. Add an entry at the top for every release. */
 const CHANGELOG=[
+  {ver:"2.30",time:"15:45",date:"2026.12.01",items:[
+    "채팅 읽어 주기가 더 빨리 시작돼요. 인터넷에서 받아오는 목소리보다 기기에 들어 있는 목소리를 먼저 쓰고, 처음 화면을 누를 때 목소리를 미리 준비해 둬요.",
+  ]},
   {ver:"2.29",time:"13:21",date:"2026.12.01",items:[
     "주사위 눈이 잘 안 보이던 테마를 고쳤어요. 바다·에메랄드·사파이어는 바탕을 더 깊은 색으로, 황금·민트·벚꽃·대리석·진주는 눈 색을 더 진하게 바꿨어요.",
     "무늬가 있는 주사위(크리스마스 줄무늬, 바다 물결, 보석 면 등)는 눈 둘레에 얇은 테두리를 넣어 무늬에 묻히지 않아요.",
@@ -5173,12 +5176,19 @@ const TTS={on:store.get("yd-chattts")!=="off",mine:TTS_V[store.get("yd-ttsv")]?s
 const ttsOK="speechSynthesis" in window;
 function ttsVoices(){if(!ttsOK)return[];try{return speechSynthesis.getVoices().filter(x=>/^ko/i.test(x.lang))}catch(e){return[]}}
 const TTS_MALE=/injoon|hyunsu|minjun|bongjin|gookmin|jimin|male|남성|남자/i;
+/* Speed first: a voice on the device starts in a few hundredths of a second; an online voice
+   (Edge "Online (Natural)", Chrome "Google") first fetches the sound and can take a second or more.
+   So a device voice wins; an online one is used only when the device has none (or none of the
+   wanted kind, e.g. no male voice). The pick is kept until the voice list changes. */
+const TTS_PICK={n:-1,m:{}};
 function ttsPickVoice(g){
   const vs=ttsVoices();if(!vs.length)return null;
-  const sc=x=>(/natural|neural/i.test(x.name)?8:0)+(/premium|enhanced|향상|고품질/i.test(x.name)?6:0)+(/online/i.test(x.name)?3:0)+(/google/i.test(x.name)?2:0);
+  if(TTS_PICK.n!==vs.length){TTS_PICK.n=vs.length;TTS_PICK.m={}}
+  const k=g||"-";if(TTS_PICK.m[k])return TTS_PICK.m[k];
+  const sc=x=>(x.localService?20:0)+(/natural|neural/i.test(x.name)?8:0)+(/premium|enhanced|향상|고품질/i.test(x.name)?6:0)+(/google/i.test(x.name)?2:0)-(/online/i.test(x.name)?3:0);
   const m=vs.filter(x=>TTS_MALE.test(x.name)),f=vs.filter(x=>!TTS_MALE.test(x.name));
   const pool=(g==="m"&&m.length?m:g==="f"&&f.length?f:vs).slice().sort((a,b)=>sc(b)-sc(a));
-  return pool[0];
+  return TTS_PICK.m[k]=pool[0];
 }
 function ttsText(x){return String(x||"").replace(/https?:\/\/\S+/gi,"링크").replace(/\*{2,}/g," ").replace(/(.)\1{3,}/g,"$1$1$1").slice(0,80)}
 // say a chat line (force: preview in 마이페이지 even when reading is off)
@@ -5198,9 +5208,15 @@ function ttsSay(text,key,force){
 }
 /* Phones (iPhone Safari above all) only let a page speak after it has spoken once during a tap.
    So on the first taps a silent, empty line is spoken; after that chat lines can be read anytime. */
+// The silent line is said in the voices chat will use, so each is loaded before the first message
+// (the first line in a voice is the slowest). Taps keep warming until the voice list has loaded.
 function ttsWarm(){
   if(!ttsOK||TTS.warmed)return;
-  try{const u=new SpeechSynthesisUtterance(" ");u.volume=0;u.lang="ko-KR";speechSynthesis.speak(u);TTS.warmed=true}catch(e){}
+  try{
+    const vs=[...new Set([ttsPickVoice(),ttsPickVoice("m"),ttsPickVoice("f")].filter(Boolean))];
+    for(const v of vs.length?vs:[null]){const u=new SpeechSynthesisUtterance(" ");u.volume=0;u.lang="ko-KR";if(v)u.voice=v;speechSynthesis.speak(u)}
+    TTS.warmed=vs.length>0;
+  }catch(e){}
 }
 for(const ev of ["touchend","click","keydown"])document.addEventListener(ev,ttsWarm,true);
 function ttsAnnounce(){if(typeof T!=="undefined"&&T)T.presence({tv:TTS.mine}).catch(()=>{})}
@@ -5414,7 +5430,7 @@ $("netErr").hidden=netReady();
 renderRooms();dirStart();
 // New-version notice: every few minutes, compare our version with the one now on the site.
 // (Reloading mid-game is safe: the page rejoins the table and keeps the scores.)
-const APP_VER="2026-12-01g";
+const APP_VER="2026-12-01h";
 // version.txt (a few bytes, written on every deploy) instead of downloading the whole page
 function checkVersion(){
   if(!/^https?:$/.test(location.protocol)||document.hidden)return;
