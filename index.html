@@ -2002,6 +2002,29 @@ function loadWords(){
 function peerName(p){const n=p&&p.presence&&typeof p.presence.name==="string"?p.presence.name.slice(0,12).trim():"";return n?maskBad(n):"손님"}
 function peerByCid(c){return peers.find(p=>peerCid(p)===c)}
 function presentCids(){const s=new Set();for(const p of peers){const c=peerCid(p);if(c)s.add(c)}return s}
+/* Diagnosis: a short list of recent table events. If the game suddenly switches to another game while
+   one is being played (everyone's scores would look wiped), the list is sent to the server once so the
+   cause can be found. It holds table codes, device ids and game numbers only. */
+const DIAG={log:[],sent:0};
+function diag(ev,d){try{DIAG.log.push([Date.now()%1e8,ev,d===undefined?null:d]);if(DIAG.log.length>60)DIAG.log.shift()}catch(e){}}
+function diagSend(why){
+  if(!ACC.sb||Date.now()-DIAG.sent<120000)return;DIAG.sent=Date.now();
+  try{ACC.sb.rpc("diag_put",{w:why,d:{ver:APP_VER,code,cid:myCid,host:!!(T&&T.isHost),ua:navigator.userAgent.slice(0,120),log:DIAG.log.slice(-45)}}).then(()=>{},()=>{})}catch(e){}
+}
+// someone came into the table: a bright two-note chime; someone dropped or left: a soft falling one
+let seenCids=null;
+function sfxJoin(){blip(784,784,.13,.11,"sine");blip(1175,1175,.24,.1,"sine",.11)}
+function sfxLeave(){blip(523,392,.18,.1,"triangle");blip(392,262,.3,.09,"triangle",.15)}
+function peopleSfx(){
+  if(mode!=="online"||!G){seenCids=null;return}
+  const now=presentCids();now.delete(myCid);
+  if(seenCids){
+    const joined=[...now].filter(c=>!seenCids.has(c)),left=[...seenCids].filter(c=>!now.has(c));
+    if(joined.length||left.length)diag("people",{in:joined.length,out:left.length});
+    if(joined.length)sfxJoin();else if(left.length)sfxLeave();
+  }
+  seenCids=now;
+}
 function isAway(cid){return mode==="online"&&!presentCids().has(cid)}
 // a spectator asked to watch only; the 방장 always plays
 function isSpec(cid){if(cid===myCid)return mySpec;const p=peerByCid(cid);return !!(p&&p.presence&&p.presence.spec===true)}
@@ -2043,7 +2066,7 @@ function maybeFinish(){
 function commitG(ng){
   // room settings ride along on every version unless explicitly changed
   if(G)for(const k of ["title","lock","pub","banned","lid","owner"])if(ng[k]===undefined&&G[k]!==undefined)ng[k]=G[k];
-  ng.v=(G?G.v:0)+1;ng.w=mePeer||"local";G=ng;
+  ng.v=(G?G.v:0)+1;ng.w=mePeer||"local";diag("commit",[ng.phase,ng.gid,ng.v,(ng.players||[]).length]);G=ng;
   if(mode==="online"&&T)T.presence({game:G}).catch(()=>{});
   syncMyBoard();render();
 }
@@ -2065,7 +2088,7 @@ function syncMyBoard(){
   for(const p of peers){const k=!p.sameTab&&p.presence&&p.presence.keep&&p.presence.keep[myCid];if(validBoard(k)&&k.gid===G.gid)cands.push(k)}
   let best=null;for(const b of cands)if(!best||filled(b)>filled(best))best=b;
   if(best&&best===myBoard)return;
-  if(!best){if(G.phase==="over")return;best=freshBoard(G.gid)}
+  if(!best){if(G.phase==="over")return;best=freshBoard(G.gid);diag("fresh",{gid:G.gid,had:myBoard?[myBoard.gid,filled(myBoard)]:null})}
   else{best=clone(best);best.rolling=false}
   const restored=!!myBoard&&myBoard.gid===G.gid&&filled(best)>filled(myBoard);
   myBoard=best;pushBoard();
@@ -2149,8 +2172,10 @@ async function enterTable(c,isCreate,pwIn,restoreG,quick,spec){
   tablePw=pw;if(pw)store.set("yd-pw-"+c,pw);
   store.set("yd-last-"+myCid,JSON.stringify({code:c,at:Date.now()}));
   mySpec=!fresh&&!!spec;store.set("yd-spec-"+c,mySpec?"1":"");
+  diag("enter",{c,cr:!!isCreate,rs:restoreG?[restoreG.gid,restoreG.phase,restoreG.v]:null});seenCids=null;
   mode="online";code=c;creating=fresh;G=restoreG||null;mePeer=null;peers=[];myReady=false;myBoard=null;
   boards.clear();lastK.clear();resetViews();chatReset(c);
+  if(G)restoreBoards();
   try{history.replaceState(null,"",location.pathname+location.search+"#"+c)}catch(e){}
   attach(t);
   clearTimeout(joinTimer);
@@ -2183,16 +2208,16 @@ async function autoRejoin(c){
 async function onLost(err){
   if(mode!=="online"||rejoining)return;
   if(err&&err.code==="kicked"){kickedOut();return}
-  rejoining=true;T=null;peers=peers.filter(p=>p.sameTab);
+  rejoining=true;T=null;peers=peers.filter(p=>p.sameTab);seenCids=null;diag("lost",err&&err.code||"?");
   toast("연결이 끊겼어요. 다시 연결하는 중…");render();
   const c=code,until=Date.now()+90000;
   while(mode==="online"&&code===c&&Date.now()<until){
-    try{const t=await openTable(c,false,tablePw,6000);if(mode!=="online"||code!==c){t.leave();break}attach(t);rejoining=false;toast("다시 연결됐어요.");return}
+    try{const t=await openTable(c,false,tablePw,6000);if(mode!=="online"||code!==c){t.leave();break}attach(t);rejoining=false;diag("rejoined");toast("다시 연결됐어요.");return}
     catch(e){if(e&&e.code==="kicked"){rejoining=false;kickedOut();return}}
     await new Promise(r=>setTimeout(r,400+Math.random()*1200));
     if(mode!=="online"||code!==c)break;
     if(!G)continue;
-    try{const t=await openTable(c,true,tablePw);if(mode!=="online"||code!==c){t.leave();break}attach(t);rejoining=false;toast("테이블을 이어받았어요.");return}catch(e){}
+    try{const t=await openTable(c,true,tablePw);if(mode!=="online"||code!==c){t.leave();break}attach(t);rejoining=false;diag("tookover",G&&[G.gid,G.v]);toast("테이블을 이어받았어요.");return}catch(e){}
     await new Promise(r=>setTimeout(r,700+Math.random()*900));
   }
   rejoining=false;
@@ -2204,15 +2229,16 @@ function onPeers(ch){
   let adopted=false;
   for(const p of peers){
     const pr=p.presence||{};
-    if(pr.game&&validG(pr.game)&&better(pr.game,G)){G=pr.game;adopted=true}
+    if(pr.game&&validG(pr.game)&&better(pr.game,G)){if(G&&pr.game.gid!==G.gid){const sw=G.phase==="play"&&pr.game.phase==="play";diag(sw?"gidswap":"newgame",{from:[G.gid,G.phase,G.v,G.w],to:[pr.game.gid,pr.game.phase,pr.game.v,pr.game.w],by:peerCid(p)});if(sw)setTimeout(()=>diagSend("gidswap"),1500)}G=pr.game;adopted=true}
     const c=peerCid(p);
     // never let a fresh/older copy of the same game replace a more complete one we already saw
     if(c&&!p.sameTab&&validBoard(pr.board)){const o=boards.get(c);if(!o||o.gid!==pr.board.gid||filled(pr.board)>=filled(o))boards.set(c,pr.board)}
     // a backup the 방장 holds for someone is as good as seeing their board
     if(pr.keep&&typeof pr.keep==="object")for(const k in pr.keep){const kb=pr.keep[k];if(k!==myCid&&validBoard(kb)){const o=boards.get(k);if(!o||(o.gid===kb.gid&&filled(kb)>filled(o)))boards.set(k,kb)}}
   }
+  if(adopted)restoreBoards();
   if(adopted&&T)T.presence({game:G}).catch(()=>{});
-  chatIngest();
+  chatIngest();peopleSfx();
   if(creating&&!G&&mePeer){creating=false;commitG(Object.assign({phase:"lobby",players:[{cid:myCid,name:myName,ready:true}],banned:[]},newRoom));return}
   if(G)creating=false;
   const banned=new Set(G&&G.banned||[]);
@@ -4683,6 +4709,10 @@ $("feedbackBtn").onclick=()=>openBoard("feedback");
    One line on the start screen shows the newest version ("2026.11.25 ver 1.6 업데이트 공지");
    clicking it lists what changed, newest first. Add an entry at the top for every release. */
 const CHANGELOG=[
+  {ver:"2.31",time:"17:16",date:"2026.12.01",items:[
+    "누가 방에 들어오면 입장음이, 누가 나가거나 연결이 끊기면 오프라인 효과음이 나요. (소리가 켜져 있을 때)",
+    "새로고침하거나 연결이 잠깐 끊겼다 돌아와도 다른 사람 점수표가 빈칸으로 보이지 않고 바로 이어서 보여요.",
+  ]},
   {ver:"2.30",time:"15:45",date:"2026.12.01",items:[
     "채팅 읽어 주기가 더 빨리 시작돼요. 인터넷에서 받아오는 목소리보다 기기에 들어 있는 목소리를 먼저 쓰고, 처음 화면을 누를 때 목소리를 미리 준비해 둬요.",
   ]},
@@ -5018,7 +5048,7 @@ let prevPhase=null;const _render=render;render=function(){
       if(!isOwner())setTimeout(()=>toast("대기실로 돌아왔어요. 준비를 눌러 주세요!"),0);
     }
   }
-  _render();updateReg();saveTable();chatUI();peopleUI();acctUI();if(G&&G.closed)setTimeout(closeCheck,0);
+  _render();updateReg();saveTable();saveBoards();chatUI();peopleUI();acctUI();if(G&&G.closed)setTimeout(closeCheck,0);
 };
 // 접속자: a chip in the header with the head count; it opens the list of players and spectators
 let peopleShown="";
@@ -5076,6 +5106,20 @@ function saveTable(){
   if(mode!=="online"||!G||!code)return;
   const s=JSON.stringify(G);if(s===savedG)return;savedG=s;
   store.set("yd-g-"+code,s);store.set("yd-last-"+myCid,JSON.stringify({code,at:Date.now()}));
+}
+// Everyone else's boards are saved here too, so after a refresh (or while they reconnect) their
+// scores show at once instead of empty boxes until they come back.
+let savedBs="";
+function saveBoards(){
+  if(typeof validBoard!=="function"||mode!=="online"||!G||!code||G.phase==="lobby")return;
+  const m={};for(const p of G.players){if(p.cid===myCid)continue;const b=boards.get(p.cid);if(validBoard(b)&&b.gid===G.gid)m[p.cid]=b}
+  const s=JSON.stringify({gid:G.gid,m});if(s===savedBs)return;savedBs=s;store.set("yd-bs-"+code,s);
+}
+function restoreBoards(){
+  if(typeof validBoard!=="function"||mode!=="online"||!G||!code||G.phase==="lobby")return;
+  let d=null;try{d=JSON.parse(store.get("yd-bs-"+code)||"null")}catch(e){}
+  if(!d||d.gid!==G.gid||!d.m||typeof d.m!=="object")return;
+  for(const c in d.m){const b=d.m[c];if(c===myCid||!validBoard(b)||b.gid!==G.gid)continue;const o=boards.get(c);if(!o||o.gid!==G.gid||filled(b)>filled(o))boards.set(c,Object.assign(clone(b),{rolling:false}))}
 }
 // room list: password prompt + create-form hints
 $("pwGo").onclick=()=>{if(pwFor)enterTable(pwFor,false,$("pwInput").value,undefined,false,pwSpec)};
@@ -5430,7 +5474,7 @@ $("netErr").hidden=netReady();
 renderRooms();dirStart();
 // New-version notice: every few minutes, compare our version with the one now on the site.
 // (Reloading mid-game is safe: the page rejoins the table and keeps the scores.)
-const APP_VER="2026-12-01h";
+const APP_VER="2026-12-01i";
 // version.txt (a few bytes, written on every deploy) instead of downloading the whole page
 function checkVersion(){
   if(!/^https?:$/.test(location.protocol)||document.hidden)return;
