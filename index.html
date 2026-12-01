@@ -800,6 +800,7 @@ button.chip:hover{border-color:var(--accent)}
 .achl .ai{font-size:20px;width:26px;text-align:center}
 .achl .at{flex:1;min-width:0;display:flex;flex-direction:column}
 .achl .at small{font-size:12px;color:var(--muted)}
+.achl .at small.apct{color:var(--brass);font-weight:600;margin-top:1px}
 .achl .ap{font-size:12.5px;color:var(--brass);font-weight:700;white-space:nowrap;font-variant-numeric:tabular-nums}
 #rep{z-index:38}
 #ranks .vstyles label{min-width:64px}#ranks .vstyles span{padding:7px 6px;font-size:13.5px}
@@ -4182,6 +4183,7 @@ function wrapInit(){
    auto ones are judged by the database from the records; "feat" ones (things that happened in a
    game) are noticed here and sent at the end of the game. Each can be earned once. */
 const ACH={turns:{},done:new Set(),catalog:null,queue:[],showing:false};
+const ACH_GAME="yacht";
 function achTurn(gid,dice,rolls,c,pts){for(const k in ACH.turns)if(k!==String(gid))delete ACH.turns[k];(ACH.turns[gid]=ACH.turns[gid]||[]).push({d:dice.slice(),r:rolls,c,pts})}
 function achFeats(b,turns){
   const f=new Set(),same=d=>d.every(x=>x===d[0]);
@@ -4224,12 +4226,15 @@ function achShow(){
 async function achSection(uid,mine){
   try{
     if(!ACH.catalog){const r=await ACC.sb.from("achievements").select("id,name,descr,hidden,points,sort").eq("game","yacht").order("sort");if(r.error)throw r.error;ACH.catalog=r.data||[]}
-    const u=await ACC.sb.from("user_achievements").select("ach_id,at").eq("user_id",uid);if(u.error)throw u.error;
-    const got=new Map((u.data||[]).map(r=>[r.ach_id,r.at])),all=ACH.catalog;
+    // how many of all users earned each one (re-read at most every 5 minutes); shown only on the ones earned
+    const [u]=await Promise.all([ACC.sb.from("user_achievements").select("ach_id,at").eq("user_id",uid),
+      ACH.rates&&Date.now()-ACH.ratesT<300000?null:ACC.sb.rpc("ach_rates",{g:ACH_GAME}).then(r=>{if(!r.error&&r.data&&typeof r.data==="object"){ACH.rates=r.data;ACH.ratesT=Date.now()}},()=>{})]);if(u.error)throw u.error;
+    const rateTxt=id=>{const v=ACH.rates&&+ACH.rates[id];return v>0?`<small class="apct">전체 유저의 ${v<.1?"0.1% 미만":(v>=10?Math.round(v):v)+"%"}가 달성</small>`:""};
+    const all=ACH.catalog,ids=new Set(all.map(a=>a.id)),got=new Map((u.data||[]).filter(r=>ids.has(r.ach_id)).map(r=>[r.ach_id,r.at]));
     const list=mine?all:all.filter(a=>got.has(a.id));
     const hiddenLeft=all.filter(a=>a.hidden&&!got.has(a.id)).length;
     return`<h3>업적 ${got.size} / ${all.length}</h3>${list.length?`<ul class="achl">${list.map(a=>{const on=got.has(a.id),secret=a.hidden&&!on;
-      return`<li class="${on?"on":""}${a.hidden?" hid":""}"><span class="ai" aria-hidden="true">${on?"🏆":secret?"❔":"🔒"}</span><span class="at"><b>${secret?"???":esc(a.name)}</b><small>${secret?"히든 업적 · 조건은 달성하면 공개돼요":esc(a.descr)}</small></span><span class="ap">${on?fmtDate(got.get(a.id)).slice(0,10):"+"+a.points+"P"}</span></li>`}).join("")}</ul>`:'<p class="note">아직 달성한 업적이 없어요.</p>'}${!mine&&hiddenLeft?`<p class="note" style="margin:0">숨겨진 업적이 ${hiddenLeft}개 더 있어요.</p>`:""}`;
+      return`<li class="${on?"on":""}${a.hidden?" hid":""}"><span class="ai" aria-hidden="true">${on?"🏆":secret?"❔":"🔒"}</span><span class="at"><b>${secret?"???":esc(a.name)}</b><small>${secret?"히든 업적 · 조건은 달성하면 공개돼요":esc(a.descr)}</small>${on?rateTxt(a.id):""}</span><span class="ap">${on?fmtDate(got.get(a.id)).slice(0,10):"+"+a.points+"P"}</span></li>`}).join("")}</ul>`:'<p class="note">아직 달성한 업적이 없어요.</p>'}${!mine&&hiddenLeft?`<p class="note" style="margin:0">숨겨진 업적이 ${hiddenLeft}개 더 있어요.</p>`:""}`;
   }catch(e){return'<h3>업적</h3><p class="note">업적을 불러오지 못했어요.</p>'}
 }
 /* ---------- moderation: ban check, reports, admin panel ---------- */
@@ -4641,6 +4646,10 @@ $("feedbackBtn").onclick=()=>openBoard("feedback");
    One line on the start screen shows the newest version ("2026.11.25 ver 1.6 업데이트 공지");
    clicking it lists what changed, newest first. Add an entry at the top for every release. */
 const CHANGELOG=[
+  {ver:"2.26",time:"09:43",date:"2026.12.01",items:[
+    "업적 목록에서 달성한 업적마다 전체 유저의 몇 %가 달성했는지 보여요.",
+    "프로필의 업적 개수에 다른 게임 업적까지 같이 세던 문제를 고쳤어요."
+  ]},
   {ver:"2.25",time:"07:40",date:"2026.12.01",items:[
     "가끔 주사위와 펠트 스킨이 잠깐 기본 모양으로 돌아가던 문제를 고쳤어요. 상대 연결이 잠깐 끊기거나, 판이 끝나고 기록을 새로 읽을 때 생기던 일이에요.",
     "서버를 덜 쓰도록 다듬었어요. 다른 사람의 꾸미기와 메달은 5분마다 다시 읽고, 꾸미기를 바꾸면 그때 바로 다시 읽어요. 데이터베이스의 보안 규칙과 색인도 더 빠르게 손봤어요."
@@ -5314,7 +5323,7 @@ $("netErr").hidden=netReady();
 renderRooms();dirStart();
 // New-version notice: every few minutes, compare our version with the one now on the site.
 // (Reloading mid-game is safe: the page rejoins the table and keeps the scores.)
-const APP_VER="2026-12-01c";
+const APP_VER="2026-12-01d";
 // version.txt (a few bytes, written on every deploy) instead of downloading the whole page
 function checkVersion(){
   if(!/^https?:$/.test(location.protocol)||document.hidden)return;
