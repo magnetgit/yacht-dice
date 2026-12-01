@@ -4159,11 +4159,29 @@ function wrapSlides(w){
   if(w.month||w.dow||w.hour)S.push({bg:"linear-gradient(160deg,#0f5a63,#04201f)",h:`<div class="we">가장 뜨거웠던 때</div><div class="wemoji">🔥</div>
     <div class="wgrid">${w.month?`<div><b>${w.month.m}월</b><span>${w.month.n}판</span></div>`:""}${w.dow?`<div><b>${DOW[w.dow.d]}요일</b><span>${w.dow.n}판</span></div>`:""}${w.hour?`<div style="grid-column:span 2"><b>${w.hour.h}시</b><span>가장 많이 모인 시간 · ${w.hour.n}판</span></div>`:""}</div>`});
   if(w.yacht_king)S.push({bg:"linear-gradient(160deg,#6b4a12,#1d1203)",h:`<div class="we">요트 왕</div><div class="wemoji">🛥️</div><div class="wname">${nm(w.yacht_king.nm,w.yacht_king.user_id)}</div><div class="wbig">${w.yacht_king.y}번</div><p class="wsub">올해 요트를 가장 많이 굴렸어요.</p>`});
+  // one card, attendance, achievements, the shop (wrap_more)
+  const x=w.x||{},KIND={dice:"주사위",felt:"펠트",nick:"닉네임",title:"칭호",cback:"카드 뒷면",cface:"카드 앞면"};
+  if(x.oc_games||x.oc_bot_games)S.push({bg:"linear-gradient(160deg,#7a1424,#240509)",h:`<div class="we">원카드 라운지</div><div class="wemoji">🃏</div>
+    <div class="wgrid"><div><b>${x.oc_games||0}판</b><span>온라인 원카드</span></div><div><b>${x.oc_bot_games||0}판</b><span>원카드 봇전</span></div></div>
+    ${x.oc_king?`<p class="wsub">원카드 챔피언</p><div class="wname">${nm(x.oc_king.nm,x.oc_king.user_id)}</div><p class="wsub">${x.oc_king.g}판 중 <b>${x.oc_king.w}번</b> 1등</p>`:""}`});
+  if(x.att_total)S.push({bg:"linear-gradient(160deg,#1d5b8a,#061a2e)",h:`<div class="we">출석부</div><div class="wemoji">🗓️</div><div class="wbig">${x.att_total}번</div>
+    <p class="wsub">${x.att_people}명이 출석 도장을 찍었어요.</p>
+    ${(x.att_top||[]).length?`<ul class="wlist">${x.att_top.map((t,i)=>`<li><span class="r">${i+1}</span><span class="n">${nm(t.nm,t.user_id)}</span><span class="v">${t.n}일</span></li>`).join("")}</ul>`:""}`});
+  if(x.ach_total)S.push({bg:"linear-gradient(160deg,#6b4a12,#1d1203)",h:`<div class="we">업적 사냥</div><div class="wemoji">🏅</div><div class="wbig">${x.ach_total}개</div><p class="wsub">올해 모두가 받은 업적이에요.</p>
+    ${x.ach_rare?`<p class="wsub">가장 드문 업적 · 전체 유저의 ${x.ach_rare.pct}%</p><div class="wname">${esc(x.ach_rare.name)}</div>${(x.ach_rare.who||[]).length?`<p class="wsub">${x.ach_rare.who.map(n=>esc(n)).join(", ")}님이 해냈어요.</p>`:""}`:""}`});
+  if(x.buys)S.push({bg:"linear-gradient(160deg,#4d2a80,#170a2e)",h:`<div class="we">꾸미기 상점</div><div class="wemoji">🛍️</div>
+    <div class="wgrid"><div><b>${x.buys}개</b><span>팔린 꾸미기</span></div><div><b>${x.spent}P</b><span>쓴 포인트</span></div></div>
+    ${x.hot_item?`<p class="wsub">가장 인기 있던 꾸미기</p><div class="wname">${esc(x.hot_item.name)}</div><p class="wsub">${KIND[x.hot_item.kind]||"꾸미기"} · ${x.hot_item.n}명이 샀어요</p>`:""}`});
   const me=w.me;
   if(me&&(me.g||me.bot_g))S.push({bg:"linear-gradient(160deg,#165a4d,#062019)",h:`<div class="we">나의 ${w.year}</div><div class="wname">${esc(me.nm)}</div>
     <div class="wgrid"><div><b>${me.g}판</b><span>온라인 판</span></div><div><b>${me.w}승</b><span>1등${me.rank_w&&me.g?` · ${me.of}명 중 ${me.rank_w}위`:""}</span></div>
     ${me.best?`<div><b>${me.best.score}</b><span>최고 점수 · ${dt(me.best.played_at)}</span></div>`:""}<div><b>${me.yachts}번</b><span>굴린 요트</span></div>
     <div><b>${me.bot_w}/${me.bot_g}</b><span>요트봇 승리</span></div><div><b>${me.ach}개</b><span>받은 업적</span></div></div>`});
+  const xm=x.me;
+  if(xm&&(xm.att||xm.oc_g||xm.items||xm.points))S.push({bg:"linear-gradient(160deg,#165a4d,#062019)",h:`<div class="we">나의 ${w.year} · 하나 더</div>${titleHTML(lookOfUid(ACC.uid))?`<div class="wname">${titleHTML(lookOfUid(ACC.uid))}</div><p class="wsub">대표 칭호</p>`:""}
+    <div class="wgrid"><div><b>${xm.att}일</b><span>출석${xm.att_rank?` · ${xm.att_rank}위`:""}</span></div><div><b>${xm.oc_w}/${xm.oc_g}</b><span>원카드 1등 / 판</span></div>
+    <div><b>${xm.points}P</b><span>지금 포인트</span></div><div><b>${xm.items}개</b><span>가진 꾸미기${xm.titles?` · 칭호 ${xm.titles}`:""}</span></div>
+    ${xm.rare?`<div style="grid-column:span 2"><b>${esc(xm.rare.name)}</b><span>내가 받은 가장 드문 업적 · 전체 유저의 ${xm.rare.pct}%</span></div>`:""}</div>`});
   S.push({bg:"linear-gradient(160deg,#0f4a3f,#07241f)",h:`<div class="wemoji">🎉</div><h2>내년에도<br>같이 굴려요!</h2><p class="wsub">이 화면은 첫 화면의 <b>${w.year} 결산</b> 버튼으로 언제든 다시 볼 수 있어요.</p>`});
   return S;
 }
@@ -4172,7 +4190,7 @@ async function openWrap(yr){
   const seq=++wrapSeq;WR.yr=yr;$("wrap").hidden=false;WR.i=0;WR.slides=[];
   $("wrapSlide").innerHTML='<p class="wsub">결산을 모으는 중…</p>';$("wrapProg").innerHTML="";$("wrapDots").textContent="";
   if(!ACC.sb){$("wrapSlide").innerHTML='<p class="wsub">기록 서버에 연결하지 못했어요. 잠시 후 다시 열어 주세요.</p>';return}
-  try{const {data,error}=await ACC.sb.rpc("wrap",{yr});if(seq!==wrapSeq)return;if(error||!data)throw error||0;WR.data=data;WR.slides=wrapSlides(data);wrapShow()}
+  try{const [{data,error},more]=await Promise.all([ACC.sb.rpc("wrap",{yr}),ACC.sb.rpc("wrap_more",{yr}).then(r=>r.error?null:r.data,()=>null)]);if(seq!==wrapSeq)return;if(error||!data)throw error||0;data.x=more||{};WR.data=data;WR.slides=wrapSlides(data);wrapShow()}
   catch(e){if(seq!==wrapSeq)return;$("wrapSlide").innerHTML='<p class="wsub">결산을 불러오지 못했어요.<br>기록 서버가 잠시 쉬고 있을 수 있어요. 잠시 후 다시 열어 주세요.</p>'}
 }
 function wrapShow(){
@@ -4661,6 +4679,10 @@ $("feedbackBtn").onclick=()=>openBoard("feedback");
    One line on the start screen shows the newest version ("2026.11.25 ver 1.6 업데이트 공지");
    clicking it lists what changed, newest first. Add an entry at the top for every release. */
 const CHANGELOG=[
+  {ver:"2.28",time:"12:09",date:"2026.12.01",items:[
+    "채팅 기록을 열면 가장 최근 대화부터 보여요. 게임을 하다 로비로 돌아와도 라운지 채팅이 최신 대화에 맞춰져 있어요.",
+    "연말 결산에 원카드, 출석부, 업적 사냥(가장 드문 업적), 꾸미기 상점(가장 인기 있던 꾸미기) 화면이 생겼어요. 로그인했으면 나의 출석·원카드 성적·포인트·대표 칭호·가장 드문 업적도 볼 수 있어요.",
+  ]},
   {ver:"2.27",time:"11:57",date:"2026.12.01",items:[
     "출석 체크가 생겼어요. 로그인하고 들어오면 하루 한 번 자동으로 출석돼요. 누적 출석 3·7·15·30·50·100일에 보너스 포인트(30~800P)를 받고, 그 뒤로는 50일마다 400P를 받아요. 연속이 아니라 누적이라 빠진 날이 있어도 괜찮아요.",
     "마이페이지 포인트 탭에서 이번 달 출석 달력과 다음 보너스까지 남은 날을 볼 수 있어요."
@@ -5354,7 +5376,11 @@ addEventListener("resize",chatPlace);try{landPhone.addEventListener("change",cha
 // resting 3D dice are a picture of the tray, so redraw them once the size settles
 let rzT=0;addEventListener("resize",()=>{clearTimeout(rzT);rzT=setTimeout(()=>{if(views.size)render()},200)});
 $("chatBar").addEventListener("submit",e=>{e.preventDefault();chatSend()});
-$("chatHistBtn").onclick=()=>{chat.unread=false;chatBadge();chatRenderHist();$("chatHist").hidden=false};
+// open first, then fill: a hidden list can't be scrolled, so it used to open at the oldest message
+$("chatHistBtn").onclick=()=>{chat.unread=false;chatBadge();$("chatHist").hidden=false;chatRenderHist()};
+// a chat list that comes back into view (opened, or back from a game to the lobby) shows the newest message
+try{const ro=new ResizeObserver(es=>{for(const e of es){const ul=e.target,h=ul.clientHeight;if(h&&!ul._h)ul.scrollTop=ul.scrollHeight;ul._h=h}});
+  for(const id of ["chatHistList","lcMsgs"])if($(id))ro.observe($(id))}catch(e){}
 $("chatHistClose").onclick=()=>{$("chatHist").hidden=true};
 $("chatHist").addEventListener("click",e=>{if(e.target.id==="chatHist")$("chatHist").hidden=true});
 document.addEventListener("keydown",e=>{if(e.key==="Escape"&&!$("chatHist").hidden)$("chatHist").hidden=true});
@@ -5379,7 +5405,7 @@ $("netErr").hidden=netReady();
 renderRooms();dirStart();
 // New-version notice: every few minutes, compare our version with the one now on the site.
 // (Reloading mid-game is safe: the page rejoins the table and keeps the scores.)
-const APP_VER="2026-12-01e";
+const APP_VER="2026-12-01f";
 // version.txt (a few bytes, written on every deploy) instead of downloading the whole page
 function checkVersion(){
   if(!/^https?:$/.test(location.protocol)||document.hidden)return;
