@@ -5093,32 +5093,36 @@ $("feedbackBtn").onclick=()=>openBoard("feedback");
    One line on the start screen shows the newest version ("2026.11.25 ver 1.6 업데이트 공지");
    clicking it lists what changed, newest first. Add an entry at the top for every release. */
 const CHANGELOG=[
-  {ver:"2.59",time:"04:20",date:"2026.12.03",items:[
+  {ver:"2.60",time:"x",date:"2026.12.03",items:[
+    "테마 실사화 3차: 할로윈 밤, 가을 단풍, 햇살 비치는 바닷속, 벚꽃 바람을 손봤어요. 할로윈은 달빛 받은 구름과 묘지 안개, 가을은 뭉게구름과 나무 사이로 드는 햇살, 바닷속은 깊어질수록 어두워지는 물과 모래 위의 빛 그물, 벚꽃은 뭉게구름과 햇빛, 나무 그늘이 들어갔어요.",
+    "패치노트의 시각을 바로잡았어요. 최근 항목들이 실제 배포 시각보다 늦게(12월 3일 새벽으로) 잘못 적혀 있었어요.",
+  ],shots:[{"cap": "테마 · 할로윈 밤", "before": "notes/th5-halloween-before.jpg", "after": "notes/th5-halloween-after.jpg"}, {"cap": "테마 · 가을 단풍", "before": "notes/th5-autumn-before.jpg", "after": "notes/th5-autumn-after.jpg"}, {"cap": "테마 · 햇살 비치는 바닷속", "before": "notes/th5-deep-before.jpg", "after": "notes/th5-deep-after.jpg"}, {"cap": "테마 · 벚꽃 바람", "before": "notes/th5-sakura-before.jpg", "after": "notes/th5-sakura-after.jpg"}]},
+  {ver:"2.59",time:"16:52",date:"2026.12.02",items:[
     "테마 실사화 2차: 열대 휴양지, 파도치는 바다, 겨울 눈밤을 손봤어요. 휴양지는 사람들은 그대로 두고 하늘·바다·모래사장을 새로 칠했고, 파도치는 바다에는 노을빛 뭉게구름과 수평선 안개, 겨울 눈밤에는 빛과 그늘이 있는 설산과 산허리 안개, 눈밭의 달빛과 서리 반짝임이 들어갔어요.",
   ],shots:[{"cap": "테마 · 열대 휴양지", "before": "notes/th4-resort-before.jpg", "after": "notes/th4-resort-after.jpg"}, {"cap": "테마 · 파도치는 바다", "before": "notes/th4-ocean-before.jpg", "after": "notes/th4-ocean-after.jpg"}, {"cap": "테마 · 겨울 눈밤", "before": "notes/th4-winter-before.jpg", "after": "notes/th4-winter-after.jpg"}]},
-  {ver:"2.58",time:"03:40",date:"2026.12.03",items:[
+  {ver:"2.58",time:"16:48",date:"2026.12.02",items:[
     "수정 동굴 테마를 다시 짰어요. 멀리 빛이 드는 굴 안쪽으로 물길이 이어지고, 큰 수정 무리 하나를 중심으로 벽·천장·바닥의 바위 틈에서 크고 작은 수정이 제각각 방향으로 자라요.",
   ],shots:[{"cap": "테마 · 수정 동굴", "before": "notes/th3-cave-after.jpg", "after": "notes/cave4.jpg"}]},
-  {ver:"2.57",time:"03:00",date:"2026.12.03",items:[
+  {ver:"2.57",time:"16:43",date:"2026.12.02",items:[
     "테마 실사화 1차: 봄 들판, 한여름 바다, 수정 동굴을 새로 그렸어요. 봄 들판은 뭉게구름과 먼 산, 개울, 꽃밭과 흔들리는 풀. 한여름 바다는 모래사장으로 밀려오는 파도와 파라솔. 수정 동굴은 암벽과 종유석, 빛줄기, 호수에 비치는 수정이에요. 나머지 테마도 차례로 바꿀 예정이에요.",
   ],shots:[{"cap": "테마 · 봄 들판", "before": "notes/th3-spring-before.jpg", "after": "notes/th3-spring-after.jpg"}, {"cap": "테마 · 한여름 바다", "before": "notes/th3-summer-before.jpg", "after": "notes/th3-summer-after.jpg"}, {"cap": "테마 · 수정 동굴", "before": "notes/th3-cave-before.jpg", "after": "notes/th3-cave-after.jpg"}]},
-  {ver:"2.56",time:"02:00",date:"2026.12.03",items:[
+  {ver:"2.56",time:"16:35",date:"2026.12.02",items:[
     "로열 카지노 테마를 실제 카지노처럼 다시 그렸어요. 블랙잭 테이블에서 딜러가 카드를 돌리고 손님들이 앉아 있어요. 룰렛 테이블과 크루피어, 술병이 진열된 바, 옆면이 보이는 슬롯머신, 금장 기둥과 벽등, 샹들리에가 있어요.",
     "이모티콘 3개가 늘었어요: 맛있다!, 이거 맛없다ㅠㅠ, 이거지!",
   ],shots:[{"cap": "테마 · 로열 카지노", "before": "notes/th2-casino-after.jpg", "after": "notes/casino3.jpg"}]},
-  {ver:"2.55",time:"01:10",date:"2026.12.03",items:[
+  {ver:"2.55",time:"16:31",date:"2026.12.02",items:[
     "PC에서 주사위나 카드를 누르다가 끌려서 브라우저 검색창으로 넘어가던 것을 막았어요. 게임 화면의 그림은 끌어다 놓기와 글자 선택이 되지 않아요.",
     "게임 중에는 '새 버전이 있어요' 알림을 미뤘다가 판이 끝나면 보여줘요. 알림이 뜨면서 화면이 밀리던 것을 막기 위해서예요.",
     "휴대폰에서 점수표가 움직이던 문제를 고쳤어요. 다른 사람이 굴릴 때 줄 높이가 바뀌던 것, 1등 표시가 붙으면 머리줄이 커지던 것, 1등인 사람의 판이 커지며 아래를 밀던 것을 모두 고정했어요.",
     "1등 표시는 이름 아래 '🔥1등' 자리에 나오고, 그 자리는 항상 비워 둬서 순위가 바뀌어도 판 크기가 그대로예요.",
   ]},
-  {ver:"2.54",time:"00:10",date:"2026.12.03",items:[
+  {ver:"2.54",time:"16:20",date:"2026.12.02",items:[
     "이모티콘 2개가 늘었어요: 신고합니다!, 너 수상해…",
   ]},
-  {ver:"2.53",time:"23:55",date:"2026.12.02",items:[
+  {ver:"2.53",time:"16:18",date:"2026.12.02",items:[
     "다른 사람이 주사위를 던질 때마다 내 점수 칸이 눌렸다 안 눌렸다 깜빡이고 클릭이 씹히던 것을 고쳤어요. 이제 점수판은 달라진 칸만 바뀌어요.",
   ]},
-  {ver:"2.52",time:"23:30",date:"2026.12.02",items:[
+  {ver:"2.52",time:"16:11",date:"2026.12.02",items:[
     "레벨 전용 보상이 나왔어요. 포인트로는 살 수 없고, 그 레벨에 오르면 받아요. 컨셉은 '별빛 → 초신성'이에요: Lv 5 칭호 별지기 · Lv 10 별빛 주사위 · Lv 15 카드 뒷면 별자리 · Lv 20 이모티콘 3종 · Lv 25 카드 앞면 별밤 · Lv 30 BGM 별의 노래 · Lv 35 닉네임 효과 별무리 · Lv 40 테마 별빛 천문대 · Lv 50 초신성 주사위와 테마 초신성.",
     "이미 도달한 레벨의 보상은 접속하면 한꺼번에 지급돼요. 받은 보상은 꾸미기 상점의 해당 탭에서 장착하고, 마이페이지의 '레벨 보상'에서 목록을 볼 수 있어요.",
     "태엽 공방: 왼쪽 증기구가 시계에 가려지지 않게 배관을 옮겼고, 빨간 핸들 밸브와 배관을 더 넣었어요.",
@@ -5126,17 +5130,17 @@ const CHANGELOG=[
     "점수판 이름이 '…'으로 잘리지 않아요. 1등 표시는 이름 아래 '🔥1등'으로 바뀌었고, 긴 이름은 줄을 바꿔서 다 보여줘요.",
     "항목 설명 글자가 옆 칸으로 넘쳐서 첫 번째 사람의 점수 칸을 누르기 어렵던 것을 고쳤어요.",
   ],shots:[{"cap": "레벨 보상 · 칭호·닉네임·주사위·이모티콘과 보상 목록", "after": "notes/lv-rewards.jpg"}, {"cap": "레벨 보상 · 카드 뒷면 별자리와 앞면 별밤", "after": "notes/lv-cards.jpg"}, {"cap": "레벨 보상 테마 · 별빛 천문대(Lv 40)와 초신성(Lv 50)", "after": "notes/lv-themes.jpg"}, {"cap": "태엽 공방 · 밸브와 배관", "after": "notes/steam-valves.jpg"}]},
-  {ver:"2.51",time:"22:20",date:"2026.12.02",items:[
+  {ver:"2.51",time:"15:58",date:"2026.12.02",items:[
     "태엽 공방 테마를 실사 느낌으로 바꿔 봤어요(시험 적용). 기어에 금속 결과 광택, 솟은 테두리와 볼트, 바닥 그림자가 생겼고, 벽은 리벳 박힌 철판, 배관은 둥근 구리관으로 보여요. 시계와 무브먼트에는 유리 반사와 그림자가 들어갔어요.",
   ],shots:[{"cap": "태엽 공방 · 실사 느낌", "before": "notes/th2-steam.jpg", "after": "notes/steam-real.jpg"}]},
-  {ver:"2.50",time:"21:30",date:"2026.12.02",items:[
+  {ver:"2.50",time:"15:51",date:"2026.12.02",items:[
     "태엽 공방의 시계 무브먼트를 실제 오토매틱 시계 뒷면처럼 다시 그렸어요. 줄무늬 브리지와 각인, 금테 루비와 청색 나사, 조정 나사가 달린 밸런스 휠과 숨 쉬는 헤어스프링, 똑딱이는 이스케이프 휠, 위에서 흔들리는 금색 로터가 있어요.",
   ],shots:[{"cap": "태엽 공방 · 오토매틱 무브먼트", "after": "notes/movement.jpg"}]},
-  {ver:"2.49",time:"20:50",date:"2026.12.02",items:[
+  {ver:"2.49",time:"15:46",date:"2026.12.02",items:[
     "태엽 공방 테마를 보강했어요. 크고 작은 기어가 40개 넘게 맞물려 돌아요. 넓은 모니터에서는 시계가 왼쪽 여백, 밸런스 휠이 오른쪽 여백에 놓여서 가운데 창에 가려지지 않아요.",
     "태엽 공방 배경음에 밸브에서 증기가 뿜어지는 소리가 간간이 들려요. 기어 걸리는 소리는 처음 그대로예요.",
   ],shots:[{"cap": "태엽 공방 · 넓은 화면", "after": "notes/steam2.jpg"}]},
-  {ver:"2.48",time:"20:10",date:"2026.12.02",items:[
+  {ver:"2.48",time:"15:39",date:"2026.12.02",items:[
     "계정 레벨이 생겼어요. 게임을 하면 경험치가 쌓이고 레벨이 올라요(최고 50). 사람과 겨루면 승리 100 / 패배 50, 봇전은 승리 15(쉬움)·25(보통)·40(어려움) / 패배 10이고 봇전 경험치는 하루 300까지예요. 네 게임이 같은 레벨을 써요.",
     "지금까지의 전적으로 경험치를 소급해서, 기존 유저는 이미 그만큼 레벨이 올라 있어요.",
     "레벨이 오를 때마다 20P, 5의 배수 레벨에서는 50P를 더 받아요. 이미 오른 레벨만큼의 포인트도 지급됐어요.",
@@ -5148,37 +5152,37 @@ const CHANGELOG=[
     "닉네임 효과 '홀로그램'을 오로라와 확실히 다르게 바꿨어요. 어두운 포일 판 위에 무지갯빛 글자가 흐르고 빛줄기가 지나가요.",
     "태엽 공방 배경음에서 기어 걸리는 소리가 주사위 굴리는 소리처럼 들리던 것을, 짧고 맑은 금속음으로 바꾸고 줄였어요.",
   ],shots:[{"cap": "레벨 뱃지와 새 메달", "after": "notes/level.jpg"}]},
-  {ver:"2.47",time:"18:40",date:"2026.12.02",items:[
+  {ver:"2.47",time:"15:26",date:"2026.12.02",items:[
     "닉네임 효과 8종이 상점에 새로 나왔어요: 석양(60P), 얼음 결정(90P), 캔디(130P), 맹독(140P), 번개(160P), 용암(320P), 홀로그램(380P), 황금 왕관(400P).",
     "꾸미기 효과를 가격에 맞춰 차등했어요. 비쌀수록 움직임과 빛이 풍성해요. 전설 등급 닉네임(용암·홀로그램·황금 왕관)은 이름 뒤로 빛이 번지고 장식이 움직여요.",
     "칭호도 가격대에 맞춰 보강했어요. 150P대는 금빛 테두리, 320P(펠트 위의 전설·카드의 제왕)는 더 크게·빛줄기·숨 쉬는 후광, 500P 사이버 펑크는 네온 테두리가 맥동하고 스캔 빔과 깜빡이는 커서가 생겼어요. 이미 가진 분도 그대로 적용돼요.",
   ],shots:[{"cap": "새 닉네임 효과 8종", "after": "notes/nick2.jpg"}, {"cap": "가격대별 칭호", "after": "notes/title2.jpg"}]},
-  {ver:"2.46",time:"17:30",date:"2026.12.02",items:[
+  {ver:"2.46",time:"15:16",date:"2026.12.02",items:[
     "새 테마 '태엽 공방'(스팀펑크)이 상점에 나왔어요. 서로 맞물려 도는 황동·구리 기어, 실제 시각을 가리키는 스켈레톤 시계, 오토매틱 시계처럼 뛰는 밸런스 휠, 배관과 증기, 전구가 있는 작업실이에요. (전설 등급 · 520P)",
     "태엽 공방 테마에서는 전용 배경음 '태엽 소리'가 나와요. 초침의 똑딱 소리, 기어가 걸리는 소리, 낮은 기계 울림에 오르골 가락이 얹혀요. (♪에서 BGM을 켜면 들려요)",
   ],shots:[{"cap": "테마 · 태엽 공방", "after": "notes/th2-steam.jpg"}]},
-  {ver:"2.45",time:"16:25",date:"2026.12.02",items:[
+  {ver:"2.45",time:"15:07",date:"2026.12.02",items:[
     "화면 테마 7종의 그림을 크게 보강했어요. 로열 카지노(슬롯머신·룰렛 테이블·샹들리에), 할로윈 밤(유령의 집·해골·유령·허수아비·빗자루 탄 마녀·제각각인 호박), 가을 단풍(진짜 단풍잎·은행잎 모양, 낙엽 더미, 숲), 겨울 눈밤(산타와 루돌프 썰매, 눈밭을 걷는 사슴·여우·토끼, 오두막), 파도치는 바다(뾰족한 파도 마루와 거품, 바위 물보라, 등대), 햇살 비치는 바닷속(침몰선, 거북·해파리·가오리·상어·물고기 떼), 벚꽃 바람(크게 퍼진 벚나무).",
     "그림을 많이 보강한 가을 단풍·겨울 눈밤·할로윈 밤·파도치는 바다 테마는 상점 등급이 전설로 올랐어요. 가격은 그대로예요.",
     "이모티콘 2개가 늘었어요: 쏘옥 쏙쏙, 까비~",
     "점수판 칸 폭을 고정했어요. 점수를 적거나 1등이 바뀌어도 칸이 움직이지 않고, 사람 수가 바뀔 때만 다시 맞춰져요.",
   ],shots:[{"cap": "테마 · 로열 카지노", "before": "notes/th2-casino-before.jpg", "after": "notes/th2-casino-after.jpg"}, {"cap": "테마 · 할로윈 밤", "before": "notes/th2-halloween-before.jpg", "after": "notes/th2-halloween-after.jpg"}, {"cap": "테마 · 가을 단풍", "before": "notes/th2-autumn-before.jpg", "after": "notes/th2-autumn-after.jpg"}, {"cap": "테마 · 겨울 눈밤", "before": "notes/th2-winter-before.jpg", "after": "notes/th2-winter-after.jpg"}, {"cap": "테마 · 파도치는 바다", "before": "notes/th2-ocean-before.jpg", "after": "notes/th2-ocean-after.jpg"}, {"cap": "테마 · 햇살 비치는 바닷속", "before": "notes/th2-deep-before.jpg", "after": "notes/th2-deep-after.jpg"}, {"cap": "테마 · 벚꽃 바람", "before": "notes/th2-sakura-before.jpg", "after": "notes/th2-sakura-after.jpg"}]},
-  {ver:"2.44",time:"14:40",date:"2026.12.02",items:[
+  {ver:"2.44",time:"14:12",date:"2026.12.02",items:[
     "위쪽 ♪ 버튼을 누르면 배경 음악 창이 열려요. 켜기/끄기, 곡 넘김(◀ ▶), BGM 음량과 효과음 음량을 따로 조절할 수 있어요. 음량은 각자 자기 화면에만 적용돼요.",
     "방에서는 방장이 고른 곡이 모두에게 나와요. 방장이 가진 곡 중에서 ◀ ▶로 고르고, 다른 사람 화면에서는 곡 넘김 버튼이 꺼져 있어요. 방장이 곡을 정하지 않으면 각자 고른 곡이 나와요.",
   ]},
-  {ver:"2.43",time:"14:05",date:"2026.12.02",items:[
+  {ver:"2.43",time:"13:52",date:"2026.12.02",items:[
     "방에 들어갔는데 '테이블에 연결됐지만 게임 정보를 아직 받지 못했어요'만 뜨고 멈추던 문제를 고쳤어요. 방장의 인터넷이 잠깐 끊겼다 다시 붙으면 방 정보가 비워진 채로 전달되던 것이 원인이었어요. (방장 화면이 새 버전이어야 해요. 방장이 새로고침하면 바로 적용돼요.)",
     "게임 시작·다시 하기 버튼이 엉뚱한 상태에서 눌려 진행 중인 판을 덮어쓰지 않도록 안전장치를 넣었어요.",
   ]},
-  {ver:"2.42",time:"13:35",date:"2026.12.02",items:[
+  {ver:"2.42",time:"13:28",date:"2026.12.02",items:[
     "타짜 패러디 이모티콘 3개가 늘었어요: 싸늘하다…, 자 지금부터 확인 들어가겠습니다잉, 이봐 예림이! 그 패 봐봐!",
   ]},
   {ver:"2.41",time:"13:02",date:"2026.12.02",items:[
     "이모티콘 7개가 늘었어요: 사기치지마, 말도 안 돼, 살려주세요, 선물이에요, You just activated my trap card!, Take the L~, 요트 가즈아!!!",
     "새 버전 알림이 화면 위에 떠서 창 제목·닫기 버튼과 위쪽 칸을 가리던 것을, 페이지 맨 위의 얇은 띠로 바꿨어요.",
   ]},
-  {ver:"2.40",time:"12:17",date:"2026.12.02",items:[
+  {ver:"2.40",time:"12:20",date:"2026.12.02",items:[
     "처음 화면 위쪽에 블랙잭·텍사스 홀덤으로 바로 가는 링크가 생겼어요.",
   ]},
   {ver:"2.39",time:"12:05",date:"2026.12.02",items:[
@@ -5186,7 +5190,7 @@ const CHANGELOG=[
     "움직이는 배경 테마를 쓸 때, 휴대폰에서는 게임 중 배경을 거의 멈춰서 게임이 느려지지 않게 했어요.",
     "블랙잭과 텍사스 홀덤이 새로 열렸어요! [게임 고르기]에서 갈 수 있어요. 포인트·친구·테마·BGM은 함께 써요.",
   ]},
-  {ver:"2.38",time:"11:17",date:"2026.12.02",items:[
+  {ver:"2.38",time:"11:26",date:"2026.12.02",items:[
     "상점에 [테마]가 생겼어요. 사이트 전체 배경이 바뀌고, 요트·원카드 둘 다에 적용돼요. 색만 바꾸는 테마 5종(40P)과 움직이는 배경 11종(봄·여름·가을·겨울·할로윈·바다·수정 동굴·카지노·바닷속·벚꽃 바람·열대 휴양지)이 있어요. 사기 전에 [미리보기]로 10초 동안 볼 수 있어요.",
     "배경 음악(BGM)이 생겼어요. 위쪽 ♪ 버튼으로 켜고 꺼요. 기본은 라운지 재즈이고, 움직이는 테마를 쓰면 그 테마에 맞는 곡이 나와요. 상점 [BGM]에서 곡만 따로 사서 고를 수도 있어요. 모든 곡은 직접 만든 창작곡이에요.",
     "코드 입장 칸에 0·1·O·I가 들어간 값을 넣으면, 방 코드에는 그 글자를 쓰지 않는다고 알려 줘요(비밀번호와 헷갈릴 때).",
@@ -5203,7 +5207,7 @@ const CHANGELOG=[
     "같은 계정이면 다른 브라우저나 폰(카카오톡 안, 삼성 인터넷 등)으로 들어와도 같은 사람으로 봐요. 하던 방에 들어오면 내 자리와 점수·손패를 그대로 이어받고, 먼저 있던 화면은 방에서 나가요. (로그인했을 때)",
     "대기실에 봇전 포인트(이기면 쉬움 2P·보통 3P·어려움 5P, 하루 최대 20P)를 항상 보여 줘요.",
   ]},
-  {ver:"2.35",time:"10:12",date:"2026.12.02",items:[
+  {ver:"2.35",time:"10:19",date:"2026.12.02",items:[
     "봇전이 방 안으로 들어왔어요. 방을 만든 뒤 대기실에서 [🤖 봇 추가]를 누를 때마다 봇이 한 명씩 들어와요(8명까지). 봇마다 쉬움·보통·어려움을 고를 수 있어요.",
     "친구와 봇이 섞인 판도 할 수 있어요. 혼자 봇만 넣고 하면 봇전으로 마이페이지에 기록되고, 사람이 2명 이상이면 사람끼리의 순위만 전적에 남아요.",
     "처음 화면의 봇전 칸은 없어졌어요.",
@@ -5214,7 +5218,7 @@ const CHANGELOG=[
     "오른쪽 아래 [친구] 버튼에서 친구가 지금 어디서 노는지(온라인(요트다이스)·온라인(원카드)) 또는 오프라인인지 볼 수 있어요. 원하면 나를 자리비움으로 표시할 수도 있어요.",
     "친구마다 10자 메모를 달 수 있어요. 메모는 나만, 친구 목록에서만 보여요.",
   ]},
-  {ver:"2.33",time:"09:58",date:"2026.12.02",items:[
+  {ver:"2.33",time:"10:03",date:"2026.12.02",items:[
     "채팅에 이모티콘이 생겼어요. 입력창 옆 😊을 누르면 동글동글한 몽이가 말풍선으로 인사하고, 응원하고, 도발해요. (라운지 채팅에서도 돼요)",
     "방장이 새로고침한 뒤 방 상태가 엇갈려 게임이 멈출 수 있던 문제를 고쳤어요.",
   ],shots:[{cap:"채팅 이모티콘",after:"notes/stickers.jpg"}]},
@@ -5222,12 +5226,12 @@ const CHANGELOG=[
     "얻기 힘든 업적 8개가 생겼어요. 판수가 아니라 실력과 운으로 받는 업적이에요: 3연승·5연승, 어려움 요트봇을 250점 이상으로 이기기, 첫 굴림 L. Straight, 그리고 숨은 업적 몇 개.",
     "이미 조건을 채운 기록(연승, 어려움 봇 250점)이 있으면 다음 접속 때 바로 받아요.",
   ]},
-  {ver:"2.31",time:"17:16",date:"2026.12.01",items:[
+  {ver:"2.31",time:"17:17",date:"2026.12.01",items:[
     "누가 방에 들어오면 입장음이, 누가 나가거나 연결이 끊기면 오프라인 효과음이 나요. (소리가 켜져 있을 때)",
     "새로고침하거나 연결이 잠깐 끊겼다 돌아와도 다른 사람 점수표가 빈칸으로 보이지 않고 바로 이어서 보여요.",
     "게임 도중 점수표가 모두 비는 문제를 찾고 있어요. 그런 일이 생기면 원인 확인용 연결 기록(테이블 코드와 기기 번호만)을 자동으로 한 번 보내요.",
   ]},
-  {ver:"2.30",time:"15:45",date:"2026.12.01",items:[
+  {ver:"2.30",time:"15:47",date:"2026.12.01",items:[
     "채팅 읽어 주기가 더 빨리 시작돼요. 인터넷에서 받아오는 목소리보다 기기에 들어 있는 목소리를 먼저 쓰고, 처음 화면을 누를 때 목소리를 미리 준비해 둬요.",
   ]},
   {ver:"2.29",time:"13:21",date:"2026.12.01",items:[
@@ -5235,7 +5239,7 @@ const CHANGELOG=[
     "무늬가 있는 주사위(크리스마스 줄무늬, 바다 물결, 보석 면 등)는 눈 둘레에 얇은 테두리를 넣어 무늬에 묻히지 않아요.",
     "사이버 주사위는 바탕 회로선을 보라·분홍으로 흐리게 바꿔서, 하늘색으로 빛나는 눈이 또렷이 구별돼요."
   ]},
-  {ver:"2.28",time:"12:09",date:"2026.12.01",items:[
+  {ver:"2.28",time:"12:14",date:"2026.12.01",items:[
     "채팅 기록을 열면 가장 최근 대화부터 보여요. 게임을 하다 로비로 돌아와도 라운지 채팅이 최신 대화에 맞춰져 있어요.",
     "연말 결산에 원카드, 출석부, 업적 사냥(가장 드문 업적), 꾸미기 상점(가장 인기 있던 꾸미기) 화면이 생겼어요. 로그인했으면 나의 출석·원카드 성적·포인트·대표 칭호·가장 드문 업적도 볼 수 있어요.",
   ]},
@@ -5247,11 +5251,11 @@ const CHANGELOG=[
     "업적 목록에서 달성한 업적마다 전체 유저의 몇 %가 달성했는지 보여요.",
     "프로필의 업적 개수에 다른 게임 업적까지 같이 세던 문제를 고쳤어요."
   ]},
-  {ver:"2.25",time:"07:40",date:"2026.12.01",items:[
+  {ver:"2.25",time:"07:44",date:"2026.12.01",items:[
     "가끔 주사위와 펠트 스킨이 잠깐 기본 모양으로 돌아가던 문제를 고쳤어요. 상대 연결이 잠깐 끊기거나, 판이 끝나고 기록을 새로 읽을 때 생기던 일이에요.",
     "서버를 덜 쓰도록 다듬었어요. 다른 사람의 꾸미기와 메달은 5분마다 다시 읽고, 꾸미기를 바꾸면 그때 바로 다시 읽어요. 데이터베이스의 보안 규칙과 색인도 더 빠르게 손봤어요."
   ]},
-  {ver:"2.24",time:"02:50",date:"2026.12.01",items:[
+  {ver:"2.24",time:"02:51",date:"2026.12.01",items:[
     "칭호마다 디자인이 달라졌어요. 사이버 펑크는 네온 글리치, 벚꽃 엔딩은 꽃잎이 흩날리는 분홍, 펠트 위의 전설은 초록 펠트와 굴러가는 주사위, 카드의 제왕은 왕관과 바뀌는 카드 무늬예요. 주사위의 신은 황금 후광 그대로예요.",
     "마이페이지에 '칭호' 탭이 생겼어요. 가진 칭호를 모두 볼 수 있고, 그중 하나를 대표 칭호로 고르면 다른 사람에게는 그 칭호만 보여요.",
     "효과가 화려해진 고급 상품은 값을 올렸어요. 이미 산 상품은 산 값 그대로 계산돼서 남은 포인트는 줄지 않아요."]},
@@ -5261,7 +5265,7 @@ const CHANGELOG=[
     "새 상품 '불꽃 주사위'(280P)를 더했어요. 용암 무늬 주사위가 던지면 불길을 남기고, 멈춰 있어도 불타올라요.",
     "펠트도 테마마다 다르게 움직여요. 벚꽃잎이 떨어지고, 바다는 물빛이 일렁이고, 할로윈은 안개와 박쥐, 크리스마스는 눈과 깜빡이는 전구, 사이버 그리드는 네온 바닥이 달려오고, 로열 벨벳은 금색 다마스크 무늬와 왕관, 보석 벨벳은 보석이 반짝여요.",
     "상점에서 주사위를 미리 볼 때 주사위가 굴러다니며 효과를 보여 줘요."]},
-  {ver:"2.22",time:"19:04",date:"2026.11.30",items:[
+  {ver:"2.22",time:"19:24",date:"2026.11.30",items:[
     "포인트를 훨씬 쉽게 모을 수 있게 바꿨어요. 온라인 판마다 참가 3P에 1등 +15P, 2등 +7P(3명 이상), 3등 +3P(4명 이상)를 받아요. 하루 첫 온라인 판은 +10P를 더 받아요. 봇전 승리는 쉬움 2P·보통 3P·어려움 5P(게임마다 하루 최대 20P)예요. 지금까지 한 판에도 똑같이 적용돼요.",
     "상점에 벚꽃·바다·할로윈·크리스마스·사이버 네온·보석 테마 상품 42가지를 더했어요(닉네임, 칭호, 주사위, 펠트, 카드 뒷면, 카드 앞면).",
     "채팅 말풍선의 닉네임을 밝은 이름표 위에 보여 줘서, 어두운 색이나 네온 닉네임도 잘 보여요.",
@@ -5273,7 +5277,7 @@ const CHANGELOG=[
     "방 채팅에도 라운지처럼 링크·전화번호·광고 문구를 막고, 같은 말을 연달아 보내지 못하게 했어요. 욕설은 가려지고 읽어 줄 때도 빠져요."]},
   {ver:"2.20",time:"11:20",date:"2026.11.29",items:[
     "순위 창에 어느 기간의 기록인지 보여 줘요. 오늘은 '11월 29일 (일)', 이번 주는 '11월 4주차 · 11.23 ~ 11.29', 이번 달은 '2026년 11월', 올해는 '2026년'처럼 나와요."]},
-  {ver:"2.19",time:"10:57",date:"2026.11.29",items:[
+  {ver:"2.19",time:"10:58",date:"2026.11.29",items:[
     "원카드가 생겼어요! 시작 화면 위쪽 링크나 게임 고르기 페이지에서 갈 수 있어요. 같은 아이디로 로그인되고 포인트도 함께 써요.",
     "포인트 내역에 원카드에서 모은 포인트도 함께 보여요. 업적은 게임마다 따로 보여요.",
     "휴대폰 시작 화면을 3분의 1쯤 짧게 줄였어요. 방 만들기는 버튼만 보이고, 방 이름·공개 설정·비밀번호는 '설정 열기'를 누르면 나와요."]},
@@ -6406,9 +6410,9 @@ SCENES.halloween={
       const mx=this.mx,my=this.my,mr=this.mr;let g=c.createRadialGradient(mx,my,mr*.6,mx,my,mr*2.6);g.addColorStop(0,"rgba(255,220,150,.38)");g.addColorStop(1,"rgba(255,220,150,0)");c.fillStyle=g;c.fillRect(mx-mr*2.6,my-mr*2.6,mr*5.2,mr*5.2);
       g=c.createRadialGradient(mx-mr*.3,my-mr*.3,mr*.1,mx,my,mr);g.addColorStop(0,"#fff3cf");g.addColorStop(1,"#f1cf86");c.fillStyle=g;c.beginPath();c.arc(mx,my,mr,0,7);c.fill();
       c.fillStyle="rgba(190,150,90,.35)";for(const [dx,dy,r] of [[-.3,-.2,.2],[.25,.1,.26],[-.1,.4,.14],[.4,-.4,.1],[-.5,.25,.09]]){c.beginPath();c.arc(mx+dx*mr,my+dy*mr,r*mr,0,7);c.fill()}
-      c.fillStyle="rgba(40,14,60,.55)";for(let i=0;i<4;i++){const x=R(0,w),y=R(h*.08,h*.4);c.beginPath();c.ellipse(x,y,R(90,170)*u,R(8,16)*u,0,0,7);c.ellipse(x+60*u,y+8*u,R(60,120)*u,R(6,12)*u,0,0,7);c.fill()}
+      for(let i=0;i<5;i++)stCloud(c,R(0,w),R(h*.08,h*.42),R(60,130)*u,R,i%2?"120,96,160":"92,70,130","18,8,32");
       // far hill with the haunted house
-      hill(c,w,h,h*.7,22,240,"#1d0d2b",.8);
+      {const mg=c.createLinearGradient(0,h*.5,0,h*.72);mg.addColorStop(0,"rgba(150,110,190,0)");mg.addColorStop(1,"rgba(150,110,190,.3)");c.fillStyle=mg;c.fillRect(0,h*.5,w,h*.22)}stHill(c,w,h,h*.7,22,240,"#342050","#140a20",.8);
       {const s=u*Math.min(1,w/900+.35),x=w*.24,y=h*.7;c.fillStyle="#0f0618";c.fillRect(x-60*s,y-90*s,120*s,96*s);c.fillRect(x-86*s,y-64*s,30*s,70*s);c.fillRect(x+52*s,y-120*s,34*s,126*s);
         c.beginPath();c.moveTo(x-70*s,y-90*s);c.lineTo(x,y-140*s);c.lineTo(x+70*s,y-90*s);c.fill();c.beginPath();c.moveTo(x-92*s,y-64*s);c.lineTo(x-71*s,y-104*s);c.lineTo(x-50*s,y-64*s);c.fill();c.beginPath();c.moveTo(x+46*s,y-120*s);c.lineTo(x+69*s,y-176*s);c.lineTo(x+92*s,y-120*s);c.fill();
         c.fillRect(x+20*s,y-150*s,10*s,30*s);c.strokeStyle="#0f0618";c.lineWidth=2*s;c.beginPath();c.moveTo(x+69*s,y-176*s);c.lineTo(x+69*s,y-192*s);c.stroke();c.beginPath();c.moveTo(x+69*s,y-190*s);c.lineTo(x+80*s,y-186*s);c.lineTo(x+69*s,y-182*s);c.fill();
@@ -6419,7 +6423,7 @@ SCENES.halloween={
       // a dead tree
       c.strokeStyle="#0d0614";c.lineCap="round";stBranch(c,stRand(5),w*.07,h*.86,-1.52,h*.2,13*u,5,[],.12);
       // graveyard ground
-      hill(c,w,h,h*.8,14,170,"#160a20",1);
+      stHill(c,w,h,h*.8,14,170,"#2a183c","#0e0616",1);{const ml=c.createRadialGradient(w*.74,h*.8,10,w*.74,h*.8,w*.45);ml.addColorStop(0,"rgba(255,220,160,.12)");ml.addColorStop(1,"rgba(255,220,160,0)");c.fillStyle=ml;c.fillRect(0,h*.74,w,h*.26)}
       const tn=Math.max(3,Math.round(w/(250*u)));for(let i=0;i<tn;i++){const x=w*(.14+.8*i/tn)+R(-20,20)*u,y=h*.83+R(0,12)*u,s=R(.8,1.25)*u,tilt=R(-.14,.14);c.save();c.translate(x,y);c.rotate(tilt);
         if(i%3===2){c.fillStyle="#463a52";c.fillRect(-5*s,-52*s,10*s,56*s);c.fillRect(-18*s,-40*s,36*s,9*s)}
         else{const tg=c.createLinearGradient(-18*s,0,18*s,0);tg.addColorStop(0,"#5a4d68");tg.addColorStop(1,"#352b42");c.fillStyle=tg;c.beginPath();c.moveTo(-18*s,4*s);c.lineTo(-18*s,-30*s);c.arc(0,-30*s,18*s,Math.PI,0);c.lineTo(18*s,4*s);c.fill();
@@ -6435,7 +6439,7 @@ SCENES.halloween={
         c.fillStyle="#2a1a10";c.beginPath();c.ellipse(x,y-116*s,24*s,4.5*s,-.06,0,7);c.fill();c.beginPath();c.moveTo(x-13*s,y-117*s);c.lineTo(x+4*s,y-150*s);c.lineTo(x+14*s,y-116*s);c.fill();
         c.fillStyle="#08040c";c.beginPath();c.ellipse(x+34*s,y-84*s,9*s,5.5*s,-.2,0,7);c.fill();c.beginPath();c.arc(x+42*s,y-90*s,4*s,0,7);c.fill();c.beginPath();c.moveTo(x+45*s,y-91*s);c.lineTo(x+52*s,y-89*s);c.lineTo(x+45*s,y-88*s);c.fill();c.beginPath();c.moveTo(x+26*s,y-84*s);c.lineTo(x+16*s,y-80*s);c.lineTo(x+27*s,y-80*s);c.fill()}
       // front ground and the pumpkins' bodies
-      hill(c,w,h,h*.9,8,130,"#0d0614",3);
+      stHill(c,w,h,h*.9,8,130,"#1c1028","#07030c",3);
       for(const p of this.pk){c.save();c.translate(p.x,p.y);c.rotate(p.tilt);c.fillStyle="rgba(0,0,0,.4)";c.beginPath();c.ellipse(0,p.ry*.95,p.rx*1.1,p.ry*.2,0,0,7);c.fill();
         for(const k of [-2,2,-1,1,0]){const a=Math.abs(k),pg=c.createRadialGradient(k*p.rx*.34,-p.ry*.3,1,k*p.rx*.34,0,p.ry*1.1);pg.addColorStop(0,`hsl(${p.hue+4},95%,${58-a*7}%)`);pg.addColorStop(1,`hsl(${p.hue-6},90%,${36-a*6}%)`);c.fillStyle=pg;c.beginPath();c.ellipse(k*p.rx*.36,a*p.ry*.03,p.rx*(.46-a*.07),p.ry*(1-a*.09),0,0,7);c.fill()}
         c.strokeStyle="#3d5a1e";c.lineWidth=Math.max(3,p.rx*.2);c.lineCap="round";c.beginPath();c.moveTo(0,-p.ry*.92);c.quadraticCurveTo(p.rx*.1,-p.ry*1.3,p.rx*.34*(p.face%2?1:-1),-p.ry*1.34);c.stroke();
@@ -6495,20 +6499,20 @@ SCENES.autumn={
     this.L=stLayer(w,h,c=>{
       c.fillStyle=skyGrad(c,h,[[0,"#f2a65a"],[.4,"#f9cf96"],[.7,"#fde6c4"],[1,"#f3c592"]]);c.fillRect(0,0,w,h);
       const sx=w*.7,sy=h*.34;let g=c.createRadialGradient(sx,sy,8,sx,sy,260*u);g.addColorStop(0,"rgba(255,244,214,.95)");g.addColorStop(.18,"rgba(255,226,160,.7)");g.addColorStop(1,"rgba(255,226,160,0)");c.fillStyle=g;c.fillRect(0,0,w,h);
-      c.fillStyle="rgba(255,255,255,.55)";for(let i=0;i<4;i++){const x=R(0,w),y=R(h*.06,h*.26);c.beginPath();c.ellipse(x,y,R(70,130)*u,R(10,18)*u,0,0,7);c.ellipse(x+50*u,y+7*u,R(50,90)*u,R(8,14)*u,0,0,7);c.fill()}
+      for(let i=0;i<5;i++)stCloud(c,R(0,w),R(h*.06,h*.28),R(50,105)*u,R,"255,240,220","226,160,120");
       // mountains fading into the haze
-      hill(c,w,h,h*.47,46,330,"#e2ac86",.4);hill(c,w,h,h*.53,36,230,"#d28f63",2);hill(c,w,h,h*.59,24,180,"#bf7446",3.4);
+      stHill(c,w,h,h*.47,46,330,"#f0c8a4","#e2ac86",.4);stHill(c,w,h,h*.53,36,230,"#e3a67c","#cf8a5c",2);stHill(c,w,h,h*.59,24,180,"#cf8552","#b56a3c",3.4);{const mg=c.createLinearGradient(0,h*.5,0,h*.66);mg.addColorStop(0,"rgba(255,226,190,0)");mg.addColorStop(1,"rgba(255,226,190,.5)");c.fillStyle=mg;c.fillRect(0,h*.5,w,h*.16)}
       // the wood: rows of trees, each a cluster of leaf clumps
       const tree=(x,y,s,kind)=>{c.fillStyle="#4a2a18";c.beginPath();c.moveTo(x-3*s,y);c.lineTo(x-1.5*s,y-34*s);c.lineTo(x+1.5*s,y-34*s);c.lineTo(x+3*s,y);c.fill();
         if(kind===2){for(let k=0;k<4;k++){c.fillStyle=["#2f4a2a","#365632","#2a4226","#3d5e36"][k];c.beginPath();c.moveTo(x,y-70*s+k*12*s);c.lineTo(x-(9+k*5)*s,y-34*s+k*10*s);c.lineTo(x+(9+k*5)*s,y-34*s+k*10*s);c.fill()}return}
         const base=kind===1?[46,90,58]:[R(8,30),88,50];for(let k=0;k<9;k++){const a=R(0,6.28),d=R(0,17)*s,r=R(9,16)*s;c.fillStyle=`hsl(${base[0]+R(-7,7)},${base[1]}%,${base[2]+R(-11,9)-(Math.sin(a)>0?6:0)}%)`;c.beginPath();c.arc(x+Math.cos(a)*d,y-46*s+Math.sin(a)*d*.75,r,0,7);c.fill()}
         c.fillStyle="rgba(255,236,170,.35)";for(let k=0;k<5;k++){c.beginPath();c.arc(x+R(-14,10)*s,y-54*s+R(-10,6)*s,R(3,5)*s,0,7);c.fill()}};
       for(let row=0;row<2;row++){const y0=h*(.66+row*.05),s=(.8+row*.35)*u,step=(44+row*14)*u;for(let x=-20+row*17;x<w+30;x+=step*R(.75,1.2)){const k=R();tree(x,y0+Math.sin(x/170+row)*8+R(-4,4)*u,s*R(.85,1.2),k<.14?2:k<.34?1:0)}
-        if(row===0)hill(c,w,h,h*.69,8,210,"#b06a36",.6)}
-      hill(c,w,h,h*.76,10,200,"#b9783c",1);
+        if(row===0)stHill(c,w,h,h*.69,8,210,"#c98248","#a05c2c",.6)}
+      stHill(c,w,h,h*.76,10,200,"#d2954e","#a86a30",1);
       // a path winding into the wood, a bench beside it
       c.fillStyle="#e2c08a";c.beginPath();c.moveTo(w*.38,h);c.quadraticCurveTo(w*.5,h*.86,w*.47,h*.8);c.quadraticCurveTo(w*.45,h*.775,w*.49,h*.762);c.lineTo(w*.505,h*.762);c.quadraticCurveTo(w*.5,h*.78,w*.55,h*.8);c.quadraticCurveTo(w*.66,h*.86,w*.62,h);c.fill();
-      hill(c,w,h,h*.9,7,150,"rgba(143,90,44,.92)",3);
+      stHill(c,w,h,h*.9,7,150,"rgba(170,108,52,.94)","rgba(110,64,28,.96)",3);
       {const s=u,x=w*.66,y=h*.86;c.fillStyle="#5a3418";c.fillRect(x-30*s,y-12*s,60*s,4.5*s);c.fillRect(x-30*s,y-26*s,60*s,4*s);c.fillRect(x-30*s,y-19*s,60*s,3.5*s);c.fillRect(x-26*s,y-26*s,3.5*s,26*s);c.fillRect(x+22.5*s,y-26*s,3.5*s,26*s);c.fillStyle="rgba(0,0,0,.2)";c.beginPath();c.ellipse(x,y+1*s,36*s,4*s,0,0,7);c.fill()}
       // leaves lying on the ground
       for(let i=0;i<Math.round(120*area(w,h));i++){const y=R(h*.78,h),x=R(0,w),s=(4+(y-h*.78)/(h*.22)*7)*u;(R()<.25?gleaf:mleaf)(c,x,y,s,R(0,6.28),PAL[Math.floor(R(0,PAL.length))],R(.4,1))}
@@ -6528,6 +6532,7 @@ SCENES.autumn={
   },
   draw(c,t,dt,w,h){
     const u=this.u;c.drawImage(this.L,0,0,w,h);
+    {c.save();c.globalCompositeOperation="lighter";const sx=w*.7,sy=h*.36;for(let k=0;k<6;k++){const a=1.75+k*.2+Math.sin(t*.2+k)*.03,len=h*1.1,wd=.045+.02*Math.sin(t*.5+k*1.7);const g=c.createLinearGradient(sx,sy,sx+Math.cos(a)*len,sy+Math.sin(a)*len);g.addColorStop(0,"rgba(255,226,160,.1)");g.addColorStop(1,"rgba(255,226,160,0)");c.fillStyle=g;c.beginPath();c.moveTo(sx,sy);c.lineTo(sx+Math.cos(a-wd)*len,sy+Math.sin(a-wd)*len);c.lineTo(sx+Math.cos(a+wd)*len,sy+Math.sin(a+wd)*len);c.fill()}c.restore()}
     // geese going south
     {const gx=((t*16)%(w+500))-250,gy=h*.14+Math.sin(t*.3)*10;c.strokeStyle="rgba(70,45,30,.75)";c.lineWidth=1.8*u;c.lineCap="round";for(let i=0;i<7;i++){const k=Math.ceil(i/2)*(i%2?1:-1),x=gx-Math.abs(k)*24*u,y=gy+k*11*u,fl=Math.sin(t*5+i)*4*u;c.beginPath();c.moveTo(x-8*u,y-fl);c.lineTo(x,y);c.lineTo(x-8*u,y+3*u+fl*.4);c.stroke()}}
     // a gust now and then
@@ -6678,6 +6683,7 @@ SCENES.deep={
       // far rocks in the blue
       c.fillStyle="rgba(8,50,80,.55)";c.beginPath();c.moveTo(0,h);for(let x=0;x<=w+40;x+=40)c.lineTo(x,h*.72-Math.abs(Math.sin(x/170+1))*h*.14-Math.sin(x/53)*10);c.lineTo(w,h);c.fill();
       c.fillStyle="rgba(6,40,66,.7)";c.beginPath();c.moveTo(0,h);for(let x=0;x<=w+40;x+=30)c.lineTo(x,h*.8-Math.abs(Math.sin(x/120+2.4))*h*.08-Math.sin(x/37)*6);c.lineTo(w,h);c.fill();
+      {const dg=c.createLinearGradient(0,h*.35,0,h);dg.addColorStop(0,"rgba(4,30,56,0)");dg.addColorStop(1,"rgba(4,30,56,.38)");c.fillStyle=dg;c.fillRect(0,h*.35,w,h*.65)}
       // sand with ripples
       const sg=c.createLinearGradient(0,h*.86,0,h);sg.addColorStop(0,"#d9c08a");sg.addColorStop(1,"#a88f5e");c.fillStyle=sg;c.beginPath();c.moveTo(0,h);for(let x=0;x<=w+20;x+=20)c.lineTo(x,h*.9+Math.sin(x/120)*10);c.lineTo(w,h);c.fill();
       c.strokeStyle="rgba(120,95,50,.35)";c.lineWidth=1.2;for(let r=0;r<5;r++){c.beginPath();for(let x=0;x<=w;x+=14)c.lineTo(x,h*.925+r*h*.016+Math.sin(x/46+r*1.7)*3);c.stroke()}
@@ -6731,6 +6737,7 @@ SCENES.deep={
     // far away: a shark and a ray, only shapes in the blue
     {const p=(t%47)/47,x=w+200*u-p*(w+400*u),y=h*.3+Math.sin(t*.4)*20*u,s=u*1.5,wg=Math.sin(t*3)*6*s;c.fillStyle="rgba(6,40,70,.42)";c.beginPath();c.moveTo(x-70*s,y);c.quadraticCurveTo(x-30*s,y-17*s,x+40*s,y-6*s);c.lineTo(x+78*s,y-22*s+wg);c.lineTo(x+66*s,y+wg*.4);c.lineTo(x+80*s,y+16*s+wg);c.lineTo(x+40*s,y+5*s);c.quadraticCurveTo(x-30*s,y+13*s,x-70*s,y);c.fill();c.beginPath();c.moveTo(x-14*s,y-13*s);c.lineTo(x+2*s,y-36*s);c.lineTo(x+12*s,y-11*s);c.fill();c.beginPath();c.moveTo(x-26*s,y+8*s);c.lineTo(x-12*s,y+26*s);c.lineTo(x-4*s,y+9*s);c.fill()}
     {const p=((t+20)%58)/58,x=-220*u+p*(w+440*u),y=h*.2+Math.sin(t*.5+2)*26*u,s=u*1.3,fl=Math.sin(t*1.8)*18*s;c.fillStyle="rgba(8,46,78,.4)";c.beginPath();c.moveTo(x+46*s,y);c.quadraticCurveTo(x+10*s,y-14*s,x-10*s,y-46*s+fl);c.quadraticCurveTo(x-22*s,y-8*s,x-44*s,y);c.quadraticCurveTo(x-22*s,y+8*s,x-10*s,y+46*s-fl);c.quadraticCurveTo(x+10*s,y+14*s,x+46*s,y);c.fill();c.strokeStyle="rgba(8,46,78,.4)";c.lineWidth=2*s;c.beginPath();c.moveTo(x-44*s,y);c.quadraticCurveTo(x-80*s,y+Math.sin(t*2)*8*s,x-112*s,y+Math.sin(t*2+1)*12*s);c.stroke()}
+    {c.save();c.globalCompositeOperation="lighter";c.lineWidth=1.6;for(let k=0;k<7;k++){const y=h*(.9+k*.016);c.strokeStyle=`rgba(210,245,255,${.1+.05*Math.sin(t*1.3+k)})`;c.beginPath();for(let x=0;x<=w;x+=14)c.lineTo(x,y+Math.sin(x/38+t*1.4+k*1.9)*4+Math.sin(x/17-t*.9+k)*2);c.stroke()}c.restore()}
     // shafts of sunlight
     c.save();c.globalCompositeOperation="lighter";for(let i=0;i<7;i++){const x0=w*(.05+i*.15)+Math.sin(t*.4+i)*40,a=.06+.04*Math.sin(t*.9+i*1.3);const g=c.createLinearGradient(0,0,0,h*.9);g.addColorStop(0,`rgba(255,255,220,${a*2})`);g.addColorStop(1,"rgba(255,255,220,0)");c.fillStyle=g;c.beginPath();c.moveTo(x0,0);c.lineTo(x0+50,0);c.lineTo(x0+170+Math.sin(t*.3+i)*30,h*.9);c.lineTo(x0+40+Math.sin(t*.3+i)*30,h*.9);c.fill()}c.restore();
     for(const d of this.dust){c.fillStyle="rgba(255,255,255,.25)";c.fillRect((d.x+t*3)%w,(d.y+Math.sin(t+d.x)*4)%h,d.r,d.r)}
@@ -6771,14 +6778,16 @@ SCENES.sakura={
     // behind the tree: sky, hills, a far row of cherry trees, a pond, the grass
     this.L=stLayer(w,h,c=>{
       c.fillStyle=skyGrad(c,h,[[0,"#a9d4f7"],[.5,"#dcecfb"],[.72,"#f8e6ef"],[1,"#f3d3e0"]]);c.fillRect(0,0,w,h);
-      c.fillStyle="rgba(255,255,255,.75)";for(let i=0;i<5;i++){const x=R(0,w),y=R(h*.05,h*.3);c.beginPath();c.ellipse(x,y,R(70,130)*u,R(14,24)*u,0,0,7);c.ellipse(x+54*u,y-10*u,R(50,80)*u,R(16,22)*u,0,0,7);c.ellipse(x-40*u,y+4*u,R(40,70)*u,R(10,16)*u,0,0,7);c.fill()}
-      hill(c,w,h,h*.62,26,330,"#c9dcea",.6);hill(c,w,h,h*.68,20,240,"#b9d6c0",2.2);
+      {const sx=w*.84,sy=h*.12,sg=c.createRadialGradient(sx,sy,6,sx,sy,300*u);sg.addColorStop(0,"rgba(255,253,235,.95)");sg.addColorStop(.1,"rgba(255,246,215,.6)");sg.addColorStop(1,"rgba(255,246,215,0)");c.fillStyle=sg;c.fillRect(0,0,w,h*.7)}
+      for(let i=0;i<5;i++)stCloud(c,R(0,w),R(h*.05,h*.3),R(55,110)*u,R,"255,255,255","186,180,214");
+      stHill(c,w,h,h*.62,26,330,"#dbe8f2","#bcd0e0",.6);stHill(c,w,h,h*.68,20,240,"#cfe6d0","#a6cdb0",2.2);{const mg=c.createLinearGradient(0,h*.56,0,h*.72);mg.addColorStop(0,"rgba(246,232,240,0)");mg.addColorStop(1,"rgba(246,232,240,.6)");c.fillStyle=mg;c.fillRect(0,h*.56,w,h*.16)}
       // far cherry trees in bloom along the hill
       for(let x=-10;x<w+40;x+=R(34,60)*u){const y=h*.71+Math.sin(x/240+2.2)*14,s=R(.7,1.2)*u;c.fillStyle="#6b4a3a";c.fillRect(x-1.5*s,y-14*s,3*s,16*s);for(let k=0;k<6;k++){c.fillStyle=["#ffd3e2","#ffbcd3","#ffe4ee","#f7a9c4"][Math.floor(R(0,4))];c.beginPath();c.arc(x+R(-13,13)*s,y-22*s+R(-9,9)*s,R(7,12)*s,0,7);c.fill()}}
-      hill(c,w,h,h*.76,10,260,"#bfe0a8",1);
+      stHill(c,w,h,h*.76,10,260,"#d2ecb8","#a2cf88",1);
       // a pond that mirrors the pink
       {const x=w*.66,y=h*.84,rx=w*.22,ry=h*.035;const g=c.createLinearGradient(0,y-ry,0,y+ry);g.addColorStop(0,"#bfe2f5");g.addColorStop(1,"#f6cfe0");c.fillStyle=g;c.beginPath();c.ellipse(x,y,rx,ry,0,0,7);c.fill();c.strokeStyle="rgba(255,255,255,.7)";c.lineWidth=1;for(let k=0;k<5;k++){c.beginPath();c.ellipse(x+R(-.6,.6)*rx,y+R(-.5,.5)*ry,R(14,40)*u,2*u,0,0,7);c.stroke()}this.pond={x,y,rx,ry}}
-      hill(c,w,h,h*.88,8,240,"#a8d48c",1);
+      stHill(c,w,h,h*.88,8,240,"#bfe29e","#7fba62",1);
+      {const bx=w*(w<700?.42:.36);c.fillStyle="rgba(40,80,40,.22)";c.beginPath();c.ellipse(bx+40*u,h*.975,Math.min(w*.42,430*u),30*u,0,0,7);c.fill()}
       for(let i=0;i<Math.round(260*area(w,h));i++){const y=R(h*.86,h),x=R(0,w),near=1-Math.min(1,Math.hypot((x-w*.3)/(w*.5),(y-h*.96)/(h*.12)));if(R()>.25+near*.75)continue;spetal(c,x,y,R(3,5.5)*u,R(0,6.28),["#fbc4d6","#ffd8e5","#f5a9c2"][Math.floor(R(0,3))],R(.5,1))}
       for(let i=0;i<60;i++){const x=R(0,w),y=R(h*.88,h);c.strokeStyle="rgba(90,150,70,.5)";c.lineWidth=1.2;c.beginPath();c.moveTo(x,y);c.lineTo(x+R(-3,3)*u,y-R(5,11)*u);c.stroke()}
     });
@@ -7960,7 +7969,7 @@ $("netErr").hidden=netReady();
 renderRooms();dirStart();
 // New-version notice: every few minutes, compare our version with the one now on the site.
 // (Reloading mid-game is safe: the page rejoins the table and keeps the scores.)
-const APP_VER="2026-12-03b";
+const APP_VER="2026-12-03c";
 // version.txt (a few bytes, written on every deploy) instead of downloading the whole page
 function checkVersion(){
   if(!/^https?:$/.test(location.protocol)||document.hidden)return;
