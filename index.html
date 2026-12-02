@@ -595,8 +595,9 @@ button.chip:hover{border-color:var(--accent)}
 @keyframes tierShine{to{background-position:200% 0}}
 @media (prefers-reduced-motion:reduce){.sitem.t-legend .tierb{animation:none}}
 #siteBg{position:fixed;left:0;top:0;width:100vw;height:100vh;z-index:-1;pointer-events:none}
-html.scenic .panel{background:color-mix(in srgb,var(--panel) 84%,transparent);-webkit-backdrop-filter:blur(8px);backdrop-filter:blur(8px)}
-html.scenic header,html.scenic .hero{background:color-mix(in srgb,var(--panel) 82%,transparent);-webkit-backdrop-filter:blur(8px);backdrop-filter:blur(8px);border-radius:18px;padding:10px 14px;box-shadow:var(--shadow)}
+html.scenic .panel{background:color-mix(in srgb,var(--panel) 88%,transparent)}
+html.scenic header,html.scenic .hero{background:color-mix(in srgb,var(--panel) 86%,transparent);border-radius:18px;padding:10px 14px;box-shadow:var(--shadow)}
+@media (min-width:701px){html.scenic .panel,html.scenic header,html.scenic .hero{-webkit-backdrop-filter:blur(8px);backdrop-filter:blur(8px)}}   /* the blur is costly on phones */
 .thpv{display:flex;flex-direction:column;align-items:center;gap:6px;padding:6px}
 .thcv{width:100%;max-width:240px;aspect-ratio:16/9;height:auto;border-radius:10px;display:block;box-shadow:0 0 0 1px rgba(0,0,0,.2)}
 .thsw{width:100%;max-width:240px;aspect-ratio:16/9;border-radius:10px;display:flex;align-items:flex-end;justify-content:center;gap:6px;padding:8px;box-shadow:0 0 0 1px rgba(0,0,0,.2)}
@@ -2660,7 +2661,7 @@ function d3Load(){
   ]).then(([T3,C])=>{
     const dpr=window.devicePixelRatio||1;
     const r=new T3.WebGLRenderer({alpha:true,antialias:dpr<2,powerPreference:"high-performance"});
-    r.setClearColor(0x000000,0);r.shadowMap.enabled=true;r.shadowMap.type=T3.PCFSoftShadowMap;
+    r.setClearColor(0x000000,0);r.shadowMap.enabled=true;r.shadowMap.type=window.innerWidth<=600||matchMedia("(pointer:coarse)").matches?T3.PCFShadowMap:T3.PCFSoftShadowMap;   // phones: the plain filter, much cheaper
     Object.assign(D3,{ok:true,T3,C,r,rw:0,rh:0,rpr:0});
     const idle=window.requestIdleCallback||(f=>setTimeout(f,300));
     idle(()=>{try{
@@ -2833,7 +2834,7 @@ function cupThrow(pv,t){const c=cupThrowAt(t,pv.userData.Rt);cupPose(pv,c.ox,0,c
 function d3Stage(Wu,Hu,W,H){
   const T3=D3.T3,scene=new T3.Scene();
   scene.add(new T3.AmbientLight(0xffffff,D3LIGHT.amb));
-  const L=new T3.DirectionalLight(0xffffff,D3LIGHT.dir);L.position.set(-2.5,12,-3.5);L.castShadow=true;L.shadow.mapSize.set(D3SHADOW(),D3SHADOW());
+  const L=new T3.DirectionalLight(0xffffff,D3LIGHT.dir);L.position.set(-2.5,12,-3.5);L.castShadow=D3Q.lv<2;L.shadow.mapSize.set(D3SHADOW(),D3SHADOW());
   Object.assign(L.shadow.camera,{left:-Wu/2-1,right:Wu/2+1,top:Hu/2+1,bottom:-Hu/2-1,near:1,far:30});L.shadow.camera.updateProjectionMatrix();scene.add(L);
   const flG=new T3.PlaneGeometry(Wu+2,Hu+2),flM=new T3.ShadowMaterial({opacity:.32}),fl=new T3.Mesh(flG,flM);fl.rotation.x=-Math.PI/2;fl.receiveShadow=true;scene.add(fl);
   const Hc=16,cam=new T3.PerspectiveCamera(2*Math.atan(Hu/2/Hc)*180/Math.PI,W/H,1,60);
@@ -3014,8 +3015,17 @@ function d3Draw(a,now){
   fxFrom3D(a,now);
 }
 // pixel ratio and shadow detail: a bit lower on phones, where the 3D view is small anyway
-const D3PR=()=>Math.min(window.innerWidth<=600?1.5:2,window.devicePixelRatio||1);
-const D3SHADOW=()=>window.innerWidth<=600?512:1024;
+/* ...and lower again by itself on a device that cannot keep up: the loop measures how long frames really
+   take; if they stay slow, the quality steps down (1: lower resolution and small shadows, 2: no shadows)
+   and the device starts there next time. */
+const D3Q={lv:Math.max(0,Math.min(2,+(store.get("yd-3dq")||0)||0)),ema:16,n:0,last:0};
+const D3PR=()=>Math.min(D3Q.lv>=2?1:D3Q.lv===1?1.25:window.innerWidth<=600?1.5:2,window.devicePixelRatio||1);
+const D3SHADOW=()=>D3Q.lv>=1?256:window.innerWidth<=600?512:1024;
+function d3Pace(now){
+  if(D3Q.last){const dt=now-D3Q.last;if(dt<250){D3Q.ema=D3Q.ema*.9+dt*.1;
+    if(++D3Q.n>50&&D3Q.ema>27&&D3Q.lv<2){D3Q.lv++;D3Q.n=0;D3Q.ema=16;store.set("yd-3dq",String(D3Q.lv));diag("3dq",D3Q.lv)}}}
+  D3Q.last=now;
+}
 function d3Fit(W,H,pr){
   const r=D3.r;
   if(D3.rpr!==pr||W>D3.rw||H>D3.rh){D3.rpr=pr;D3.rw=Math.max(D3.rw,W);D3.rh=Math.max(D3.rh,H);r.setPixelRatio(pr);r.setSize(D3.rw,D3.rh,false)}
@@ -3036,13 +3046,14 @@ function d3Blit(a,front){
   d3Copy(a.ctx,a.W,a.H,a.pr,a.cv.width,a.cv.height);
 }
 function d3Loop(now){
+  d3Pace(now);
   for(const a of [...D3.anims]){
     if(!a.v.el.isConnected){a.stop();continue}
     const end=now-a.start>=a.dur,other=a.v.cid!==myCid&&!a.tick;
-    if(end||!other||(a.fr=(a.fr||0)+1)%2===0)d3Draw(a,now);
+    if(end||!other||(a.fr=(a.fr||0)+1)%(D3Q.lv?3:2)===0)d3Draw(a,now);
     if(end)a.finish();
   }
-  if(D3.anims.size)requestAnimationFrame(d3Loop);else D3.loop=false;
+  if(D3.anims.size)requestAnimationFrame(d3Loop);else{D3.loop=false;D3Q.last=0}
 }
 // Roll dice idx of board b in view v in 3D. Returns {dur} or null (then the 2D animation is used).
 function d3Roll(v,b,idx){
@@ -3080,7 +3091,7 @@ function d3Roll(v,b,idx){
   const near=(fa,fb)=>fa.every((p,j)=>{const q=fb[j];return Math.hypot(p[0]-q[0],p[1]-q[1],p[2]-q[2])<.06&&Math.abs(p[3]*q[3]+p[4]*q[4]+p[5]*q[5]+p[6]*q[6])>.999});
   while(rk>0&&near(sim.frames[rk-1],last))rk--;
   scene.add(new T3.AmbientLight(0xffffff,D3LIGHT.amb));
-  const L=new T3.DirectionalLight(0xffffff,D3LIGHT.dir);L.position.set(-2.5,12,-3.5);L.castShadow=true;L.shadow.mapSize.set(D3SHADOW(),D3SHADOW());
+  const L=new T3.DirectionalLight(0xffffff,D3LIGHT.dir);L.position.set(-2.5,12,-3.5);L.castShadow=D3Q.lv<2;L.shadow.mapSize.set(D3SHADOW(),D3SHADOW());
   Object.assign(L.shadow.camera,{left:-Wu/2-1,right:Wu/2+1,top:Hu/2+1,bottom:-Hu/2-1,near:1,far:30});L.shadow.camera.updateProjectionMatrix();scene.add(L);
   const flG=new T3.PlaneGeometry(Wu+2,Hu+2),flM=new T3.ShadowMaterial({opacity:.32}),fl=new T3.Mesh(flG,flM);fl.rotation.x=-Math.PI/2;fl.receiveShadow=true;scene.add(fl);
   // camera straight above, framed so a die's top face is exactly the size of a flat die
@@ -3133,7 +3144,7 @@ function d3Rest(v,b){
       scene.add(m);
     }
     scene.add(new T3.AmbientLight(0xffffff,D3LIGHT.amb));
-    const L=new T3.DirectionalLight(0xffffff,D3LIGHT.dir);L.position.set(-2.5,12,-3.5);L.castShadow=true;L.shadow.mapSize.set(D3SHADOW(),D3SHADOW());
+    const L=new T3.DirectionalLight(0xffffff,D3LIGHT.dir);L.position.set(-2.5,12,-3.5);L.castShadow=D3Q.lv<2;L.shadow.mapSize.set(D3SHADOW(),D3SHADOW());
     Object.assign(L.shadow.camera,{left:-Wu/2-1,right:Wu/2+1,top:Hu/2+1,bottom:-Hu/2-1,near:1,far:30});L.shadow.camera.updateProjectionMatrix();scene.add(L);
     const flG=new T3.PlaneGeometry(Wu+2,Hu+2),flM=new T3.ShadowMaterial({opacity:.32}),fl=new T3.Mesh(flG,flM);fl.rotation.x=-Math.PI/2;fl.receiveShadow=true;scene.add(fl);
     const Hc=16,cam=new T3.PerspectiveCamera(2*Math.atan(Hu/2/Hc)*180/Math.PI,W/H,1,60);
@@ -4908,6 +4919,11 @@ $("feedbackBtn").onclick=()=>openBoard("feedback");
    One line on the start screen shows the newest version ("2026.11.25 ver 1.6 업데이트 공지");
    clicking it lists what changed, newest first. Add an entry at the top for every release. */
 const CHANGELOG=[
+  {ver:"2.39",time:"12:05",date:"2026.12.02",items:[
+    "휴대폰에서 3D 주사위가 버벅이던 것을 줄였어요. 그림자를 가볍게 하고, 기기가 느리면 화질을 스스로 낮춰서 부드럽게 움직이게 해요.",
+    "움직이는 배경 테마를 쓸 때, 휴대폰에서는 게임 중 배경을 거의 멈춰서 게임이 느려지지 않게 했어요.",
+    "블랙잭과 텍사스 홀덤이 새로 열렸어요! [게임 고르기]에서 갈 수 있어요. 포인트·친구·테마·BGM은 함께 써요.",
+  ]},
   {ver:"2.38",time:"11:17",date:"2026.12.02",items:[
     "상점에 [테마]가 생겼어요. 사이트 전체 배경이 바뀌고, 요트·원카드 둘 다에 적용돼요. 색만 바꾸는 테마 5종(40P)과 움직이는 배경 11종(봄·여름·가을·겨울·할로윈·바다·수정 동굴·카지노·바닷속·벚꽃 바람·열대 휴양지)이 있어요. 사기 전에 [미리보기]로 10초 동안 볼 수 있어요.",
     "배경 음악(BGM)이 생겼어요. 위쪽 ♪ 버튼으로 켜고 꺼요. 기본은 라운지 재즈이고, 움직이는 테마를 쓰면 그 테마에 맞는 곡이 나와요. 상점 [BGM]에서 곡만 따로 사서 고를 수도 있어요. 모든 곡은 직접 만든 창작곡이에요.",
@@ -6025,7 +6041,7 @@ const SCENES={
 function stSize(){const c=ST.cv;if(!c)return;ST.dpr=Math.min(1.5,devicePixelRatio||1);ST.w=innerWidth;ST.h=innerHeight;c.width=Math.round(ST.w*ST.dpr);c.height=Math.round(ST.h*ST.dpr);ST.ctx.setTransform(ST.dpr,0,0,ST.dpr,0,0);if(ST.scene)ST.scene.init(ST.w,ST.h)}
 function stLoop(now){
   ST.raf=0;if(!ST.scene||document.hidden)return;
-  const playing=typeof G!=="undefined"&&G&&G.phase==="play",step=playing?1000/15:1000/30;
+  const playing=typeof G!=="undefined"&&G&&G.phase==="play",step=playing?(innerWidth<=700?1500:1000/15):1000/30;
   if(now-ST.last>=step-2){const dt=Math.min(.1,(now-ST.last)/1000||.033);ST.last=now;ST.t+=dt;try{ST.scene.draw(ST.ctx,ST.t,dt,ST.w,ST.h)}catch(e){}}
   if(!matchMedia("(prefers-reduced-motion: reduce)").matches)ST.raf=requestAnimationFrame(stLoop);
 }
@@ -6345,7 +6361,7 @@ $("netErr").hidden=netReady();
 renderRooms();dirStart();
 // New-version notice: every few minutes, compare our version with the one now on the site.
 // (Reloading mid-game is safe: the page rejoins the table and keeps the scores.)
-const APP_VER="2026-12-02f";
+const APP_VER="2026-12-02g";
 // version.txt (a few bytes, written on every deploy) instead of downloading the whole page
 function checkVersion(){
   if(!/^https?:$/.test(location.protocol)||document.hidden)return;
