@@ -5022,6 +5022,10 @@ $("feedbackBtn").onclick=()=>openBoard("feedback");
    One line on the start screen shows the newest version ("2026.11.25 ver 1.6 업데이트 공지");
    clicking it lists what changed, newest first. Add an entry at the top for every release. */
 const CHANGELOG=[
+  {ver:"2.49",time:"20:50",date:"2026.12.02",items:[
+    "태엽 공방 테마를 보강했어요. 크고 작은 기어가 40개 넘게 맞물려 돌아요. 넓은 모니터에서는 시계가 왼쪽 여백, 밸런스 휠이 오른쪽 여백에 놓여서 가운데 창에 가려지지 않아요.",
+    "태엽 공방 배경음에 밸브에서 증기가 뿜어지는 소리가 간간이 들려요. 기어 걸리는 소리는 처음 그대로예요.",
+  ],shots:[{"cap": "태엽 공방 · 넓은 화면", "after": "notes/steam2.jpg"}]},
   {ver:"2.48",time:"20:10",date:"2026.12.02",items:[
     "계정 레벨이 생겼어요. 게임을 하면 경험치가 쌓이고 레벨이 올라요(최고 50). 사람과 겨루면 승리 100 / 패배 50, 봇전은 승리 15(쉬움)·25(보통)·40(어려움) / 패배 10이고 봇전 경험치는 하루 300까지예요. 네 게임이 같은 레벨을 써요.",
     "지금까지의 전적으로 경험치를 소급해서, 기존 유저는 이미 그만큼 레벨이 올라 있어요.",
@@ -6814,14 +6818,27 @@ SCENES.steam={
   },
   init(w,h){
     const u=this.u=uOf(h),R=stRand(141),sm=w<700;
-    // gear trains
+    // side margins beside the page (wide monitors): the clock and the balance wheel go there, where nothing covers them
+    const m=Math.max(0,(w-1440)/2),wide=m>=150;
+    // gear trains: big and small wheels all over, each train really meshing
+    const T=(x,y,l,sp)=>this.train(x,y,l,u,sp);
     this.gears=[].concat(
-      this.train(w*(sm?.16:.13),h*.78,[{r:118,m:"brass",sp:6},{r:52,a:-.5,m:"copper"},{r:84,a:-1.15,m:"bronze",sp:5},{r:34,a:-.2,m:"steel"},{r:60,a:.75,m:"brass"}],u,.22),
-      this.train(w*(sm?.9:.9),h*.2,[{r:96,m:"bronze",sp:6},{r:44,a:2.3,m:"brass"},{r:70,a:1.5,m:"copper",sp:5},{r:30,a:2.9,m:"steel"}],u,-.3),
-      sm?[]:this.train(w*.5,h*.94,[{r:72,m:"copper",sp:5},{r:40,a:-.35,m:"steel"},{r:92,a:.25,m:"brass",sp:6}],u,.34));
-    this.back=[{x:w*.3,y:h*.2,r:210*u,n:46,w:.05,m:"bronze"},{x:w*.74,y:h*.74,r:250*u,n:54,w:-.04,m:"bronze"}];
-    this.clock={x:w*(sm?.5:.36),y:h*(sm?.26:.3),r:(sm?92:118)*u};
-    this.bal={x:w*(sm?.52:.67),y:h*(sm?.6:.52),r:(sm?64:84)*u};
+      T(w*(sm?.16:.13),h*.78,[{r:118,m:"brass",sp:6},{r:52,a:-.5,m:"copper"},{r:84,a:-1.15,m:"bronze",sp:5},{r:34,a:-.2,m:"steel"},{r:60,a:.75,m:"brass"},{r:22,a:-.3,m:"copper"},{r:40,a:.9,m:"steel"}],.22),
+      T(w*.9,h*.2,[{r:96,m:"bronze",sp:6},{r:44,a:2.3,m:"brass"},{r:70,a:1.5,m:"copper",sp:5},{r:30,a:2.9,m:"steel"},{r:18,a:1.9,m:"gold"},{r:50,a:2.6,m:"bronze"}],-.3),
+      sm?[]:T(w*.5,h*.94,[{r:72,m:"copper",sp:5},{r:40,a:-.35,m:"steel"},{r:92,a:.25,m:"brass",sp:6},{r:26,a:-.9,m:"gold"},{r:46,a:-.2,m:"bronze"}],.34),
+      // small fast wheels: a cluster top left, one top middle, one low on the right
+      T(w*.22,h*.12,[{r:38,m:"steel"},{r:16,a:.5,m:"gold"},{r:28,a:1.3,m:"copper"},{r:14,a:.2,m:"brass"},{r:22,a:-.6,m:"steel"}],.9),
+      sm?[]:T(w*.6,h*.3,[{r:30,m:"gold"},{r:14,a:2.4,m:"steel"},{r:44,a:.4,m:"copper",sp:5},{r:18,a:-.8,m:"brass"}],-.7),
+      T(w*.84,h*.9,[{r:56,m:"brass",sp:5},{r:20,a:-2.2,m:"steel"},{r:34,a:-2.9,m:"copper"},{r:14,a:-1.6,m:"gold"},{r:26,a:-2.2,m:"bronze"}],.5),
+      T(w*.06,h*.5,[{r:44,m:"copper",sp:5},{r:18,a:-.9,m:"gold"},{r:30,a:.9,m:"steel"}],-.6),
+      // wide monitors: columns of wheels down both margins
+      wide?T(m*.5,h*.86,[{r:Math.min(110,m*.3/u),m:"brass",sp:6},{r:36,a:-1.2,m:"copper"},{r:60,a:-1.9,m:"bronze",sp:5},{r:22,a:-1.1,m:"gold"}],.3):[],
+      wide?T(w-m*.5,h*.86,[{r:Math.min(100,m*.28/u),m:"copper",sp:6},{r:30,a:-1.9,m:"steel"},{r:54,a:-1.3,m:"brass",sp:5},{r:20,a:-2.1,m:"gold"}],-.3):[],
+      wide?T(m*.3,h*.1,[{r:50,m:"bronze",sp:5},{r:20,a:.4,m:"steel"},{r:32,a:1.2,m:"gold"}],.6):[],
+      wide?T(w-m*.3,h*.1,[{r:46,m:"steel",sp:5},{r:18,a:2.7,m:"gold"},{r:30,a:1.9,m:"copper"}],-.6):[]);
+    this.back=[{x:w*.3,y:h*.2,r:210*u,n:46,w:.05,m:"bronze"},{x:w*.74,y:h*.74,r:250*u,n:54,w:-.04,m:"bronze"},{x:w*.02,y:h*.98,r:170*u,n:38,w:.07,m:"bronze"}];
+    this.clock=wide?{x:m*.5,y:h*.4,r:Math.min(150*u,m*.4)}:{x:w*(sm?.5:.36),y:h*(sm?.26:.3),r:(sm?92:118)*u};
+    this.bal=wide?{x:w-m*.5,y:h*.42,r:Math.min(92*u,m*.26)}:{x:w*(sm?.52:.67),y:h*(sm?.6:.52),r:(sm?64:84)*u};
     this.vents=[{x:w*.04,y:h*.36},{x:w*(sm?.96:.57),y:h*.1}];this.puffs=[];
     this.gauges=[{x:Math.max(w*.04,30*u),y:h*.2,r:24*u,ph:1},{x:Math.min(w*.955,w-30*u),y:h*.8,r:24*u,ph:4}];
     this.bulbs=(sm?[.2,.8]:[.2,.5,.8]).map((f,i)=>({x:w*f,y:h*.02,len:(50+i%2*26)*u,ph:i*2.1}));
@@ -7021,8 +7038,9 @@ function bgStep(tr,i,t,sd){
     if(b===6&&bgRand()<.3){lead(t+sd*.33,BG.mel+2,beat,.04);lead(t+sd*.66,BG.mel,beat,.045)}
   }else if(tr.style==="clock"){
     // a clock: tick on the second, tock between; gears catching now and then; a low hum of the works; a music box over it
-    if(b%2===0){bgNoise(t,.012,.045,5000,11000);bgTone(t,98,.03,"square",.03,{dry:1})}else{bgTone(t,91,.03,"square",.02,{dry:1})}
-    if(b===7&&bgRand()<.5)for(let k=0;k<5;k++)bgTone(t+.06+k*.05,96+k*2,.018,"square",.008,{dry:1});
+    if(b%2===0){bgNoise(t,.02,.1,3500,9000);bgTone(t,98,.03,"square",.03,{dry:1})}else{bgNoise(t,.022,.06,1800,5000);bgTone(t,91,.03,"square",.02,{dry:1})}
+    if((b===3||b===7)&&bgRand()<.6)for(let k=0;k<6;k++)bgNoise(t+.06+k*.045,.012,.032,5000);
+    if(b===5&&bgRand()<.3){bgNoise(t,1.5,.03,2600,9000);bgNoise(t+.05,.5,.02,6000)}   // a valve lets off steam now and then
     if(b===0){bgTone(t,root-24,sd*spb*1.02,"sawtooth",.028,{lp:180,a:.6,hold:1,dry:1});bgNoise(t,sd*spb,.011,200,700);if(bar%8===0)bgTone(t,root+12,2.6,"sine",.055)}
     if(b%4===0)BGV.pluck(t,tones[(b/4+bar)%tones.length],beat*2,.03);
     if(bgRand()<.45)bgMel(tr,lead,t,beat*2,tones,.045,12);
@@ -7327,7 +7345,7 @@ $("netErr").hidden=netReady();
 renderRooms();dirStart();
 // New-version notice: every few minutes, compare our version with the one now on the site.
 // (Reloading mid-game is safe: the page rejoins the table and keeps the scores.)
-const APP_VER="2026-12-02q";
+const APP_VER="2026-12-02r";
 // version.txt (a few bytes, written on every deploy) instead of downloading the whole page
 function checkVersion(){
   if(!/^https?:$/.test(location.protocol)||document.hidden)return;
