@@ -4924,7 +4924,7 @@ $("feedbackBtn").onclick=()=>openBoard("feedback");
    clicking it lists what changed, newest first. Add an entry at the top for every release. */
 const CHANGELOG=[
   {ver:"2.41",time:"13:02",date:"2026.12.02",items:[
-    "이모티콘 5개가 늘었어요: 사기치지마, 말도 안 돼, 살려주세요, 선물이에요, You just activated my trap card!",
+    "이모티콘 7개가 늘었어요: 사기치지마, 말도 안 돼, 살려주세요, 선물이에요, You just activated my trap card!, Take the L~, 요트 가즈아!!!",
     "새 버전 알림이 화면 위에 떠서 창 제목·닫기 버튼과 위쪽 칸을 가리던 것을, 페이지 맨 위의 얇은 띠로 바꿨어요.",
   ]},
   {ver:"2.40",time:"12:17",date:"2026.12.02",items:[
@@ -5694,7 +5694,9 @@ const STK=[
   {id:"noway",t:"말도 안 돼",e:"shock",m:"o",p:"spark2",c:"#e6dcff"},
   {id:"help",t:"살려주세요",e:"sad",m:"wobble",p:"tears2",c:"#dcecff"},
   {id:"gift",t:"선물이에요",e:"happy",m:"smile",p:"gift",c:"#ffdbe8"},
-  {id:"trap",t:"You just activated my trap card!",e:"smug",m:"grin",p:"card",c:"#d7f5dc"}];
+  {id:"trap",t:"You just activated my trap card!",e:"smug",m:"grin",p:"card",c:"#d7f5dc"},
+  {id:"tkl",t:"Take the L~",e:"smug",m:"grin",p:"ell",c:"#fff0b8"},
+  {id:"pray",t:"요트 가즈아!!!",e:"shut",m:"wobble",p:"pray",c:"#ffe9c7"}];
 const STK_MAP=new Map(STK.map(s=>[s.id,s]));
 const stkOf=x=>{const m=/^\[s:([a-z]{2,8})\]$/.exec(String(x||"").trim());return m&&STK_MAP.get(m[1])||null};
 function stkSVG(s){
@@ -5709,6 +5711,7 @@ function stkSVG(s){
     sad:`<circle cx="49" cy="76" r="3.6" fill="${L}"/><circle cx="71" cy="76" r="3.6" fill="${L}"/><path d="M43 71l8-3M77 71l-8-3" stroke="${L}" stroke-width="2" stroke-linecap="round"/>`,
     angry:`<circle cx="49" cy="77" r="3.4" fill="${L}"/><circle cx="71" cy="77" r="3.4" fill="${L}"/><path d="M43 70l9 4M77 70l-9 4" stroke="${L}" stroke-width="2.4" stroke-linecap="round"/>`,
     shock:`<circle cx="49" cy="75" r="5" fill="#fff" stroke="${L}" stroke-width="2"/><circle cx="71" cy="75" r="5" fill="#fff" stroke="${L}" stroke-width="2"/><circle cx="49" cy="75" r="1.8" fill="${L}"/><circle cx="71" cy="75" r="1.8" fill="${L}"/>`,
+    shut:`<path d="M43 72l8 4l-8 4M77 72l-8 4l8 4" stroke="${L}" stroke-width="2.8" fill="none" stroke-linecap="round" stroke-linejoin="round"/><path d="M42 67l9 2M78 67l-9 2" stroke="${L}" stroke-width="2" stroke-linecap="round"/>`,
     dot:`<circle cx="49" cy="76" r="3.8" fill="${L}"/><circle cx="71" cy="76" r="3.8" fill="${L}"/><circle cx="50.3" cy="74.8" r="1.3" fill="#fff"/><circle cx="72.3" cy="74.8" r="1.3" fill="#fff"/>`}[s.e];
   const mouth={
     smile:`<path d="M55 84q5 5 10 0" stroke="${L}" stroke-width="2.4" fill="none" stroke-linecap="round"/>`,
@@ -5739,6 +5742,8 @@ function stkSVG(s){
     tears2:`<path d="M43 80q-6 9 -1 13q5 -4 1 -13zM77 80q6 9 1 13q-5 -4 -1 -13z" fill="#7cc4ff"/>`+arm(30,66,30)+arm(90,66,-30),
     gift:`<g transform="translate(84 66)"><rect x="0" y="6" width="22" height="17" rx="2" fill="#ff5d8f" stroke="${L}" stroke-width="1.8"/><rect x="-2" y="1" width="26" height="7" rx="2" fill="#ff86aa" stroke="${L}" stroke-width="1.8"/><path d="M11 1v22" stroke="#ffd95a" stroke-width="3.4"/><path d="M11 1q-7 -9 -9 -2q3 4 9 2q7 -9 9 -2q-3 4 -9 2" fill="#ffd95a" stroke="${L}" stroke-width="1.4"/></g>`,
     card:`<g transform="translate(86 54) rotate(12)"><rect width="19" height="27" rx="2.5" fill="#7a3fd6" stroke="${L}" stroke-width="1.8"/><rect x="3" y="3" width="13" height="21" rx="1.5" fill="none" stroke="#e9dcff" stroke-width="1.2"/><path d="M9.5 8l2 4l4 .5l-3 3l.8 4.2l-3.8 -2l-3.8 2l.8 -4.2l-3 -3l4 -.5z" fill="#ffd95a"/></g>`+arm(92,84,0),
+    ell:`<path d="M52 52v15h11" fill="none" stroke="${L}" stroke-width="8" stroke-linecap="round" stroke-linejoin="round"/><path d="M52 52v15h11" fill="none" stroke="#ff5d8f" stroke-width="4.6" stroke-linecap="round" stroke-linejoin="round"/>`+arm(66,60,-20)+`<path d="M92 60l8 -5M94 68h9M92 76l8 5" stroke="${L}" stroke-width="2" stroke-linecap="round" opacity=".7"/>`,
+    pray:`<path d="M54 100q-2 -9 5 -12q3 4 1 12zM66 100q2 -9 -5 -12q-3 4 -1 12z" fill="${B}" stroke="${L}" stroke-width="2.2" stroke-linejoin="round"/><path d="M28 60l-5 -5M24 68h-7M92 60l5 -5M96 68h7" stroke="#ffb72c" stroke-width="2.4" stroke-linecap="round"/><path d="M84 60q-3 6 0 8q3 -2 0 -8z" fill="#7cc4ff"/><g transform="translate(92 78)"><rect width="13" height="13" rx="3" fill="#fff" stroke="${L}" stroke-width="1.6" transform="rotate(12)"/><circle cx="5" cy="7.5" r="1.5" fill="#e5484d"/></g>`,
     clover:`<g transform="translate(97 62)" stroke="${L}" stroke-width="1.4" fill="#5cc87a"><circle cx="-4" cy="-4" r="4.5"/><circle cx="4" cy="-4" r="4.5"/><circle cx="-4" cy="4" r="4.5"/><circle cx="4" cy="4" r="4.5"/><path d="M0 4l3 12" fill="none" stroke-width="2"/></g>`}[s.p]||"";
   return`<svg class="stk" viewBox="0 30 120 82" role="img" aria-label="${esc(s.t)}"><ellipse cx="60" cy="106" rx="30" ry="4" fill="#000" opacity=".12"/><path d="M40 52q-6-12 4-12q6 2 8 9M80 52q6-12-4-12q-6 2-8 9" fill="${B}" stroke="${L}" stroke-width="2.4"/><path d="M26 82q0-34 34-34t34 34q0 22-34 22T26 82z" fill="${B}" stroke="${L}" stroke-width="2.6"/><ellipse cx="41" cy="84" rx="6" ry="3.6" fill="#ff9bb0" opacity=".6"/><ellipse cx="79" cy="84" rx="6" ry="3.6" fill="#ff9bb0" opacity=".6"/>${eyes}${mouth}${prop}</svg>`;
 }
@@ -6383,7 +6388,7 @@ $("netErr").hidden=netReady();
 renderRooms();dirStart();
 // New-version notice: every few minutes, compare our version with the one now on the site.
 // (Reloading mid-game is safe: the page rejoins the table and keeps the scores.)
-const APP_VER="2026-12-02i";
+const APP_VER="2026-12-02j";
 // version.txt (a few bytes, written on every deploy) instead of downloading the whole page
 function checkVersion(){
   if(!/^https?:$/.test(location.protocol)||document.hidden)return;
