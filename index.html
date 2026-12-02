@@ -605,6 +605,7 @@ html.scenic header,html.scenic .hero{background:color-mix(in srgb,var(--panel) 8
 .bgic{width:64px;height:64px;border-radius:50%;display:grid;place-items:center;font-size:30px;background:color-mix(in srgb,var(--brass) 22%,transparent);color:var(--brass)}
 #shop.peek{opacity:.12;transition:opacity .3s}#shop.peek:hover{opacity:1}
 #bgmBtn svg{width:18px;height:18px}#bgmBtn.off{opacity:.45}
+.homeback .nw{font-size:10px;font-weight:800;padding:0 5px;border-radius:999px;background:#f2c94c;color:#3a2a00;vertical-align:1px}
 .botlv{font:inherit;font-size:13px;padding:5px 8px;border-radius:10px;border:1px solid var(--line2);background:var(--panel);color:inherit;cursor:pointer}
 #frBtn{position:fixed;right:14px;bottom:calc(14px + env(safe-area-inset-bottom));z-index:60;display:flex;align-items:center;gap:6px;border-radius:999px;padding:9px 14px;box-shadow:0 6px 18px rgba(0,0,0,.28)}
 #frBtn svg{width:18px;height:18px}
@@ -1142,7 +1143,7 @@ body:has(#chatBar:not([hidden])) #frPanel{bottom:calc(122px + env(safe-area-inse
   <section id="home">
     <div class="hero">
       <div>
-        <p class="eyebrow">가입 없이 · 2~8명 · 모두 동시에</p><p class="homeback"><a href="../">← 게임 고르기</a> · <a href="../onecard/">원카드도 있어요</a></p>
+        <p class="eyebrow">가입 없이 · 2~8명 · 모두 동시에</p><p class="homeback"><a href="../">← 게임 고르기</a> · <a href="../onecard/">원카드</a> · <a href="../blackjack/">블랙잭 <b class="nw">NEW</b></a> · <a href="../holdem/">텍사스 홀덤 <b class="nw">NEW</b></a></p>
         <p class="lead">방을 만들고 코드나 링크를 보내면 끝이에요. 중간에 튕겨도 같은 코드로 들어오면 하던 데서 이어서 해요.</p>
         <div class="homelinks">
         <button id="newsBtn" class="newsline" type="button" aria-haspopup="dialog"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.1" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M3 11v2a1 1 0 0 0 1 1h2l5 4V6L6 10H4a1 1 0 0 0-1 1z"/><path d="M15.5 8.5a5 5 0 0 1 0 7M18.5 6a9 9 0 0 1 0 12"/></svg><span class="nt" id="newsText"></span><span class="nb" id="newsNew" hidden>NEW</span><span class="ar" aria-hidden="true">›</span></button>
@@ -4919,6 +4920,9 @@ $("feedbackBtn").onclick=()=>openBoard("feedback");
    One line on the start screen shows the newest version ("2026.11.25 ver 1.6 업데이트 공지");
    clicking it lists what changed, newest first. Add an entry at the top for every release. */
 const CHANGELOG=[
+  {ver:"2.40",time:"12:17",date:"2026.12.02",items:[
+    "처음 화면 위쪽에 블랙잭·텍사스 홀덤으로 바로 가는 링크가 생겼어요.",
+  ]},
   {ver:"2.39",time:"12:05",date:"2026.12.02",items:[
     "휴대폰에서 3D 주사위가 버벅이던 것을 줄였어요. 그림자를 가볍게 하고, 기기가 느리면 화질을 스스로 낮춰서 부드럽게 움직이게 해요.",
     "움직이는 배경 테마를 쓸 때, 휴대폰에서는 게임 중 배경을 거의 멈춰서 게임이 느려지지 않게 했어요.",
@@ -6361,7 +6365,7 @@ $("netErr").hidden=netReady();
 renderRooms();dirStart();
 // New-version notice: every few minutes, compare our version with the one now on the site.
 // (Reloading mid-game is safe: the page rejoins the table and keeps the scores.)
-const APP_VER="2026-12-02g";
+const APP_VER="2026-12-02h";
 // version.txt (a few bytes, written on every deploy) instead of downloading the whole page
 function checkVersion(){
   if(!/^https?:$/.test(location.protocol)||document.hidden)return;
