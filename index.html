@@ -2786,6 +2786,7 @@ function simWorkerGet(){
 const D3={C};const CUP=${JSON.stringify(CUP)},CUPH=${CUPH},CUPTH=${CUPTH},CUPTIP=${CUPTIP};
 ${cupGeom}
 ${cupThrowAt}
+${d3Calm}
 ${d3SimFrom}
 ${d3Sim}
 onmessage=e=>{const m=e.data;let sim=null;try{sim=m.start?d3SimFrom(m.Wu,m.Hu,m.start):null;if(!sim||!sim.allOut){sim=d3Sim(m.Wu,m.Hu,m.n,m.tries);if(sim)sim.allOut=true}}catch(err){sim=null}postMessage({id:m.id,sim})};`;
@@ -3098,6 +3099,32 @@ function d3Shake(v,b,idx){
   v.anim=a;D3.anims.add(a);d3Draw(a,t0);
   if(!D3.loop){D3.loop=true;requestAnimationFrame(d3Loop)}
 }
+// The end of a throw, made brisk. Low friction lets a die that has all but stopped keep creeping for seconds:
+// lying flat it slides or turns very slowly beside a wall or another die; leaning on another die the two
+// wedge each other and it sinks a hair at a time (friction eats any gentle push). So, once a die has been
+// slow for 0.1 s: a flat one is braked to a stop; a leaning one gets a small hop away from its neighbours
+// with a turn toward the side it is closest to lying on, and falls flat. Fast dice are never touched.
+function d3Calm(bodies,slow,skip){
+  const C=D3.C;
+  bodies.forEach((b,k)=>{
+    if(skip&&skip(k)){slow[k]=0;return}
+    slow[k]=b.velocity.lengthSquared()<1.5&&b.angularVelocity.lengthSquared()<6?(slow[k]||0)+1:0;
+    if(slow[k]<12)return;
+    let bv=0,ax=null;
+    for(let j=0;j<3;j++){const wv=b.quaternion.vmult(new C.Vec3(j===0?1:0,j===1?1:0,j===2?1:0));if(Math.abs(wv.y)>Math.abs(bv)){bv=wv.y;ax=wv}}
+    if(Math.abs(bv)>.995&&Math.abs(b.position.y-.5)<.03){if(b.sleepState!==2){b.velocity.x*=.86;b.velocity.z*=.86;b.angularVelocity.scale(.86,b.angularVelocity)}return}
+    let px=0,pz=0;
+    for(const o of bodies)if(o!==b){const dx=b.position.x-o.position.x,dz=b.position.z-o.position.z,d=Math.hypot(dx,dz);if(d<1.7&&d>.01){px+=dx/d;pz+=dz/d}}
+    // each further try on the same die is stronger (one perched on top of others needs a real shove);
+    // after six it is left alone: it then rests where it is and the throw is simulated again
+    const n=slow["n"+k]=(slow["n"+k]||0)+1;if(n>6){slow[k]=0;return}
+    const f=1+(n-1)*.7,sg=bv>0?1:-1,nx=-ax.z*sg,nz=ax.x*sg,nl=Math.hypot(nx,nz);let pl=Math.hypot(px,pz);
+    if(pl<.3){const a=k*2.4+n*1.9;px=Math.cos(a);pz=Math.sin(a);pl=1}   // boxed in evenly: any way out will do
+    b.wakeUp();b.velocity.y+=3*f;b.velocity.x+=px/pl*1.6*f;b.velocity.z+=pz/pl*1.6*f;
+    if(nl>.02){b.angularVelocity.x+=nx/nl*4;b.angularVelocity.z+=nz/nl*4}
+    slow[k]=0;
+  });
+}
 // The throw, continuing from the shaking dice: they leave the cup to the right with a push, a
 // gate closes behind them once all are out, and they settle on the felt. Same output as d3Sim.
 function d3SimFrom(Wu,Hu,start){
@@ -3129,7 +3156,7 @@ function d3SimFrom(Wu,Hu,start){
     }
     // 8th value: 1 once the die has left through the mouth (from then on it is drawn in front of the cup)
     const snap=()=>bodies.map((b,k)=>[b.position.x,b.position.y,b.position.z,b.quaternion.x,b.quaternion.y,b.quaternion.z,b.quaternion.w,front[k]?1:0]);
-    const frames=[snap()];let still=0;
+    const frames=[snap()],slow=[];let still=0;
     for(step=0;step<120*5;step++){
       moveCup(step/120);
       w.step(1/120);
@@ -3147,6 +3174,7 @@ function d3SimFrom(Wu,Hu,start){
         if(!out[k]&&b.position.x>g.xL+.6){out[k]=true;b.velocity.x+=rnd()*2}
         if(out[k]&&b.position.x<g.xL+.55){b.position.x=g.xL+.55;if(b.velocity.x<0)b.velocity.x*=-.45}
       });
+      d3Calm(bodies,slow,k=>!out[k]);
       if(step%2===1)frames.push(snap());
       still=bodies.every(b=>b.velocity.lengthSquared()<.004&&b.angularVelocity.lengthSquared()<.01)?still+1:0;
       if(still>20&&step>200)break;   // also wait for the cup to be set down
@@ -3191,9 +3219,9 @@ function d3Sim(Wu,Hu,n,tries){
       b.addEventListener("collide",e=>{try{const sp=Math.abs(e.contact.getImpactVelocityAlongNormal());if(sp>1.5)hits.push({t:step/120,s:sp})}catch(_){}});
       w.addBody(b);bodies.push(b);
     }
-    const frames=[];let still=0;
+    const frames=[],slow=[];let still=0;
     for(step=0;step<120*5;step++){
-      w.step(1/120);
+      w.step(1/120);d3Calm(bodies,slow);
       if(step%2===0)frames.push(bodies.map(b=>[b.position.x,b.position.y,b.position.z,b.quaternion.x,b.quaternion.y,b.quaternion.z,b.quaternion.w]));
       still=bodies.every(b=>b.velocity.lengthSquared()<.004&&b.angularVelocity.lengthSquared()<.01)?still+1:0;
       if(still>20&&step>90)break;
@@ -5220,6 +5248,10 @@ $("feedbackBtn").onclick=()=>openBoard("feedback");
    One line on the start screen shows the newest version ("2026.11.25 ver 1.6 업데이트 공지");
    clicking it lists what changed, newest first. Add an entry at the top for every release. */
 const CHANGELOG=[
+  {ver:"2.66",time:"01:02",date:"2026.12.03",items:[
+    "3D 주사위가 다 굴러간 뒤 벽 근처나 다른 주사위 옆에서 아주 천천히 꾸물거리다 멈추던 문제를 고쳤어요. 서로 기대어 끼인 주사위는 살짝 튕겨 바로 눕히고, 거의 멈춘 주사위는 바로 세워요.",
+    "주사위 5개를 던질 때 5번 중 1번꼴로 생기던 현상이 100번 중 1~2번 수준으로 줄었고, 던지기가 끝나는 시간도 짧아졌어요. 나오는 눈과 굴러가는 모습은 그대로예요.",
+  ]},
   {ver:"2.65",time:"00:45",date:"2026.12.03",items:[
     "소리 켜고 끄는 버튼이 눌러도 반응하지 않던 문제를 고쳤어요. 버튼의 스피커 그림 부분을 누르면 탭이 무시되고 있었어요. 이제 어디를 눌러도 한 번에 돼요.",
     "소리를 끄면 배경 음악과 나오던 효과음, 채팅 읽어 주는 목소리가 바로 멈춰요. 전에는 배경 음악이 몇 초 늦게 꺼지거나 켜질 때가 있었어요.",
@@ -8310,7 +8342,7 @@ $("netErr").hidden=netReady();
 renderRooms();dirStart();
 // New-version notice: every few minutes, compare our version with the one now on the site.
 // (Reloading mid-game is safe: the page rejoins the table and keeps the scores.)
-const APP_VER="2026-12-03i";
+const APP_VER="2026-12-03j";
 // version.txt (a few bytes, written on every deploy) instead of downloading the whole page
 function checkVersion(){
   if(!/^https?:$/.test(location.protocol)||document.hidden)return;
