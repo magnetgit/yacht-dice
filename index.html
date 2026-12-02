@@ -5022,6 +5022,9 @@ $("feedbackBtn").onclick=()=>openBoard("feedback");
    One line on the start screen shows the newest version ("2026.11.25 ver 1.6 업데이트 공지");
    clicking it lists what changed, newest first. Add an entry at the top for every release. */
 const CHANGELOG=[
+  {ver:"2.50",time:"21:30",date:"2026.12.02",items:[
+    "태엽 공방의 시계 무브먼트를 실제 오토매틱 시계 뒷면처럼 다시 그렸어요. 줄무늬 브리지와 각인, 금테 루비와 청색 나사, 조정 나사가 달린 밸런스 휠과 숨 쉬는 헤어스프링, 똑딱이는 이스케이프 휠, 위에서 흔들리는 금색 로터가 있어요.",
+  ],shots:[{"cap": "태엽 공방 · 오토매틱 무브먼트", "after": "notes/movement.jpg"}]},
   {ver:"2.49",time:"20:50",date:"2026.12.02",items:[
     "태엽 공방 테마를 보강했어요. 크고 작은 기어가 40개 넘게 맞물려 돌아요. 넓은 모니터에서는 시계가 왼쪽 여백, 밸런스 휠이 오른쪽 여백에 놓여서 가운데 창에 가려지지 않아요.",
     "태엽 공방 배경음에 밸브에서 증기가 뿜어지는 소리가 간간이 들려요. 기어 걸리는 소리는 처음 그대로예요.",
@@ -6839,6 +6842,51 @@ SCENES.steam={
     this.back=[{x:w*.3,y:h*.2,r:210*u,n:46,w:.05,m:"bronze"},{x:w*.74,y:h*.74,r:250*u,n:54,w:-.04,m:"bronze"},{x:w*.02,y:h*.98,r:170*u,n:38,w:.07,m:"bronze"}];
     this.clock=wide?{x:m*.5,y:h*.4,r:Math.min(150*u,m*.4)}:{x:w*(sm?.5:.36),y:h*(sm?.26:.3),r:(sm?92:118)*u};
     this.bal=wide?{x:w-m*.5,y:h*.42,r:Math.min(92*u,m*.26)}:{x:w*(sm?.52:.67),y:h*(sm?.6:.52),r:(sm?64:84)*u};
+    // the watch movement: everything that does not move is painted once, in two layers (under and over the wheels)
+    {const M=this.bal.r*1.45,S=Math.ceil(M*2.6),B=ST_MET.brass,jewel=(c,x,y,r)=>{c.fillStyle="#d9a93a";c.beginPath();c.arc(x,y,r*1.5,0,7);c.fill();c.strokeStyle="rgba(90,60,10,.7)";c.lineWidth=M*.006;c.stroke();const g=c.createRadialGradient(x-r*.3,y-r*.3,r*.1,x,y,r);g.addColorStop(0,"#ff9db4");g.addColorStop(.5,"#d81f4a");g.addColorStop(1,"#7a0c26");c.fillStyle=g;c.beginPath();c.arc(x,y,r,0,7);c.fill();c.fillStyle="rgba(255,255,255,.75)";c.beginPath();c.arc(x-r*.35,y-r*.35,r*.22,0,7);c.fill()},
+      screw=(c,x,y,r,a)=>{const g=c.createRadialGradient(x-r*.3,y-r*.3,r*.1,x,y,r);g.addColorStop(0,"#8fb4ff");g.addColorStop(.6,"#2f4fb0");g.addColorStop(1,"#16254a");c.fillStyle=g;c.beginPath();c.arc(x,y,r,0,7);c.fill();c.strokeStyle="rgba(10,16,40,.85)";c.lineWidth=r*.28;c.beginPath();c.moveTo(x-Math.cos(a)*r*.8,y-Math.sin(a)*r*.8);c.lineTo(x+Math.cos(a)*r*.8,y+Math.sin(a)*r*.8);c.stroke()};
+      this.mvM=M;this.mvS=S;this.mvJ=jewel;this.mvSc=screw;
+      // a bridge: brushed steel with Geneva stripes and a polished bevel
+      const bridge=(c,path)=>{c.save();path();c.clip();const g=c.createLinearGradient(-M,-M,M,M);g.addColorStop(0,"#eef0f4");g.addColorStop(.5,"#aeb4be");g.addColorStop(1,"#d6dae0");c.fillStyle=g;c.fillRect(-M,-M,2*M,2*M);
+        c.lineWidth=M*.085;for(let k=-14;k<=14;k++){c.strokeStyle=k%2?"rgba(255,255,255,.22)":"rgba(40,46,58,.13)";c.beginPath();c.moveTo(k*M*.12-M,M);c.lineTo(k*M*.12+M,-M);c.stroke()}c.restore();
+        path();c.strokeStyle="rgba(255,255,255,.9)";c.lineWidth=M*.022;c.stroke();path();c.strokeStyle="rgba(40,44,54,.6)";c.lineWidth=M*.007;c.stroke()};
+      this.mv0=stLayer(S,S,c=>{c.translate(S/2,S/2);
+        c.fillStyle="rgba(8,5,3,.5)";c.beginPath();c.arc(M*.05,M*.07,M*1.18,0,7);c.fill();
+        // case: polished steel with a knurled edge and a crown
+        let g=c.createLinearGradient(-M,-M,M,M);g.addColorStop(0,"#f4f6f9");g.addColorStop(.45,"#8a909b");g.addColorStop(.7,"#d6dae0");g.addColorStop(1,"#6f7580");
+        c.fillStyle=g;rrect(c,M*1.1,-M*.1,M*.16,M*.2,M*.03);c.fill();c.strokeStyle="rgba(30,34,40,.6)";c.lineWidth=1;for(let k=0;k<5;k++){c.beginPath();c.moveTo(M*1.17,-M*.08+k*M*.04);c.lineTo(M*1.25,-M*.08+k*M*.04);c.stroke()}
+        c.fillStyle=g;c.beginPath();c.arc(0,0,M*1.15,0,7);c.fill();c.strokeStyle="rgba(30,34,40,.45)";c.lineWidth=M*.008;for(let k=0;k<120;k++){const a=k*Math.PI/60;c.beginPath();c.moveTo(Math.cos(a)*M*1.1,Math.sin(a)*M*1.1);c.lineTo(Math.cos(a)*M*1.15,Math.sin(a)*M*1.15);c.stroke()}
+        c.strokeStyle="#262a32";c.lineWidth=M*.03;c.beginPath();c.arc(0,0,M*1.035,0,7);c.stroke();c.strokeStyle="#d9a93a";c.lineWidth=M*.012;c.beginPath();c.arc(0,0,M*1.01,0,7);c.stroke();
+        // main plate with perlage (overlapping polished circles)
+        c.save();c.beginPath();c.arc(0,0,M,0,7);c.clip();c.fillStyle="#aab0ba";c.fillRect(-M,-M,2*M,2*M);const st=M*.105;c.lineWidth=M*.014;
+        for(let y=-M,r=0;y<=M;y+=st*.82,r++)for(let x=-M+(r%2?st/2:0);x<=M;x+=st){c.strokeStyle="rgba(255,255,255,.4)";c.beginPath();c.arc(x,y,st*.6,Math.PI*.9,Math.PI*1.9);c.stroke();c.strokeStyle="rgba(50,56,68,.22)";c.beginPath();c.arc(x,y,st*.6,-.1*Math.PI,.9*Math.PI);c.stroke()}
+        const sh=c.createRadialGradient(-M*.3,-M*.4,M*.1,0,0,M);sh.addColorStop(0,"rgba(255,255,255,.28)");sh.addColorStop(1,"rgba(0,0,0,.22)");c.fillStyle=sh;c.fillRect(-M,-M,2*M,2*M);c.restore();
+        // the mainspring barrel and its ratchet wheel
+        stGear(c,-M*.42,-M*.36,M*.36,64,.2,Object.assign({sp:6,th:M*.022},B));stGear(c,-M*.42,-M*.36,M*.2,36,.1,Object.assign({sp:3,th:M*.02},ST_MET.steel));
+      });
+      this.mv1=stLayer(S,S,c=>{c.translate(S/2,S/2);
+        // barrel bridge (upper left) and train bridge (upper right)
+        bridge(c,()=>{c.beginPath();c.arc(0,0,M*.965,Math.PI*.99,Math.PI*1.7);c.quadraticCurveTo(-M*.1,-M*.5,-M*.12,-M*.2);c.quadraticCurveTo(-M*.36,M*.06,-M*.7,-M*.04);c.closePath()});
+        bridge(c,()=>{c.beginPath();c.arc(0,0,M*.965,-Math.PI*.46,Math.PI*.1);c.quadraticCurveTo(M*.5,M*.34,M*.26,M*.2);c.quadraticCurveTo(M*.04,-M*.06,M*.06,-M*.5);c.closePath()});
+        c.fillStyle="rgba(36,40,50,.8)";c.textAlign="center";c.textBaseline="middle";
+        c.save();c.translate(-M*.56,-M*.62);c.rotate(-.72);c.font=`600 ${M*.082}px Georgia,serif`;c.fillText("AUTOMATIC",0,0);c.restore();
+        c.save();c.translate(M*.6,-M*.5);c.rotate(.82);c.font=`600 ${M*.064}px Georgia,serif`;c.fillText("TWENTY-FIVE JEWELS",0,0);c.restore();
+        c.save();c.translate(M*.42,-M*.12);c.rotate(.5);c.font=`italic 600 ${M*.058}px Georgia,serif`;c.fillText("Swiss made",0,0);c.restore();
+        for(const [x,y,r] of [[.36,-.34,.036],[.56,.04,.034],[.2,-.62,.03]])jewel(c,x*M,y*M,r*M);
+        c.fillStyle="#c9ced6";c.beginPath();c.arc(-M*.42,-M*.36,M*.07,0,7);c.fill();c.strokeStyle="rgba(40,44,54,.7)";c.lineWidth=M*.008;c.stroke();screw(c,-M*.42,-M*.36,M*.04,.6);
+        [[-.8,-.3,.3],[-.22,-.84,1.2],[-.2,-.12,2.1],[.78,-.44,.9],[.18,-.86,2.5],[.74,.2,.2],[.16,-.18,1.7]].forEach(([x,y,a])=>screw(c,x*M,y*M,M*.04,a));
+      });
+      // the balance cock, drawn over the balance wheel
+      this.mv2=stLayer(S,S,c=>{c.translate(S/2,S/2);const bx=-M*.3,by=M*.44;
+        bridge(c,()=>{c.beginPath();c.arc(0,0,M*.965,Math.PI*.6,Math.PI*.8);c.quadraticCurveTo(-M*.52,M*.36,bx-M*.02,by-M*.1);c.arc(bx,by,M*.1,-Math.PI*.6,Math.PI*.5);c.quadraticCurveTo(-M*.44,M*.62,-M*.56,M*.78);c.closePath()});
+        // regulator: a scale, the pointer, a swan-neck spring
+        c.strokeStyle="rgba(36,40,50,.75)";c.lineWidth=M*.007;for(let k=0;k<9;k++){const a=Math.PI*.86+k*.045;c.beginPath();c.moveTo(bx+Math.cos(a)*M*.2,by+Math.sin(a)*M*.2);c.lineTo(bx+Math.cos(a)*M*(k%4?.225:.24),by+Math.sin(a)*M*(k%4?.225:.24));c.stroke()}
+        c.fillStyle="rgba(36,40,50,.8)";c.font=`700 ${M*.07}px Georgia,serif`;c.textAlign="center";c.textBaseline="middle";c.fillText("+",bx-M*.27,by-M*.02);c.fillText("−",bx-M*.21,by+M*.2);
+        c.strokeStyle="#e8ebf0";c.lineWidth=M*.022;c.lineCap="round";c.beginPath();c.moveTo(bx,by);c.lineTo(bx-M*.2,by+M*.07);c.stroke();c.strokeStyle="rgba(40,44,54,.6)";c.lineWidth=M*.006;c.stroke();
+        c.strokeStyle="#dfe3e9";c.lineWidth=M*.014;c.beginPath();c.moveTo(-M*.72,M*.52);c.bezierCurveTo(-M*.6,M*.4,-M*.62,M*.3,-M*.5,M*.34);c.bezierCurveTo(-M*.42,M*.38,-M*.5,M*.5,-M*.56,M*.46);c.stroke();
+        jewel(c,bx,by,M*.04);screw(c,bx+M*.07,by-M*.055,M*.02,.4);screw(c,bx-M*.06,by+M*.06,M*.02,1.9);screw(c,-M*.7,M*.6,M*.042,1.1);
+      });
+    }
     this.vents=[{x:w*.04,y:h*.36},{x:w*(sm?.96:.57),y:h*.1}];this.puffs=[];
     this.gauges=[{x:Math.max(w*.04,30*u),y:h*.2,r:24*u,ph:1},{x:Math.min(w*.955,w-30*u),y:h*.8,r:24*u,ph:4}];
     this.bulbs=(sm?[.2,.8]:[.2,.5,.8]).map((f,i)=>({x:w*f,y:h*.02,len:(50+i%2*26)*u,ph:i*2.1}));
@@ -6882,27 +6930,40 @@ SCENES.steam={
       hand(hr*Math.PI/6,r*.5,r*.03,"#f6dc8c",r*.1);hand(mn*Math.PI/30,r*.72,r*.022,"#f6dc8c",r*.12);
       c.save();c.translate(x,y);c.rotate(Math.floor(sec)*Math.PI/30+Math.min(1,(sec%1)*8)*Math.PI/30-Math.PI/30);c.strokeStyle="#e0483a";c.lineWidth=1.6*u;c.beginPath();c.moveTo(0,r*.16);c.lineTo(0,-r*.76);c.stroke();c.fillStyle="#e0483a";c.beginPath();c.arc(0,r*.1,r*.03,0,7);c.fill();c.restore();
       c.fillStyle="#7a5416";c.beginPath();c.arc(x,y,r*.05,0,7);c.fill();c.fillStyle="#fff0b0";c.beginPath();c.arc(x,y,r*.022,0,7);c.fill();c.textBaseline="alphabetic"}
-    // the balance of an automatic movement: the wheel swings, the hairspring breathes, the escape wheel ticks
-    {const b=this.bal,x=b.x,y=b.y,r=b.r,beat=t*Math.PI*2*2.5,sw=Math.sin(beat)*1.25;
-      c.fillStyle="rgba(10,6,3,.5)";c.beginPath();c.arc(x+4*u,y+6*u,r*1.5,0,7);c.fill();
-      const pg=c.createRadialGradient(x-r*.5,y-r*.5,r*.1,x,y,r*1.5);pg.addColorStop(0,"#e9ecf2");pg.addColorStop(1,"#7f858f");c.fillStyle=pg;c.beginPath();c.arc(x,y,r*1.45,0,7);c.fill();
-      // Geneva stripes on the plate
-      c.save();c.beginPath();c.arc(x,y,r*1.45,0,7);c.clip();c.strokeStyle="rgba(255,255,255,.16)";c.lineWidth=7*u;for(let k=-8;k<=8;k++){c.beginPath();c.moveTo(x+k*16*u-r*1.5,y+r*1.5);c.lineTo(x+k*16*u+r*1.5,y-r*1.5);c.stroke()}c.restore();
-      c.strokeStyle="#c9973a";c.lineWidth=3*u;c.beginPath();c.arc(x,y,r*1.45,0,7);c.stroke();
-      // escape wheel and pallet fork
-      const tick=Math.floor(t*5)*(Math.PI*2/15);c.save();c.translate(x+r*.95,y+r*.7);c.rotate(tick);c.fillStyle="#e0b04a";c.strokeStyle="rgba(40,22,8,.8)";c.lineWidth=1;c.beginPath();for(let i=0;i<15;i++){const a=i*Math.PI*2/15;c.lineTo(Math.cos(a)*r*.2,Math.sin(a)*r*.2);c.lineTo(Math.cos(a+.12)*r*.34,Math.sin(a+.12)*r*.34);c.lineTo(Math.cos(a+.3)*r*.2,Math.sin(a+.3)*r*.2)}c.closePath();c.fill();c.stroke();c.fillStyle="#1a0f08";c.beginPath();c.arc(0,0,r*.05,0,7);c.fill();c.restore();
-      c.save();c.translate(x+r*.52,y+r*.4);c.rotate(.6+Math.sin(beat)*.16);c.strokeStyle="#5d6470";c.lineWidth=3*u;c.lineCap="round";c.beginPath();c.moveTo(-r*.3,0);c.lineTo(r*.34,0);c.moveTo(r*.34,-r*.12);c.lineTo(r*.34,r*.12);c.stroke();c.restore();
-      // rubies
-      for(const [dx,dy] of [[0,0],[.95,.7],[.52,.4],[-1.05,-.6],[-.7,.95]]){c.fillStyle="#c9973a";c.beginPath();c.arc(x+dx*r,y+dy*r,r*.075,0,7);c.fill();c.fillStyle="#d81f4a";c.beginPath();c.arc(x+dx*r,y+dy*r,r*.048,0,7);c.fill();c.fillStyle="rgba(255,255,255,.7)";c.beginPath();c.arc(x+dx*r-r*.015,y+dy*r-r*.015,r*.014,0,7);c.fill()}
-      // hairspring
-      c.strokeStyle="rgba(60,90,160,.9)";c.lineWidth=1.3*u;c.beginPath();const turns=5.5,br=1+Math.sin(beat)*.06;for(let a=0;a<turns*Math.PI*2;a+=.2){const rr2=r*.09+a/(turns*Math.PI*2)*r*.5*br;c.lineTo(x+Math.cos(a+sw)*rr2,y+Math.sin(a+sw)*rr2)}c.stroke();
-      // balance wheel
-      c.save();c.translate(x,y);c.rotate(sw);c.strokeStyle="#e0b04a";c.lineWidth=r*.09;c.beginPath();c.arc(0,0,r*.78,0,7);c.stroke();c.strokeStyle="rgba(40,22,8,.75)";c.lineWidth=1;c.beginPath();c.arc(0,0,r*.825,0,7);c.stroke();c.beginPath();c.arc(0,0,r*.735,0,7);c.stroke();
-      c.strokeStyle="#e0b04a";c.lineWidth=r*.07;c.beginPath();c.moveTo(-r*.76,0);c.lineTo(r*.76,0);c.stroke();c.fillStyle="#fff0b0";for(let i=0;i<8;i++){const a=i*Math.PI/4+.39;c.beginPath();c.arc(Math.cos(a)*r*.78,Math.sin(a)*r*.78,r*.045,0,7);c.fill()}c.restore();
-      // the bridge over the balance, with its screw
-      c.strokeStyle="#c9ced6";c.lineWidth=r*.2;c.lineCap="round";c.beginPath();c.moveTo(x-r*1.05,y-r*.6);c.quadraticCurveTo(x-r*.5,y-r*.5,x,y);c.stroke();c.strokeStyle="rgba(30,34,40,.6)";c.lineWidth=1;c.beginPath();c.moveTo(x-r*1.05,y-r*.6);c.quadraticCurveTo(x-r*.5,y-r*.5,x,y);c.stroke();
-      c.fillStyle="#3d5fb0";c.beginPath();c.arc(x-r*.82,y-r*.56,r*.06,0,7);c.fill();c.strokeStyle="#16254a";c.lineWidth=1.2;c.beginPath();c.moveTo(x-r*.87,y-r*.56);c.lineTo(x-r*.77,y-r*.56);c.stroke();
-      c.fillStyle="#c9973a";c.beginPath();c.arc(x,y,r*.075,0,7);c.fill();c.fillStyle="#d81f4a";c.beginPath();c.arc(x,y,r*.048,0,7);c.fill()}
+    // the automatic movement: train wheels turn under the bridges, the escape wheel ticks, the pallet fork rocks,
+    // the balance swings on its breathing hairspring, and the rotor sways over it all
+    {const b=this.bal,x=b.x,y=b.y,M=this.mvM,S=this.mvS,beat=t*Math.PI*2*2.5,sw=Math.sin(beat)*1.3,G=ST_MET.gold;
+      c.drawImage(this.mv0,x-S/2,y-S/2,S,S);
+      stGear(c,x+M*.02,y-M*.02,M*.3,48,t*.05,Object.assign({sp:5,th:M*.018},G));stGear(c,x+M*.36,y-M*.34,M*.2,40,-t*.12,Object.assign({sp:5,th:M*.016},G));stGear(c,x+M*.56,y+M*.04,M*.19,38,t*Math.PI/30,Object.assign({sp:5,th:M*.016},G));
+      c.drawImage(this.mv1,x-S/2,y-S/2,S,S);this.mvJ(c,x+M*.02,y-M*.02,M*.036);
+      // escape wheel: club teeth, moving one half-tooth per beat
+      {const ex=x+M*.36,ey=y+M*.5,r=M*.15,tk=Math.floor(t*5)*(Math.PI/15)+Math.min(1,(t*5%1)*6)*(Math.PI/15);c.save();c.translate(ex,ey);c.rotate(tk);
+        c.fillStyle="#e6c15a";c.strokeStyle="rgba(60,40,8,.8)";c.lineWidth=M*.006;c.beginPath();for(let i=0;i<15;i++){const a=i*Math.PI*2/15;c.lineTo(Math.cos(a)*r*.62,Math.sin(a)*r*.62);c.lineTo(Math.cos(a+.2)*r*.98,Math.sin(a+.2)*r*.98);c.lineTo(Math.cos(a+.3)*r,Math.sin(a+.3)*r);c.lineTo(Math.cos(a+.27)*r*.62,Math.sin(a+.27)*r*.62)}c.closePath();
+        for(let i=0;i<5;i++){const a0=i*Math.PI*2/5+.3,a1=(i+1)*Math.PI*2/5-.3;c.moveTo(Math.cos(a0)*r*.5,Math.sin(a0)*r*.5);c.arc(0,0,r*.5,a0,a1);c.lineTo(Math.cos(a1-.1)*r*.2,Math.sin(a1-.1)*r*.2);c.arc(0,0,r*.2,a1-.1,a0+.1,true);c.closePath()}
+        c.fill("evenodd");c.stroke();c.restore();this.mvJ(c,ex,ey,M*.024)}
+      // pallet fork with its two ruby pallets
+      {const px=x+M*.08,py=y+M*.47,a=Math.sin(beat)*.16;c.save();c.translate(px,py);c.rotate(a);c.strokeStyle="#c9ced6";c.lineCap="round";c.lineWidth=M*.03;c.beginPath();c.moveTo(-M*.2,0);c.lineTo(M*.1,0);c.moveTo(M*.1,0);c.lineTo(M*.2,-M*.09);c.moveTo(M*.1,0);c.lineTo(M*.2,M*.1);c.stroke();
+        c.strokeStyle="rgba(40,44,54,.6)";c.lineWidth=M*.006;c.beginPath();c.moveTo(-M*.2,0);c.lineTo(M*.1,0);c.stroke();c.strokeStyle="#c9ced6";c.lineWidth=M*.02;c.beginPath();c.moveTo(-M*.2,-M*.035);c.lineTo(-M*.24,-M*.035);c.moveTo(-M*.2,M*.035);c.lineTo(-M*.24,M*.035);c.stroke();
+        c.fillStyle="#d81f4a";c.fillRect(M*.18,-M*.115,M*.045,M*.03);c.fillRect(M*.18,M*.085,M*.045,M*.03);c.restore();this.mvJ(c,px,py,M*.022)}
+      // hairspring (blued) and balance wheel with timing screws
+      {const bx=x-M*.3,by=y+M*.44,r=M*.34;
+        c.strokeStyle="rgba(52,84,170,.95)";c.lineWidth=M*.007;c.beginPath();const turns=9,br=1+Math.sin(beat)*.05;for(let a=0;a<turns*Math.PI*2;a+=.16){const q=M*.04+a/(turns*Math.PI*2)*M*.2*br;c.lineTo(bx+Math.cos(a+sw)*q,by+Math.sin(a+sw)*q)}c.stroke();
+        c.save();c.translate(bx,by);c.rotate(sw);const g=c.createLinearGradient(-r,-r,r,r);g.addColorStop(0,"#fff0b0");g.addColorStop(.5,"#d9a93a");g.addColorStop(1,"#9a7016");
+        c.strokeStyle=g;c.lineWidth=r*.11;c.beginPath();c.arc(0,0,r*.9,0,7);c.stroke();c.strokeStyle="rgba(60,40,8,.8)";c.lineWidth=M*.005;c.beginPath();c.arc(0,0,r*.955,0,7);c.stroke();c.beginPath();c.arc(0,0,r*.845,0,7);c.stroke();
+        c.strokeStyle=g;c.lineWidth=r*.07;c.lineCap="butt";for(let i=0;i<3;i++){const a=i*Math.PI*2/3+.5;c.beginPath();c.moveTo(0,0);c.lineTo(Math.cos(a)*r*.86,Math.sin(a)*r*.86);c.stroke()}
+        for(let i=0;i<12;i++){const a=i*Math.PI/6+.26;c.fillStyle="#f6dc8c";c.beginPath();c.arc(Math.cos(a)*r*1.0,Math.sin(a)*r*1.0,r*.05,0,7);c.fill();c.strokeStyle="rgba(60,40,8,.8)";c.lineWidth=M*.004;c.stroke();c.beginPath();c.moveTo(Math.cos(a)*r*.96,Math.sin(a)*r*.96);c.lineTo(Math.cos(a)*r*1.04,Math.sin(a)*r*1.04);c.stroke()}
+        c.fillStyle="#d81f4a";c.beginPath();c.arc(Math.cos(-.2)*r*.2,Math.sin(-.2)*r*.2,r*.035,0,7);c.fill();c.fillStyle="#d9a93a";c.beginPath();c.arc(0,0,r*.1,0,7);c.fill();c.restore()}
+      c.drawImage(this.mv2,x-S/2,y-S/2,S,S);
+      // the rotor: a skeleton half-ring that swings as if the watch were on a wrist
+      {const ph=-Math.PI/2+Math.sin(t*.55)*1.25+Math.sin(t*1.7)*.12,h=1.35;c.save();c.translate(x,y);c.rotate(ph);
+        const g=c.createLinearGradient(-M,0,M,0);g.addColorStop(0,"#b98a2a");g.addColorStop(.3,"#ffe9a0");g.addColorStop(.6,"#d9a93a");g.addColorStop(1,"#8a6414");
+        c.fillStyle=g;c.strokeStyle="rgba(60,40,8,.75)";c.lineWidth=M*.008;c.beginPath();c.arc(0,0,M*.96,-h,h);c.arc(0,0,M*.76,h,-h,true);c.closePath();c.fill();c.stroke();
+        c.save();c.beginPath();c.arc(0,0,M*.96,-h,h);c.arc(0,0,M*.76,h,-h,true);c.closePath();c.clip();c.strokeStyle="rgba(255,255,255,.3)";c.lineWidth=M*.012;for(let k=-20;k<=20;k++){const a=k*.07;c.beginPath();c.moveTo(Math.cos(a)*M*.76,Math.sin(a)*M*.76);c.lineTo(Math.cos(a)*M*.96,Math.sin(a)*M*.96);c.stroke()}c.restore();
+        c.beginPath();c.moveTo(Math.cos(-h+.12)*M*.77,Math.sin(-h+.12)*M*.77);c.quadraticCurveTo(M*.2,-M*.1,M*.1,-M*.07);c.lineTo(M*.1,M*.07);c.quadraticCurveTo(M*.2,M*.1,Math.cos(h-.12)*M*.77,Math.sin(h-.12)*M*.77);c.lineTo(Math.cos(h-.32)*M*.77,Math.sin(h-.32)*M*.77);c.quadraticCurveTo(M*.34,0,Math.cos(-h+.32)*M*.77,Math.sin(-h+.32)*M*.77);c.closePath();c.fillStyle=g;c.fill();c.stroke();
+        c.fillStyle=g;c.beginPath();c.arc(0,0,M*.13,0,7);c.fill();c.stroke();c.fillStyle="rgba(60,40,8,.75)";c.font=`700 ${M*.07}px Georgia,serif`;c.textAlign="center";c.textBaseline="middle";c.save();c.rotate(Math.PI/2);c.fillText("21K",0,-M*.86);c.restore();c.restore();
+        this.mvSc(c,x,y,M*.05,ph)}
+      // a soft reflection on the crystal
+      c.fillStyle="rgba(255,255,255,.07)";c.beginPath();c.ellipse(x-M*.3,y-M*.42,M*.62,M*.3,-.6,0,7);c.fill();c.textBaseline="alphabetic"}
     // gauge needles tremble
     for(const g of this.gauges){const a=Math.PI*.8+(.55+.18*Math.sin(t*.7+g.ph)+.03*Math.sin(t*19+g.ph))*Math.PI*1.4;c.strokeStyle="#1a0f08";c.lineWidth=2*u;c.lineCap="round";c.beginPath();c.moveTo(g.x-Math.cos(a)*g.r*.16,g.y-Math.sin(a)*g.r*.16);c.lineTo(g.x+Math.cos(a)*g.r*.72,g.y+Math.sin(a)*g.r*.72);c.stroke();c.fillStyle="#7a5416";c.beginPath();c.arc(g.x,g.y,g.r*.1,0,7);c.fill();
       c.fillStyle="rgba(255,255,255,.18)";c.beginPath();c.ellipse(g.x-g.r*.25,g.y-g.r*.35,g.r*.42,g.r*.2,-.6,0,7);c.fill()}
@@ -7345,7 +7406,7 @@ $("netErr").hidden=netReady();
 renderRooms();dirStart();
 // New-version notice: every few minutes, compare our version with the one now on the site.
 // (Reloading mid-game is safe: the page rejoins the table and keeps the scores.)
-const APP_VER="2026-12-02r";
+const APP_VER="2026-12-02s";
 // version.txt (a few bytes, written on every deploy) instead of downloading the whole page
 function checkVersion(){
   if(!/^https?:$/.test(location.protocol)||document.hidden)return;
