@@ -584,6 +584,16 @@ button.chip:hover{border-color:var(--accent)}
 .botnote{margin:10px 0 0;padding:10px 12px;border:1px dashed var(--line2);border-radius:12px;background:var(--panel2);font-size:13px;display:flex;flex-wrap:wrap;align-items:center;gap:6px}
 .botnote span{padding:1px 8px;border-radius:999px;background:color-mix(in srgb,var(--brass) 18%,transparent);font-weight:700;font-size:12px}
 .botnote small{flex-basis:100%;color:var(--muted);font-size:12px;line-height:1.5}
+.sitem{position:relative}
+.sitem .tierb{position:absolute;left:8px;top:8px;z-index:2;font-size:10.5px;font-weight:800;letter-spacing:.04em;padding:1px 7px;border-radius:999px;background:#8a929a;color:#fff}
+.sitem.t-rare .tierb{background:#2f7fd6}.sitem.t-epic .tierb{background:#8b45d6}
+.sitem.t-legend .tierb{background:linear-gradient(90deg,#f7b733,#fc4a1a,#f7b733);background-size:200% 100%;animation:tierShine 3s linear infinite;color:#fff;text-shadow:0 1px 1px rgba(0,0,0,.3)}
+.sitem.t-rare{border-color:color-mix(in srgb,#2f7fd6 45%,var(--line2))}.sitem.t-epic{border-color:color-mix(in srgb,#8b45d6 55%,var(--line2))}
+.sitem.t-legend{border-color:#f0a33a;box-shadow:0 0 0 1px #f0a33a55,0 6px 18px -8px #f0a33a}
+.sitem .hotb{position:absolute;right:8px;top:8px;z-index:2;font-size:10.5px;font-weight:900;padding:1px 7px;border-radius:999px;background:#e5484d;color:#fff;box-shadow:0 2px 6px rgba(229,72,77,.45)}
+.sitem .hotb::before{content:"🔥 "}
+@keyframes tierShine{to{background-position:200% 0}}
+@media (prefers-reduced-motion:reduce){.sitem.t-legend .tierb{animation:none}}
 .botlv{font:inherit;font-size:13px;padding:5px 8px;border-radius:10px;border:1px solid var(--line2);background:var(--panel);color:inherit;cursor:pointer}
 #frBtn{position:fixed;right:14px;bottom:calc(14px + env(safe-area-inset-bottom));z-index:60;display:flex;align-items:center;gap:6px;border-radius:999px;padding:9px 14px;box-shadow:0 6px 18px rgba(0,0,0,.28)}
 #frBtn svg{width:18px;height:18px}
@@ -608,9 +618,14 @@ body:has(#chatBar:not([hidden])) #frPanel{bottom:calc(122px + env(safe-area-inse
 .stkpop{position:fixed;z-index:80;display:grid;grid-template-columns:repeat(4,1fr);gap:4px;max-height:min(330px,60vh);overflow:auto;padding:8px;background:var(--panel);border:1px solid var(--line2);border-radius:14px;box-shadow:0 10px 30px rgba(0,0,0,.35)}
 .stkpop button{all:unset;cursor:pointer;border-radius:10px;padding:2px;display:grid;place-items:center}
 .stkpop button:hover,.stkpop button:focus-visible{background:color-mix(in srgb,var(--brass) 18%,transparent)}
-.stkpop svg.stk{width:100%;height:auto}
-.stkw{display:block}.stkw svg.stk{width:96px;height:auto;display:block}
-.cbub.hasstk .stkw svg.stk{width:78px}
+.stkpop .stkw{width:100%}.stkpop .stkw svg.stk{width:78%}
+.stkw{display:inline-flex;flex-direction:column;align-items:center;gap:0;vertical-align:top}
+.stkw .stkb{position:relative;display:inline-block;max-width:150px;padding:4px 10px;border:2px solid #5b3d2a;border-radius:14px;background:#fff;color:#3d2616;font-size:13px;font-weight:800;line-height:1.3;text-align:center;word-break:keep-all;-webkit-font-smoothing:antialiased}
+.stkw .stkb::after{content:"";position:absolute;left:50%;bottom:-7px;width:10px;height:10px;background:#fff;border-right:2px solid #5b3d2a;border-bottom:2px solid #5b3d2a;transform:translateX(-50%) rotate(45deg)}
+.stkw svg.stk{width:92px;height:auto;display:block;margin-top:4px}
+.stkpop .stkb{font-size:11.5px;padding:3px 7px}
+.cbub.hasstk .stkw svg.stk{width:74px}
+.cbub .stkb{text-shadow:none}   /* the white-text outline of chat lines blurred the bubble's dark letters */
 .attbox{margin-top:14px;display:flex;flex-direction:column;gap:10px}
 .atthead{display:flex;align-items:baseline;gap:10px;flex-wrap:wrap}
 .atthead b{font-size:17px}.atthead small{font-size:12.5px;color:var(--brass);font-weight:700}
@@ -1214,8 +1229,8 @@ body:has(#chatBar:not([hidden])) #frPanel{bottom:calc(122px + env(safe-area-inse
       </div>
       <p id="lobbyMsg" class="note status" role="status"></p>
       <ul class="plist" id="plist"></ul>
-      <p class="botnote"><b>🤖 봇전 포인트</b> 혼자 봇과 해서 이기면 <span>쉬움 2P</span><span>보통 3P</span><span>어려움 5P</span>
-        <small>봇이 여럿이면 가장 센 봇 기준이고, 모든 봇을 이겨야 승리예요. 봇전 포인트는 하루 최대 20P(어려움이면 하루 4판)까지 쌓여요. 사람이 2명 이상이면 일반 대전 포인트가 쌓여요.</small></p>
+      <p class="botnote"><b>🤖 봇전 포인트</b> 혼자 봇과 해서 이기면 <span>쉬움 3P</span><span>보통 5P</span><span>어려움 8P</span>
+        <small>봇이 여럿이면 가장 센 봇 기준이고, 모든 봇을 이겨야 승리예요. 봇전 포인트는 하루 최대 40P(어려움이면 하루 5판)까지 쌓여요. 사람이 2명 이상이면 일반 대전 포인트가 쌓여요.</small></p>
       <div class="speclist" id="specList" hidden></div>
       <div class="actions">
         <button id="readyBtn" class="btn" type="button" hidden>준비</button>
@@ -1653,6 +1668,23 @@ function acctCidSync(){
   if(mode){cidLater=true;return}   // at a table: switch once I leave it
   cidLater=false;myCid=want;
   if(typeof LC!=="undefined"&&LC.ch&&ACC.sb){try{ACC.sb.removeChannel(LC.ch)}catch(e){}LC.ch=null;LC.last="";lcStart()}
+}
+/* Coming back to a table under another id than the seat I had (the device id before logging in, or
+   the account id since): take my old seat back if it is empty, and keep it if it has more done than a
+   seat that was just made for me. Without this a returning player started over as a new player. */
+function adoptSeat(){
+  if(mode!=="online"||!G||!T||new URLSearchParams(location.search).get("cid"))return false;
+  const F=typeof filled==="function"?filled:()=>0,pr=presentCids(),mine=G.players.find(p=>p.cid===myCid);
+  for(const c of [store.get("yd-cid"),store.get("yd-acid")]){
+    if(!c||c===myCid||!/^[a-z0-9]{8,40}$/.test(c)||pr.has(c))continue;
+    const seat=G.players.find(p=>p.cid===c);if(!seat)continue;
+    const mineN=F(myBoard&&myBoard.gid===G.gid?myBoard:null),oldB=boards.get(c),oldN=F(oldB&&oldB.gid===G.gid?oldB:null);
+    if(mine&&!(G.phase==="play"&&oldN>mineN))continue;
+    diag("adoptSeat",[myCid,c,mineN,oldN]);const prev=myCid;myCid=c;myBoard=null;
+    T.presence({cid:myCid,board:null,name:myName,left:prev}).catch(()=>{});   // "left": the seat just made for me can gotoast("하던 자리로 돌아왔어요.");
+    return true;
+  }
+  return false;
 }
 function netReady(){return typeof window.Peer==="function"}
 function openTable(c,asHost,pw,hostWait){
@@ -2334,6 +2366,7 @@ function onPeers(ch){
     if(pr.keep&&typeof pr.keep==="object")for(const k in pr.keep){const kb=pr.keep[k];if(k!==myCid&&validBoard(kb)){const o=boards.get(k);if(!o||(o.gid===kb.gid&&filled(kb)>filled(o)))boards.set(k,kb)}}
   }
   if(adopted)restoreBoards();
+  adoptSeat();   // (my board is picked up right after, by syncMyBoard)
   if(adopted&&T)T.presence({gv:G.v}).catch(()=>{});
   if(adopted&&T)T.presence({game:G}).catch(()=>{});
   chatIngest();peopleSfx();
@@ -2354,7 +2387,12 @@ function hostDuties(){
   if(mode!=="online"||!G||dutyCid()!==myCid)return;
   banSweep();
   checkOwnerAway();
-  if(G.phase==="play"){seatLateJoiners();seatBotTick();return}
+  if(G.phase==="play"){
+    // someone took their old seat back: drop the empty seat that was made for them a moment before
+    for(const p of peers){const x=p.presence&&p.presence.left;if(typeof x!=="string"||x===peerCid(p))continue;
+      const seat=G.players.find(q=>q.cid===x),b=boards.get(x);
+      if(seat&&!presentCids().has(x)&&!(b&&b.gid===G.gid&&filled(b)>0)){const ng=clone(G);ng.players=ng.players.filter(q=>q.cid!==x);commitG(ng);break}}
+    seatLateJoiners();seatBotTick();return}
   if(G.phase!=="lobby")return;
   const pr=presentCids(),own=ownerCid();const list=[];
   const readyOf=c=>c===own?true:c===myCid?myReady:!!(peerByCid(c)?.presence?.ready===true);
@@ -4529,7 +4567,7 @@ $("adminClose").onclick=()=>{$("admin").hidden=true};
 $("admin").addEventListener("click",e=>{if(e.target.id==="admin")$("admin").hidden=true});
 const SHOP={kind:"nick",items:null,owned:new Set(),eq:{},pts:null,busy:false};
 const SLOT_COL={nick:"eq_nick",title:"eq_title",dice:"eq_dice",felt:"eq_felt"};
-function ptsHTML(pt){if(!pt)return"<span>포인트를 불러오지 못했어요.</span>";const n=x=>x||0;return`<span>내 포인트</span><b>${pt.balance}P</b><span class="how">요트 대전 ${n(pt.games)}판 ${n(pt.win_pts)}P · 원카드 대전 ${n(pt.oc_games)}판 ${n(pt.oc_win_pts)}P · 매일 첫 판 ${n(pt.daily_pts)}P · 봇전 ${n(pt.bot_pts)+n(pt.oc_bot_pts)}P${pt.ach_pts?` · 업적 ${pt.ach_pts}P`:""}${pt.att_days?` · 출석 ${pt.att_days}일 ${n(pt.att_pts)}P`:""}${pt.spent?` · 사용 ${pt.spent}P`:""}</span><span class="how">온라인 판마다 참가 3P에 1등 +15P, 2등 +7P(3명 이상), 3등 +3P(4명 이상). 하루 첫 온라인 판 +10P. 봇전 승리 쉬움 2P·보통 3P·어려움 5P(게임마다 하루 최대 20P). 업적 보상도 있어요. 누적 출석 3·7·15·30·50·100일에 보너스(30~800P), 그 뒤로 50일마다 400P. 요트 다이스와 원카드가 같은 포인트예요.</span>`}
+function ptsHTML(pt){if(!pt)return"<span>포인트를 불러오지 못했어요.</span>";const n=x=>x||0;return`<span>내 포인트</span><b>${pt.balance}P</b><span class="how">요트 대전 ${n(pt.games)}판 ${n(pt.win_pts)}P · 원카드 대전 ${n(pt.oc_games)}판 ${n(pt.oc_win_pts)}P · 매일 첫 판 ${n(pt.daily_pts)}P · 봇전 ${n(pt.bot_pts)+n(pt.oc_bot_pts)}P${pt.ach_pts?` · 업적 ${pt.ach_pts}P`:""}${pt.att_days?` · 출석 ${pt.att_days}일 ${n(pt.att_pts)}P`:""}${pt.spent?` · 사용 ${pt.spent}P`:""}</span><span class="how">온라인 판마다 참가 3P에 1등 +15P, 2등 +7P(3명 이상), 3등 +3P(4명 이상). 하루 첫 온라인 판 +10P. 봇전 승리 쉬움 3P·보통 5P·어려움 8P(게임마다 하루 최대 40P). 업적 보상도 있어요. 누적 출석 3·7·15·30·50·100일에 보너스(30~800P), 그 뒤로 50일마다 400P. 요트 다이스와 원카드가 같은 포인트예요.</span>`}
 async function openShop(){
   $("shop").hidden=false;$("shopPts").innerHTML='<span>포인트 불러오는 중…</span>';
   if(!ACC.sb||!ACC.uid){$("shopPts").innerHTML='<span>로그인하면 포인트를 모으고 꾸미기를 살 수 있어요.</span>';}
@@ -4559,7 +4597,13 @@ function itemPreview(it){
   const a=hex(d.a,"#165a4d"),b=hex(d.b,"#0c3a32");
   return`<div class="pboard ft-${FELT_FX.has(d.fx)?d.fx:"none"}" style="--felt:${a};--felt2:${b};display:block;padding:0;border:0;background:none;box-shadow:none"><div class="tray" style="height:64px;min-height:0;border-radius:10px">${feltLayer(FELT_FX.has(d.fx)?d.fx:"")}</div></div>`;
 }
+/* grades: by what an item does (its price follows that). An item can name its own grade in data.tier. */
+const ITEM_TIERS={common:"일반",rare:"고급",epic:"희귀",legend:"전설"};
+function tierOf(it){const t=it.data&&it.data.tier;if(ITEM_TIERS[t])return t;const p=it.price|0;return p>=250?"legend":p>=110?"epic":p>=50?"rare":"common"}
+SHOP.hot=null;
+async function loadHot(){if(SHOP.hot||!ACC.sb)return;try{const {data}=await ACC.sb.rpc("shop_hot");SHOP.hot=new Set((data||[]).map(x=>x.id))}catch(e){SHOP.hot=new Set()}if(!$("shop").hidden)renderShop()}
 function renderShop(){
+  loadHot();
   const list=(SHOP.items||[]).filter(i=>i.kind===SHOP.kind),bal=SHOP.pts?SHOP.pts.balance:0,eq=SHOP.eq[SLOT_COL[SHOP.kind]];
   $("shopBody").innerHTML=`<div class="sgrid">${list.map(it=>{
     const own=SHOP.owned.has(it.id),on=eq===it.id;
@@ -4567,7 +4611,8 @@ function renderShop(){
       :on?`<button class="btn ghost small" type="button" data-eq="">해제</button>`
       :own?`<button class="btn small" type="button" data-eq="${it.id}">장착</button>`
       :`<button class="btn small" type="button" data-buy="${it.id}" ${bal<it.price?"disabled":""}>${bal<it.price?`${it.price-bal}P 부족`:"사기"}</button>`;
-    return`<div class="sitem${on?" on":""}">${itemPreview(it)}<div class="nm2"><span>${esc(it.name)}</span><span class="pr">${own?"보유":it.price+"P"}</span></div>${btn}</div>`}).join("")}</div>`;
+    const tr=tierOf(it),hot=SHOP.hot&&SHOP.hot.has(it.id);
+    return`<div class="sitem t-${tr}${on?" on":""}"><span class="tierb">${ITEM_TIERS[tr]}</span>${hot?'<span class="hotb">HOT</span>':""}${itemPreview(it)}<div class="nm2"><span>${esc(it.name)}</span><span class="pr">${own?"보유":it.price+"P"}</span></div>${btn}</div>`}).join("")}</div>`;
   for(const pv of $("shopBody").querySelectorAll("[data-pvfx]"))fxPreview(pv,pv.dataset.pvfx);
 }
 $("shopTabs").addEventListener("change",e=>{if(e.target.name==="shopkind"){SHOP.kind=e.target.value;renderShop()}});
@@ -4829,6 +4874,13 @@ $("feedbackBtn").onclick=()=>openBoard("feedback");
    One line on the start screen shows the newest version ("2026.11.25 ver 1.6 업데이트 공지");
    clicking it lists what changed, newest first. Add an entry at the top for every release. */
 const CHANGELOG=[
+  {ver:"2.37",time:"11:05",date:"2026.12.02",items:[
+    "게임 도중 튕겼다가 다시 들어오면 새 사람으로 처음부터 시작하던 문제를 고쳤어요. 이제 하던 자리와 기록으로 돌아와요. (오늘 낮 업데이트 뒤에 생긴 문제였어요)",
+    "이모티콘 말풍선 글씨가 흐리게 보이던 것을 또렷하게 고쳤어요.",
+    "상점 아이템에 등급(일반·고급·희귀·전설)이 표시돼요. 최근 많이 팔린 아이템에는 🔥 HOT 표시가 붙어요.",
+    "봇전 포인트를 올렸어요. 이기면 쉬움 3P·보통 5P·어려움 8P, 하루 최대 40P예요.",
+    "무늬·이펙트 없이 색만 다른 일반 등급 주사위 6종(스노우 화이트·하늘색·레몬·라일락·체리·차콜)이 상점에 나왔어요.",
+  ]},
   {ver:"2.36",time:"10:38",date:"2026.12.02",items:[
     "게임 중에도 대기실·게임판·채팅의 닉네임을 누르면 그 사람 프로필이 열려요. 거기서 바로 친구 추가를 할 수 있어요.",
     "같은 계정이면 다른 브라우저나 폰(카카오톡 안, 삼성 인터넷 등)으로 들어와도 같은 사람으로 봐요. 하던 방에 들어오면 내 자리와 점수·손패를 그대로 이어받고, 먼저 있던 화면은 방에서 나가요. (로그인했을 때)",
@@ -5611,13 +5663,11 @@ function stkSVG(s){
     stop:arm(98,68,0)+`<path d="M93 60v-6M97 59v-7M101 60v-6" stroke="${L}" stroke-width="2.2" stroke-linecap="round"/>`,
     flag:`<path d="M96 46v36" stroke="${L}" stroke-width="2.4" stroke-linecap="round"/><path d="M96 47h16l-4 5 4 5H96z" fill="#5cc87a" stroke="${L}" stroke-width="1.6"/>`+arm(94,76,0),
     clover:`<g transform="translate(97 62)" stroke="${L}" stroke-width="1.4" fill="#5cc87a"><circle cx="-4" cy="-4" r="4.5"/><circle cx="4" cy="-4" r="4.5"/><circle cx="-4" cy="4" r="4.5"/><circle cx="4" cy="4" r="4.5"/><path d="M0 4l3 12" fill="none" stroke-width="2"/></g>`}[s.p]||"";
-  // bubble width from the text (Korean ~ 11px a letter at this size)
-  const n=[...s.t].reduce((a,ch)=>a+(/[가-힣ㄱ-ㅎ]/.test(ch)?1:.6),0),w=Math.min(116,Math.max(44,n*11+18)),x=60-w/2;
-  return`<svg class="stk" viewBox="0 0 120 112" role="img" aria-label="${esc(s.t)}"><rect x="${x}" y="3" width="${w}" height="26" rx="13" fill="#fff" stroke="${L}" stroke-width="2"/><path d="M54 28l6 8 4-8" fill="#fff" stroke="${L}" stroke-width="2" stroke-linejoin="round"/><path d="M55 27h8" stroke="#fff" stroke-width="3"/><text x="60" y="21" text-anchor="middle" font-size="${n>9?11:12.5}" font-weight="800" fill="${L}" font-family="var(--f-body,sans-serif)">${esc(s.t)}</text>
-<ellipse cx="60" cy="106" rx="30" ry="4" fill="#000" opacity=".12"/><path d="M40 52q-6-12 4-12q6 2 8 9M80 52q6-12-4-12q-6 2-8 9" fill="${B}" stroke="${L}" stroke-width="2.4"/><path d="M26 82q0-34 34-34t34 34q0 22-34 22T26 82z" fill="${B}" stroke="${L}" stroke-width="2.6"/><ellipse cx="41" cy="84" rx="6" ry="3.6" fill="#ff9bb0" opacity=".6"/><ellipse cx="79" cy="84" rx="6" ry="3.6" fill="#ff9bb0" opacity=".6"/>${eyes}${mouth}${prop}</svg>`;
+  return`<svg class="stk" viewBox="0 30 120 82" role="img" aria-label="${esc(s.t)}"><ellipse cx="60" cy="106" rx="30" ry="4" fill="#000" opacity=".12"/><path d="M40 52q-6-12 4-12q6 2 8 9M80 52q6-12-4-12q-6 2-8 9" fill="${B}" stroke="${L}" stroke-width="2.4"/><path d="M26 82q0-34 34-34t34 34q0 22-34 22T26 82z" fill="${B}" stroke="${L}" stroke-width="2.6"/><ellipse cx="41" cy="84" rx="6" ry="3.6" fill="#ff9bb0" opacity=".6"/><ellipse cx="79" cy="84" rx="6" ry="3.6" fill="#ff9bb0" opacity=".6"/>${eyes}${mouth}${prop}</svg>`;
 }
 // text for a chat line: a sticker picture, or the plain (escaped) text
-function msgHTML(x){const s=stkOf(x);return s?`<span class="stkw">${stkSVG(s)}</span>`:esc(x)}
+function stkHTML(s){return`<span class="stkw"><span class="stkb">${esc(s.t)}</span>${stkSVG(s)}</span>`}
+function msgHTML(x){const s=stkOf(x);return s?stkHTML(s):esc(x)}
 // what the voice reads for a sticker
 function stkSay(x){const s=stkOf(x);return s?s.t:x}
 // the picker: a 😊 button beside a chat input; picking one sends "[s:id]" through that input's send
@@ -5625,7 +5675,7 @@ function stkPicker(inputId,send){
   const inp=$(inputId);if(!inp||inp.dataset.stk)return;inp.dataset.stk="1";
   const b=document.createElement("button");b.type="button";b.className="btn ghost small stkbtn";b.setAttribute("aria-label","이모티콘");b.textContent="😊";
   const pop=document.createElement("div");pop.className="stkpop";pop.hidden=true;pop.setAttribute("role","dialog");pop.setAttribute("aria-label","이모티콘 고르기");
-  pop.innerHTML=STK.map(s=>`<button type="button" data-stk="${s.id}" title="${esc(s.t)}">${stkSVG(s)}</button>`).join("");
+  pop.innerHTML=STK.map(s=>`<button type="button" data-stk="${s.id}" title="${esc(s.t)}">${stkHTML(s)}</button>`).join("");
   inp.insertAdjacentElement("beforebegin",b);document.body.appendChild(pop);
   const place=()=>{const r=b.getBoundingClientRect(),w=Math.min(360,innerWidth-16);pop.style.width=w+"px";pop.style.left=Math.max(8,Math.min(innerWidth-w-8,r.left))+"px";pop.style.bottom=(innerHeight-r.top+8)+"px"};
   b.onclick=e=>{e.preventDefault();if(b.disabled||inp.disabled)return;pop.hidden=!pop.hidden;if(!pop.hidden)place()};
@@ -5887,7 +5937,7 @@ $("netErr").hidden=netReady();
 renderRooms();dirStart();
 // New-version notice: every few minutes, compare our version with the one now on the site.
 // (Reloading mid-game is safe: the page rejoins the table and keeps the scores.)
-const APP_VER="2026-12-02d";
+const APP_VER="2026-12-02e";
 // version.txt (a few bytes, written on every deploy) instead of downloading the whole page
 function checkVersion(){
   if(!/^https?:$/.test(location.protocol)||document.hidden)return;
@@ -5914,7 +5964,8 @@ paintSound();
 render();
 // refreshed while at a table (same code in the address, recent, nickname known)? go straight back in
 (()=>{
-  let last=null;try{last=JSON.parse(store.get("yd-last-"+myCid)||"null")}catch(e){}
+  // the last table, under any id this browser has used (device or account): the newest one
+  let last=null;for(const id of new Set([myCid,store.get("yd-cid"),store.get("yd-acid")])){if(!id)continue;try{const l=JSON.parse(store.get("yd-last-"+id)||"null");if(l&&l.code&&(!last||l.at>last.at))last=l}catch(e){}}
   if(!last||!/^[A-Z0-9]{4}$/.test(last.code||"")||!myName||!netReady())return;
   const age=Date.now()-last.at;
   if(/^[A-Z0-9]{4}$/.test(h)?(last.code===h&&age<3*3600e3):age<30*60e3)autoRejoin(last.code);
