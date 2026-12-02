@@ -572,6 +572,25 @@ button.chip:hover{border-color:var(--accent)}
 @media (prefers-reduced-motion:reduce){.ttl[class*="ts-"],.ttl[class*="ts-"]::before,.ttl[class*="ts-"]::after{animation:none!important}}
 /* 마이페이지: my titles */
 /* 출석 */
+#frBtn{position:fixed;right:14px;bottom:calc(14px + env(safe-area-inset-bottom));z-index:60;display:flex;align-items:center;gap:6px;border-radius:999px;padding:9px 14px;box-shadow:0 6px 18px rgba(0,0,0,.28)}
+#frBtn svg{width:18px;height:18px}
+#frBtn .n{position:absolute;top:-5px;right:-4px;min-width:18px;height:18px;border-radius:9px;background:#e5484d;color:#fff;font-size:11px;display:grid;place-items:center;padding:0 4px}
+body:has(#chatBar:not([hidden])) #frBtn{bottom:calc(70px + env(safe-area-inset-bottom))}
+#frPanel{position:fixed;right:14px;bottom:calc(66px + env(safe-area-inset-bottom));z-index:61;width:min(380px,calc(100vw - 28px));max-height:min(520px,70vh);overflow:auto;background:var(--panel);border:1px solid var(--line2);border-radius:16px;padding:14px;box-shadow:0 14px 40px rgba(0,0,0,.35)}
+body:has(#chatBar:not([hidden])) #frPanel{bottom:calc(122px + env(safe-area-inset-bottom))}
+#frPanel .frhead{display:flex;align-items:center;gap:10px;flex-wrap:wrap}#frPanel .frhead h2{flex:1;margin:0;font-size:18px}
+#frPanel h3{font-size:13px;color:var(--muted);margin:14px 0 6px}
+.frul{list-style:none;margin:0;padding:0;display:flex;flex-direction:column;gap:6px}
+.frul li{display:flex;align-items:center;gap:8px;padding:7px 8px;border:1px solid var(--line2);border-radius:12px;background:var(--panel2)}
+.frul .frn{flex:1;min-width:0;display:flex;align-items:center;gap:6px;overflow:hidden;white-space:nowrap}
+.frmemo{font-style:normal;font-size:11.5px;padding:1px 7px;border-radius:999px;background:color-mix(in srgb,var(--brass) 20%,transparent);color:var(--ink,inherit)}
+.frs{font-size:11.5px;color:var(--muted);white-space:nowrap}.frs.on{color:#2f9e5b;font-weight:700}.frs.away{color:#c98a14}
+.frdot{width:9px;height:9px;border-radius:50%;flex:none;background:#9aa0a6}.frdot.on{background:#34c26b;box-shadow:0 0 0 3px rgba(52,194,107,.2)}.frdot.away{background:#f0a92b}
+.frul .btn.small{padding:4px 9px}
+.frpbtn{margin-top:8px}
+#frPop{position:fixed;left:50%;top:calc(14px + env(safe-area-inset-top));transform:translateX(-50%);z-index:90;display:flex;align-items:center;gap:8px;flex-wrap:wrap;justify-content:center;max-width:calc(100vw - 24px);padding:10px 14px;border-radius:14px;background:var(--panel);border:1px solid var(--brass);box-shadow:0 10px 30px rgba(0,0,0,.35);animation:frIn .3s ease-out}
+#frPop.out{opacity:0;transition:opacity .45s}
+@keyframes frIn{from{transform:translate(-50%,-20px);opacity:0}}
 .stkbtn{min-width:38px;padding-left:8px;padding-right:8px;font-size:17px;line-height:1}
 .stkpop{position:fixed;z-index:80;display:grid;grid-template-columns:repeat(4,1fr);gap:4px;max-height:min(330px,60vh);overflow:auto;padding:8px;background:var(--panel);border:1px solid var(--line2);border-radius:14px;box-shadow:0 10px 30px rgba(0,0,0,.35)}
 .stkpop button{all:unset;cursor:pointer;border-radius:10px;padding:2px;display:grid;place-items:center}
@@ -3900,7 +3919,7 @@ function setAcct(sess){
   const su=sess&&sess.user,u=su&&!su.is_anonymous?su:null,uid=u?u.id:null;   // an anonymous session is only for voting
   ACC.username=u?((u.user_metadata&&u.user_metadata.username)||(u.email||"").split("@")[0]):null;
   if(uid===ACC.uid)return;
-  ACC.uid=uid;ACC.nickSent=null;setTimeout(checkAdmin,0);if(ACC.ready){setTimeout(checkBan,0);if(uid){setTimeout(()=>claimAch([]),1500);setTimeout(attendTick,1200)}}
+  ACC.uid=uid;ACC.nickSent=null;setTimeout(checkAdmin,0);if(ACC.ready){setTimeout(checkBan,0);if(uid){setTimeout(()=>claimAch([]),1500);setTimeout(attendTick,1200)}}setTimeout(frLoad,uid?1600:0);
   if(T)T.presence({uid}).catch(()=>{});
   try{render()}catch(e){}
 }
@@ -3910,7 +3929,7 @@ if(!new URLSearchParams(location.search).has("nodb"))
     const {data}=await ACC.sb.auth.getSession();
     setAcct(data&&data.session);
     ACC.sb.auth.onAuthStateChange((ev,sess)=>setTimeout(()=>setAcct(sess),0));
-    ACC.ready=true;acctUI();loadWords();checkBan();wrapInit();lcStart();loadAdmins();if(ACC.uid)setTimeout(()=>claimAch([]),3000);setTimeout(attendTick,2000);
+    ACC.ready=true;acctUI();loadWords();checkBan();wrapInit();lcStart();loadAdmins();if(ACC.uid)setTimeout(()=>claimAch([]),3000);setTimeout(attendTick,2000);setTimeout(frLoad,2200);
   }).catch(()=>{ACC.failed=true;acctUI();lcInputState()});
 else{ACC.failed=true}
 // keep the nickname shown on the rankings up to date
@@ -4119,19 +4138,21 @@ let profSeq=0;
    Who is online comes from Realtime presence; messages are rows in lobby_chat (the database checks
    words, links, numbers and flooding; we also mask words before sending and when showing). */
 var LC={ch:null,msgs:[],people:[],busy:false,last:"",trackT:0};
-function lcTrackInfo(){return{name:(myName||$("nick").value.trim()||"손님").slice(0,12),uid:ACC.uid||null,where:mode==="online"?"게임 중":mode==="ai"?"봇전 중":"로비",at:Date.now()}}
+function lcTrackInfo(){let away=false;try{away=FR.away}catch(e){}return{name:(myName||$("nick").value.trim()||"손님").slice(0,12),uid:ACC.uid||null,where:mode==="online"?"게임 중":mode==="ai"?"봇전 중":"로비",g:ACH_GAME,away,at:Date.now()}}
 // the presence update is remembered as sent only when the server says ok (it can time out while
 // the connection re-joins, e.g. right after logging in); otherwise it is tried again
-function lcTrack(){if(!LC.ch||LC.trackT)return;LC.trackT=setTimeout(()=>{LC.trackT=0;const inf=lcTrackInfo(),k=JSON.stringify([inf.name,inf.uid,inf.where]);if(k===LC.last)return;LC.last=k;
+function lcTrack(){if(!LC.ch||LC.trackT)return;LC.trackT=setTimeout(()=>{LC.trackT=0;const inf=lcTrackInfo(),k=JSON.stringify([inf.name,inf.uid,inf.where,inf.away]);if(k===LC.last)return;LC.last=k;
   Promise.resolve(LC.ch.track(inf)).then(r=>{if(r!=="ok"){if(LC.last===k)LC.last="";setTimeout(lcTrack,3000)}},()=>{if(LC.last===k)LC.last="";setTimeout(lcTrack,3000)})},400)}
 function lcStart(){
   if(!ACC.sb||LC.ch)return;
   LC.ch=ACC.sb.channel("lounge",{config:{presence:{key:myCid}}});
   LC.ch.on("presence",{event:"sync"},()=>{
     const st=LC.ch.presenceState(),list=[];
-    for(const [k,arr] of Object.entries(st)){const x=arr[arr.length-1];if(x)list.push({cid:k,name:maskBad(String(x.name||"손님").slice(0,12)),uid:isUUID(x.uid)?x.uid:null,where:typeof x.where==="string"?x.where.slice(0,8):""})}
+    for(const [k,arr] of Object.entries(st)){const x=arr[arr.length-1];if(x)list.push({cid:k,name:maskBad(String(x.name||"손님").slice(0,12)),uid:isUUID(x.uid)?x.uid:null,where:typeof x.where==="string"?x.where.slice(0,8):"",g:typeof x.g==="string"?x.g.slice(0,12):"yacht",away:x.away===true})}
     LC.people=list.sort((a,b)=>(b.cid===myCid)-(a.cid===myCid)||a.name.localeCompare(b.name));lcRenderWho();
   });
+  LC.ch.on("broadcast",{event:"freq"},m=>frOnSay("freq",m&&m.payload));
+  LC.ch.on("broadcast",{event:"fok"},m=>frOnSay("fok",m&&m.payload));
   LC.ch.on("broadcast",{event:"look"},m=>{const u=m&&m.payload&&m.payload.uid;if(!isUUID(u))return;const c=winsCache.get(u);if(c)c.t=0;winsOf(u)});
   LC.ch.on("postgres_changes",{event:"INSERT",schema:"public",table:"lobby_chat"},p=>{const r=p.new;if(r&&!LC.msgs.some(m=>m.id===r.id)){LC.msgs.push(r);if(LC.msgs.length>80)LC.msgs.shift();lcRender(true)}});
   LC.ch.on("postgres_changes",{event:"DELETE",schema:"public",table:"lobby_chat"},p=>{const id=p.old&&p.old.id;if(id){LC.msgs=LC.msgs.filter(m=>m.id!==id);lcRender()}});
@@ -4551,7 +4572,7 @@ async function openProfile(uid){
       body.querySelectorAll("[data-ptab]").forEach(x=>x.setAttribute("aria-selected",String(x===b)));
       body.querySelectorAll(".ppane").forEach(x=>x.hidden=x.dataset.pane!==b.dataset.ptab)});
     const ps=$("profShop");if(ps)ps.onclick=()=>{$("prof").hidden=true;openShop()};
-    wireVoicePane(body);if(mine){loadTitlePane(body);loadAttPane(body)}
+    wireVoicePane(body);if(mine){loadTitlePane(body);loadAttPane(body)}else frProfileBtn(body,d.id);
     achSection(d.id,mine).then(h=>{if(seq===profSeq){const a=body.querySelector('[data-pane="ach"]');if(a)a.innerHTML=h;const n=/업적 (\d+)/.exec(h);const t=body.querySelector('[data-ptab="ach"]');if(n&&t)t.textContent="업적 "+n[1]}});
     if(!mine){const rb=document.createElement("button");rb.className="btn ghost small repb";rb.type="button";rb.textContent="이 사람 신고하기";rb.style.alignSelf="flex-start";rb.onclick=()=>openReport({uid:d.id,name:d.name+" (@"+d.username+")"});body.appendChild(rb)}
   }catch(e){if(seq===profSeq)body.innerHTML='<p class="note">프로필을 불러오지 못했어요. 잠시 후 다시 해 주세요.</p>'}
@@ -4728,6 +4749,11 @@ $("feedbackBtn").onclick=()=>openBoard("feedback");
    One line on the start screen shows the newest version ("2026.11.25 ver 1.6 업데이트 공지");
    clicking it lists what changed, newest first. Add an entry at the top for every release. */
 const CHANGELOG=[
+  {ver:"2.34",time:"10:06",date:"2026.12.02",items:[
+    "친구 기능이 생겼어요. 닉네임을 눌러 프로필을 열고 [친구 추가]를 누르면 요청이 가요. 요청이 오면 화면 위에 바로 수락/거절 알림이 떠요.",
+    "오른쪽 아래 [친구] 버튼에서 친구가 지금 어디서 노는지(온라인(요트다이스)·온라인(원카드)) 또는 오프라인인지 볼 수 있어요. 원하면 나를 자리비움으로 표시할 수도 있어요.",
+    "친구마다 10자 메모를 달 수 있어요. 메모는 나만, 친구 목록에서만 보여요.",
+  ]},
   {ver:"2.33",time:"09:58",date:"2026.12.02",items:[
     "채팅에 이모티콘이 생겼어요. 입력창 옆 😊을 누르면 동글동글한 몽이가 말풍선으로 인사하고, 응원하고, 도발해요. (라운지 채팅에서도 돼요)",
     "방장이 새로고침한 뒤 방 상태가 엇갈려 게임이 멈출 수 있던 문제를 고쳤어요.",
@@ -5449,6 +5475,125 @@ function stkPicker(inputId,send){
   addEventListener("resize",()=>{if(!pop.hidden)place()});
   new MutationObserver(()=>{b.disabled=inp.disabled}).observe(inp,{attributes:true,attributeFilter:["disabled"]});b.disabled=inp.disabled;
 }
+/* ---------- 친구 ----------
+   Requests and the list live in the database (friend_* RPCs). Who is online comes from the shared
+   lounge channel, which both games join: each page tells which game it is ("g") and whether its
+   player chose to look away ("away"). A new request is announced on that channel so the other side
+   sees it at once; the popup only re-reads the list, it never trusts the message itself. */
+const FR={list:[],inc:[],out:new Set(),loaded:0,busy:false,away:store.get("yd-away")==="1",open:false,seen:new Set()};
+const GAME_NAME={yacht:"요트다이스",onecard:"원카드",blackjack:"블랙잭",holdem:"홀덤"};
+async function frLoad(){
+  if(!ACC.sb||!ACC.uid){FR.list=[];FR.inc=[];FR.out=new Set();frBadge();if(FR.open)frRender();return}
+  try{
+    const {data,error}=await ACC.sb.rpc("friend_list");if(error||!data)return;
+    FR.list=Array.isArray(data.friends)?data.friends:[];FR.inc=Array.isArray(data.incoming)?data.incoming:[];
+    FR.out=new Set(Array.isArray(data.outgoing)?data.outgoing:[]);FR.loaded=Date.now();
+    frBadge();if(FR.open)frRender();
+  }catch(e){}
+}
+function frIs(uid){return FR.list.some(f=>f.id===uid)}
+function frStatus(uid){
+  const here=(LC.people||[]).filter(x=>x.uid===uid);
+  if(!here.length)return{k:"off",t:"오프라인"};
+  const on=here.find(x=>!x.away);
+  if(!on)return{k:"away",t:"자리비움"};
+  return{k:"on",t:`온라인(${GAME_NAME[on.g]||"요트다이스"})`};
+}
+function frBadge(){
+  const b=$("frBtn");if(!b)return;
+  b.hidden=!ACC.uid;
+  const n=FR.inc.length,d=b.querySelector(".n");d.textContent=n>9?"9+":String(n);d.hidden=!n;
+}
+function frSay(ev,to,extra){try{if(LC.ch)LC.ch.send({type:"broadcast",event:ev,payload:Object.assign({to,from:ACC.uid,name:myName||ACC.username||""},extra||{})})}catch(e){}}
+async function frRequest(uid){
+  if(!ACC.sb||!ACC.uid){toast("로그인하면 친구를 추가할 수 있어요.");return}
+  const {data,error}=await ACC.sb.rpc("friend_request",{target:uid});
+  if(error){const m=String(error.message||"");toast(/too many/.test(m)?"친구 요청을 너무 많이 보냈어요. 잠시 후 다시 해 주세요.":/full/.test(m)?"친구는 200명까지 둘 수 있어요.":/banned/.test(m)?"이용이 제한된 상태예요.":"친구 요청을 보내지 못했어요.");return}
+  if(data==="friends"){toast("서로 요청해서 바로 친구가 됐어요!");frSay("fok",uid)}
+  else if(data==="already")toast("이미 친구예요.");
+  else{toast("친구 요청을 보냈어요.");frSay("freq",uid)}
+  await frLoad();
+}
+async function frRespond(uid,accept){
+  const {data,error}=await ACC.sb.rpc("friend_respond",{other:uid,accept});
+  if(error){toast("처리하지 못했어요. 잠시 후 다시 해 주세요.");return}
+  if(accept&&data==="friends"){toast("친구가 됐어요!");frSay("fok",uid)}
+  else if(!accept)toast("요청을 거절했어요.");
+  await frLoad();
+}
+async function frRemove(uid,name){
+  if(!confirm(`${name}님을 친구에서 지울까요?`))return;
+  const {error}=await ACC.sb.rpc("friend_remove",{other:uid});if(error){toast("지우지 못했어요.");return}
+  toast("친구에서 지웠어요.");await frLoad();
+}
+async function frMemo(uid,m){
+  const v=String(m||"").trim().slice(0,10);
+  const {error}=await ACC.sb.rpc("friend_memo",{other:uid,m:v});if(error){toast("메모를 저장하지 못했어요.");return}
+  const f=FR.list.find(x=>x.id===uid);if(f)f.memo=v;frRender();
+}
+function frSetAway(on){FR.away=!!on;store.set("yd-away",FR.away?"1":"");if(typeof lcTrack==="function"){LC.last="";lcTrack()}toast(FR.away?"친구들에게 자리비움으로 보여요.":"친구들에게 다시 온라인으로 보여요.")}
+// the list (only I see the memos, and only here)
+function frRender(){
+  const box=$("frList");if(!box)return;
+  if(!ACC.uid){box.innerHTML='<p class="note">로그인하면 친구를 추가하고 접속 상태를 볼 수 있어요.</p>';return}
+  const inc=FR.inc.map(r=>`<li class="frreq"><span class="frn">${plink(r.id,maskBad(r.name||"?"))}</span><span class="frs">친구 요청</span><button class="btn small" type="button" data-fracc="${r.id}">수락</button><button class="btn ghost small" type="button" data-frdec="${r.id}">거절</button></li>`).join("");
+  const order={on:0,away:1,off:2};
+  const fl=FR.list.map(f=>({f,s:frStatus(f.id)})).sort((a,b)=>order[a.s.k]-order[b.s.k]||String(a.f.name).localeCompare(String(b.f.name)));
+  const rows=fl.map(({f,s})=>`<li><i class="frdot ${s.k}" aria-hidden="true"></i><span class="frn">${plink(f.id,maskBad(f.name||"?"))}${f.memo?`<em class="frmemo">${esc(f.memo)}</em>`:""}</span><span class="frs ${s.k}">${s.t}</span>
+      <button class="btn ghost small" type="button" data-frmemo="${f.id}" title="메모">메모</button><button class="btn ghost small frx" type="button" data-frdel="${f.id}" data-name="${esc(f.name||"")}" title="친구 지우기" aria-label="친구 지우기">✕</button></li>`).join("");
+  box.innerHTML=(inc?`<h3>받은 요청</h3><ul class="frul">${inc}</ul>`:"")+`<h3>친구 ${FR.list.length}명</h3>`+(rows?`<ul class="frul">${rows}</ul>`:'<p class="note">아직 친구가 없어요. 라운지나 순위에서 닉네임을 누르면 친구 추가를 할 수 있어요.</p>');
+  $("frAway").checked=FR.away;
+}
+function frOpen(){FR.open=true;$("frPanel").hidden=false;frRender();frLoad()}
+function frClose(){FR.open=false;$("frPanel").hidden=true}
+// the popup when someone asks
+function frPopup(r){
+  if(!r||FR.seen.has(r.id))return;FR.seen.add(r.id);
+  const old=$("frPop");if(old)old.remove();
+  const d=document.createElement("div");d.id="frPop";d.setAttribute("role","alert");
+  d.innerHTML=`<span><b>${esc(maskBad(r.name||"누군가"))}</b>님이 친구 추가를 요청했어요</span><button class="btn small" type="button" data-a="1">수락</button><button class="btn ghost small" type="button" data-a="0">거절</button>`;
+  d.addEventListener("click",e=>{const b=e.target.closest("[data-a]");if(!b)return;d.remove();frRespond(r.id,b.dataset.a==="1")});
+  document.body.appendChild(d);blip(880,1320,.08,.08);
+  setTimeout(()=>{if(d.isConnected){d.classList.add("out");setTimeout(()=>d.remove(),500)}},8000);   // still waiting in the list
+}
+// 친구 추가 button in someone's profile
+function frProfileBtn(body,uid){
+  const pid=body.querySelector(".pid");if(!pid||!ACC.uid||uid===ACC.uid)return;
+  const b=document.createElement("button");b.type="button";b.className="btn small frpbtn";
+  const paint=()=>{const f=frIs(uid),sent=FR.out.has(uid),inc=FR.inc.some(r=>r.id===uid);
+    b.textContent=f?"친구 ✓":sent?"요청 보냄":inc?"요청 수락":"친구 추가";b.disabled=f||sent};
+  paint();b.onclick=async()=>{b.disabled=true;if(FR.inc.some(r=>r.id===uid))await frRespond(uid,true);else await frRequest(uid);paint()};
+  pid.appendChild(b);
+  if(!FR.loaded)frLoad().then(paint);
+}
+(function frInit(){
+  const btn=document.createElement("button");btn.id="frBtn";btn.type="button";btn.className="btn";btn.hidden=true;btn.setAttribute("aria-label","친구 목록");
+  btn.innerHTML='<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true"><circle cx="9" cy="8" r="3.5"/><path d="M2.5 20c.6-3.6 3.3-5.5 6.5-5.5s5.9 1.9 6.5 5.5"/><circle cx="17" cy="9" r="2.6"/><path d="M16 14.6c2.6.1 4.6 1.8 5.3 4.6"/></svg><span>친구</span><b class="n" hidden>0</b>';
+  const pn=document.createElement("div");pn.id="frPanel";pn.hidden=true;pn.setAttribute("role","dialog");pn.setAttribute("aria-label","친구 목록");
+  pn.innerHTML=`<div class="frhead"><h2>친구</h2><label class="chk"><input type="checkbox" id="frAway"> 자리비움으로 표시</label><button class="btn ghost small" type="button" id="frClose">닫기</button></div><div id="frList"></div>`;
+  document.body.append(btn,pn);
+  btn.onclick=()=>FR.open?frClose():frOpen();
+  pn.addEventListener("click",async e=>{
+    const t=e.target;let b;
+    if(t.id==="frClose"){frClose();return}
+    if((b=t.closest("[data-fracc]"))){b.disabled=true;await frRespond(b.dataset.fracc,true);return}
+    if((b=t.closest("[data-frdec]"))){b.disabled=true;await frRespond(b.dataset.frdec,false);return}
+    if((b=t.closest("[data-frdel]"))){await frRemove(b.dataset.frdel,b.dataset.name);return}
+    if((b=t.closest("[data-frmemo]"))){const f=FR.list.find(x=>x.id===b.dataset.frmemo);const v=prompt(`${f?f.name:""}님 메모 (10자까지, 나만 보여요)`,f&&f.memo||"");if(v!==null)frMemo(b.dataset.frmemo,v);return}
+  });
+  pn.addEventListener("change",e=>{if(e.target.id==="frAway")frSetAway(e.target.checked)});
+  document.addEventListener("keydown",e=>{if(e.key==="Escape"&&FR.open)frClose()});
+  setInterval(()=>{if(ACC.uid&&document.visibilityState==="visible"&&Date.now()-FR.loaded>120000)frLoad()},30000);   // a request missed while away still shows up
+  setInterval(()=>{if(FR.open)frRender()},15000);   // statuses change
+})();
+// called from the lounge channel
+function frOnSay(ev,p){
+  if(!p||p.to!==ACC.uid||!isUUID(p.from))return;
+  frLoad().then(()=>{
+    if(ev==="freq"){const r=FR.inc.find(x=>x.id===p.from);if(r)frPopup(r)}
+    else if(ev==="fok"&&frIs(p.from))toast(`${maskBad(String(p.name||"").slice(0,12))}님과 친구가 됐어요!`);
+  });
+}
 function voicePaneHTML(){
   return`<h3>내 목소리 <span class="lock">방 채팅을 읽어 줄 때 다른 사람에게 이 목소리로 들려요</span></h3>
     <ul class="vlist">${Object.entries(TTS_V).map(([k,v])=>`<li class="${k===TTS.mine?"on":""}"><label><input type="radio" name="ttsv" value="${k}" ${k===TTS.mine?"checked":""}><span>${esc(v.n)}</span></label><button class="btn ghost small" type="button" data-ttstry="${k}">들어보기</button></li>`).join("")}</ul>
@@ -5583,7 +5728,7 @@ $("netErr").hidden=netReady();
 renderRooms();dirStart();
 // New-version notice: every few minutes, compare our version with the one now on the site.
 // (Reloading mid-game is safe: the page rejoins the table and keeps the scores.)
-const APP_VER="2026-12-02a";
+const APP_VER="2026-12-02b";
 // version.txt (a few bytes, written on every deploy) instead of downloading the whole page
 function checkVersion(){
   if(!/^https?:$/.test(location.protocol)||document.hidden)return;
