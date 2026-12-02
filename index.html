@@ -1775,6 +1775,9 @@ function openTable(c,asHost,pw,hostWait){
     });
     peer.on("disconnected",()=>{if(!closed)setTimeout(()=>{try{if(!closed&&!peer.destroyed&&peer.disconnected)peer.reconnect()}catch(e){}},1500)});
     peer.on("open",pid=>{
+      // "open" comes again each time the link to the signalling server is restored. Starting over there wiped
+      // what this page was announcing (a relay then sent newcomers an empty table) and wired everything twice.
+      if(myId)return;
       myId=pid;pres[myId]={};
       if(asHost){
         settled=true;clearTimeout(to);resolve(api);
@@ -2388,7 +2391,8 @@ function onPeers(ch){
     const pr=p.presence||{};
     if(pr.game&&validG(pr.game))seenV=Math.max(seenV,+pr.game.v||0);
     if(typeof pr.gv==="number"&&pr.gv>0&&pr.gv<1e9)seenV=Math.max(seenV,pr.gv);   // the version each one holds now
-    if(pr.game&&validG(pr.game)&&better(pr.game,G)){if(G&&pr.game.gid!==G.gid){const sw=G.phase==="play"&&pr.game.phase==="play";diag(sw?"gidswap":"newgame",{from:[G.gid,G.phase,G.v,G.w],to:[pr.game.gid,pr.game.phase,pr.game.v,pr.game.w],by:peerCid(p)});if(sw)setTimeout(()=>diagSend("gidswap"),1500)}G=pr.game;adopted=true}
+    if(pr.game&&validG(pr.game)&&better(pr.game,G)){if(G&&pr.game.gid!==G.gid){const sw=G.phase==="play"&&pr.game.phase==="play";diag(sw?"gidswap":"newgame",{from:[G.gid,G.phase,G.v,G.w],to:[pr.game.gid,pr.game.phase,pr.game.v,pr.game.w],by:peerCid(p)});if(sw){setTimeout(()=>diagSend("gidswap"),1500);const q=pr.game.gid;setTimeout(()=>{if(T)T.presence({dq:q}).catch(()=>{})},300)}}G=pr.game;adopted=true}
+    if(pr.dq&&!p.sameTab&&G&&pr.dq===G.gid&&G.w===mePeer)diagSend("gidswap-src");
     const c=peerCid(p);
     // never let a fresh/older copy of the same game replace a more complete one we already saw
     if(c&&!p.sameTab&&validBoard(pr.board)){const o=boards.get(c);if(!o||o.gid!==pr.board.gid||filled(pr.board)>=filled(o))boards.set(c,pr.board)}
@@ -4923,6 +4927,10 @@ $("feedbackBtn").onclick=()=>openBoard("feedback");
    One line on the start screen shows the newest version ("2026.11.25 ver 1.6 업데이트 공지");
    clicking it lists what changed, newest first. Add an entry at the top for every release. */
 const CHANGELOG=[
+  {ver:"2.43",time:"14:05",date:"2026.12.02",items:[
+    "방에 들어갔는데 '테이블에 연결됐지만 게임 정보를 아직 받지 못했어요'만 뜨고 멈추던 문제를 고쳤어요. 방장의 인터넷이 잠깐 끊겼다 다시 붙으면 방 정보가 비워진 채로 전달되던 것이 원인이었어요. (방장 화면이 새 버전이어야 해요. 방장이 새로고침하면 바로 적용돼요.)",
+    "게임 시작·다시 하기 버튼이 엉뚱한 상태에서 눌려 진행 중인 판을 덮어쓰지 않도록 안전장치를 넣었어요.",
+  ]},
   {ver:"2.42",time:"13:35",date:"2026.12.02",items:[
     "타짜 패러디 이모티콘 3개가 늘었어요: 싸늘하다…, 자 지금부터 확인 들어가겠습니다잉, 이봐 예림이! 그 패 봐봐!",
   ]},
@@ -5287,7 +5295,8 @@ document.addEventListener("click",e=>{
 $("plist").addEventListener("change",e=>{const s=e.target.closest("[data-botlv]");if(s)setBotLv(s.dataset.botlv,s.value)});
 $("plist").addEventListener("click",e=>{const b=e.target.closest("[data-botdel]");if(b)removeBot(b.dataset.botdel)});
 $("startBtn").onclick=()=>{
-  if(!G||!isOwner())return;
+  if(!G||!isOwner()||G.phase!=="lobby")return;   // only from the waiting room: never over a game in progress
+  diag("start",[G.gid||0,G.v,G.players.length,peers.length]);
   myBoard=null;
   commitG({phase:"play",gid:rid(),players:G.players.map(p=>botSeat(p.cid)?{cid:p.cid,name:p.name,bot:true,lv:botLvOf(p.cid)}:{cid:p.cid,name:p.name})});
 };
@@ -5298,7 +5307,8 @@ $("closeOver").onclick=()=>{overDismissed=G&&G.gid;$("over").hidden=true};
 $("againBtn").onclick=()=>{
   if(mode==="local"){startLocal(G.players.map(p=>p.name));return}
   if(mode==="ai"){startAI(botLevel);return}
-  if(!isOwner()||!G)return;
+  if(!isOwner()||!G||G.phase!=="over")return;
+  diag("again",[G.gid||0,G.v]);
   const pr=presentCids();
   commitG({phase:"lobby",players:G.players.filter(p=>pr.has(p.cid)).map(p=>({cid:p.cid,name:p.name,ready:p.cid===myCid}))});
   myReady=false;
@@ -6399,7 +6409,7 @@ $("netErr").hidden=netReady();
 renderRooms();dirStart();
 // New-version notice: every few minutes, compare our version with the one now on the site.
 // (Reloading mid-game is safe: the page rejoins the table and keeps the scores.)
-const APP_VER="2026-12-02k";
+const APP_VER="2026-12-02l";
 // version.txt (a few bytes, written on every deploy) instead of downloading the whole page
 function checkVersion(){
   if(!/^https?:$/.test(location.protocol)||document.hidden)return;
