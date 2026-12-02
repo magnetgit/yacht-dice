@@ -5088,6 +5088,9 @@ $("feedbackBtn").onclick=()=>openBoard("feedback");
    One line on the start screen shows the newest version ("2026.11.25 ver 1.6 업데이트 공지");
    clicking it lists what changed, newest first. Add an entry at the top for every release. */
 const CHANGELOG=[
+  {ver:"2.54",time:"00:10",date:"2026.12.03",items:[
+    "이모티콘 2개가 늘었어요: 신고합니다!, 너 수상해…",
+  ]},
   {ver:"2.53",time:"23:55",date:"2026.12.02",items:[
     "다른 사람이 주사위를 던질 때마다 내 점수 칸이 눌렸다 안 눌렸다 깜빡이고 클릭이 씹히던 것을 고쳤어요. 이제 점수판은 달라진 칸만 바뀌어요.",
   ]},
@@ -5928,6 +5931,8 @@ const STK=[
   {id:"yerim",t:"이봐 예림이! 그 패 봐봐!",e:"angry",m:"open",p:"point2",c:"#ffd9c2"},
   {id:"ssok",t:"쏘옥 쏙쏙",e:"happy",m:"cat",p:"pop",c:"#ffe3ef"},
   {id:"kkabi",t:"까비~",e:"shut",m:"wobble",p:"miss",c:"#e8f1ff"},
+  {id:"report",t:"신고합니다!",e:"angry",m:"open",p:"report",c:"#ffd9c2"},
+  {id:"sus",t:"너 수상해…",e:"cold",m:"flat",p:"sus",c:"#e6dcff"},
   {id:"lvs1",t:"반짝반짝!",e:"star",m:"smile",p:"spark",c:"#c9d6ff",lv:20},
   {id:"lvs2",t:"소원을 빌어 봐",e:"happy",m:"cat",p:"moon",c:"#d6e4ff",lv:20},
   {id:"lvs3",t:"별 따러 가자!",e:"spark",m:"grin",p:"fist",c:"#ffe9c7",lv:20}];
@@ -5985,6 +5990,8 @@ function stkSVG(s){
     point2:arm(97,74,0)+`<path d="M101 72l11 -3" stroke="${L}" stroke-width="4" stroke-linecap="round"/><path d="M101 72l11 -3" stroke="${B}" stroke-width="2" stroke-linecap="round"/><g transform="translate(14 58) rotate(-14)"><rect width="15" height="21" rx="2" fill="#fffdf8" stroke="${L}" stroke-width="1.6"/><text x="7.5" y="15" text-anchor="middle" font-size="11" font-weight="800" fill="#c0392b">A</text></g><path d="M88 52l3 6M96 48l1 7" stroke="#ff6b6b" stroke-width="2.2" stroke-linecap="round"/>`,
     pop:`<path d="M40 50q-5 -6 -2 -13M60 46v-13M80 50q5 -6 2 -13" fill="none" stroke="#ff8fb8" stroke-width="2.6" stroke-linecap="round"/><path d="M26 58l2.2 4.6l5 .6l-3.7 3.4l1 5l-4.5 -2.5l-4.5 2.5l1 -5l-3.700 -3.4l5 -.6z" fill="#ffd95a" stroke="${L}" stroke-width="1"/><circle cx="97" cy="60" r="3" fill="#ffd95a" stroke="${L}" stroke-width="1"/><rect x="16" y="93" width="88" height="13" rx="6.5" fill="#d9b382" stroke="${L}" stroke-width="2.2"/><path d="M26 99h68" stroke="#b98d58" stroke-width="1.4" stroke-linecap="round"/>`+arm(40,92,0)+arm(80,92,0),
     miss:`<g transform="translate(24 62)"><circle r="12" fill="#fff" stroke="${L}" stroke-width="1.8"/><circle r="7.600" fill="#ff8a8a" stroke="${L}" stroke-width="1"/><circle r="3.2" fill="#fff" stroke="${L}" stroke-width="1"/></g><path d="M40 46l-7 9" stroke="${L}" stroke-width="2.2" stroke-linecap="round"/><path d="M40 46l1 -6l4 4z" fill="#ffd95a" stroke="${L}" stroke-width="1"/><path d="M33.500 54.500l-3.600 1l1.400 -3.400z" fill="${L}"/><path d="M84 60q-3 7 0 9q3 -2 0 -9z" fill="#7cc4ff" stroke="${L}" stroke-width="1"/>`+arm(93,78,-25)+`<path d="M99 68l5 -5M103 74h7" stroke="${L}" stroke-width="2" stroke-linecap="round" opacity=".7"/>`,
+    report:`<g transform="translate(60 49)"><rect x="-9" y="2" width="18" height="5" rx="1.5" fill="#5d6470" stroke="${L}" stroke-width="1.4"/><path d="M-7 2a7 8 0 0 1 14 0z" fill="#ff4d4d" stroke="${L}" stroke-width="1.4"/><path d="M-3 -3a3 3.500 0 0 1 3 -2.500" fill="none" stroke="#fff" stroke-width="1.2" stroke-linecap="round"/></g><path d="M40 44l-6 -5M80 44l6 -5M60 38v-7" stroke="#ff4d4d" stroke-width="2.4" stroke-linecap="round"/>`+arm(88,66,-35)+`<path d="M83 62l-9 -3" stroke="${L}" stroke-width="2" stroke-linecap="round"/><g transform="translate(20 74) rotate(-10)"><rect width="14" height="18" rx="2" fill="#fffdf8" stroke="${L}" stroke-width="1.6"/><path d="M3 5h8M3 9h8M3 13h5" stroke="${L}" stroke-width="1.2" stroke-linecap="round"/></g>`,
+    sus:`<path d="M42 68l11 3M78 66l-11 4" stroke="${L}" stroke-width="2.6" stroke-linecap="round"/><text x="90" y="56" font-size="19" font-weight="900" fill="#7a3fd6" stroke="${L}" stroke-width=".6">?</text><text x="101" y="46" font-size="12" font-weight="900" fill="#b08cff">?</text>`+arm(58,97,0)+`<path d="M52 93q6 -6 12 0" fill="none" stroke="${L}" stroke-width="1.6" stroke-linecap="round"/><path d="M22 60l5 3M21 68h6" stroke="${L}" stroke-width="2" stroke-linecap="round" opacity=".6"/>`,
     clover:`<g transform="translate(97 62)" stroke="${L}" stroke-width="1.4" fill="#5cc87a"><circle cx="-4" cy="-4" r="4.5"/><circle cx="4" cy="-4" r="4.5"/><circle cx="-4" cy="4" r="4.5"/><circle cx="4" cy="4" r="4.5"/><path d="M0 4l3 12" fill="none" stroke-width="2"/></g>`}[s.p]||"";
   return`<svg class="stk" viewBox="0 30 120 82" role="img" aria-label="${esc(s.t)}"><ellipse cx="60" cy="106" rx="30" ry="4" fill="#000" opacity=".12"/><path d="M40 52q-6-12 4-12q6 2 8 9M80 52q6-12-4-12q-6 2-8 9" fill="${B}" stroke="${L}" stroke-width="2.4"/><path d="M26 82q0-34 34-34t34 34q0 22-34 22T26 82z" fill="${B}" stroke="${L}" stroke-width="2.6"/><ellipse cx="41" cy="84" rx="6" ry="3.6" fill="#ff9bb0" opacity=".6"/><ellipse cx="79" cy="84" rx="6" ry="3.6" fill="#ff9bb0" opacity=".6"/>${eyes}${mouth}${prop}</svg>`;
 }
@@ -7641,7 +7648,7 @@ $("netErr").hidden=netReady();
 renderRooms();dirStart();
 // New-version notice: every few minutes, compare our version with the one now on the site.
 // (Reloading mid-game is safe: the page rejoins the table and keeps the scores.)
-const APP_VER="2026-12-02v";
+const APP_VER="2026-12-02w";
 // version.txt (a few bytes, written on every deploy) instead of downloading the whole page
 function checkVersion(){
   if(!/^https?:$/.test(location.protocol)||document.hidden)return;
