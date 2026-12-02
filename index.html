@@ -3704,7 +3704,15 @@ function renderSheet(){
   const tot=i=>{if(isOver()){const f=G.final.find(x=>x.cid===ps[i].cid);if(f)return f.t}return totals(bs[i]&&bs[i].scores).total};
   h+=`<tr class="total"><td>총점</td>${ps.map((p,i)=>`<td class="num">${tot(i)}</td>`).join("")}</tr></tbody>`;
   {const hi=h.indexOf("<tbody>"),head=h.slice(0,hi),body=h.slice(hi+7).replace(/<\/tbody>$/,""),tb=$("sheet").tBodies[0];
-   if(tb&&sheetHead===head)tb.innerHTML=body;else{$("sheet").innerHTML=h;sheetHead=head}
+   if(tb&&sheetHead===head){
+     // change only the cells that differ: rebuilding every cell on each update (someone else's throw) swapped my
+     // score buttons under the pointer, so they flickered between clickable and not and could lose a click
+     const tmp=document.createElement("tbody");tmp.innerHTML=body;
+     if(tmp.rows.length!==tb.rows.length)tb.innerHTML=body;
+     else for(let i=0;i<tmp.rows.length;i++){const a=tb.rows[i],b=tmp.rows[i];if(a.className!==b.className)a.className=b.className;
+       if(a.cells.length!==b.cells.length){a.innerHTML=b.innerHTML;continue}
+       for(let j=b.cells.length-1;j>=0;j--){const x=a.cells[j],y=b.cells[j];if(x.outerHTML!==y.outerHTML)x.replaceWith(y)}}
+   }else{$("sheet").innerHTML=h;sheetHead=head}
    try{const n=$("sheet").tHead.rows[0].cells.length-1,em=parseFloat(getComputedStyle($("sheet")).fontSize)||14;$("sheet").style.minWidth=Math.round(8.4*em+n*56)+"px"}catch(e){}}
   ps.forEach((p,i)=>{if(bs[i]&&bs[i].last)flashed.set(p.cid,bs[i].last.k)});
   $("sheet").querySelectorAll("button.pot").forEach(b=>b.onclick=()=>pick(b.dataset.cid,+b.dataset.c));
@@ -5080,6 +5088,9 @@ $("feedbackBtn").onclick=()=>openBoard("feedback");
    One line on the start screen shows the newest version ("2026.11.25 ver 1.6 업데이트 공지");
    clicking it lists what changed, newest first. Add an entry at the top for every release. */
 const CHANGELOG=[
+  {ver:"2.53",time:"23:55",date:"2026.12.02",items:[
+    "다른 사람이 주사위를 던질 때마다 내 점수 칸이 눌렸다 안 눌렸다 깜빡이고 클릭이 씹히던 것을 고쳤어요. 이제 점수판은 달라진 칸만 바뀌어요.",
+  ]},
   {ver:"2.52",time:"23:30",date:"2026.12.02",items:[
     "레벨 전용 보상이 나왔어요. 포인트로는 살 수 없고, 그 레벨에 오르면 받아요. 컨셉은 '별빛 → 초신성'이에요: Lv 5 칭호 별지기 · Lv 10 별빛 주사위 · Lv 15 카드 뒷면 별자리 · Lv 20 이모티콘 3종 · Lv 25 카드 앞면 별밤 · Lv 30 BGM 별의 노래 · Lv 35 닉네임 효과 별무리 · Lv 40 테마 별빛 천문대 · Lv 50 초신성 주사위와 테마 초신성.",
     "이미 도달한 레벨의 보상은 접속하면 한꺼번에 지급돼요. 받은 보상은 꾸미기 상점의 해당 탭에서 장착하고, 마이페이지의 '레벨 보상'에서 목록을 볼 수 있어요.",
@@ -7630,7 +7641,7 @@ $("netErr").hidden=netReady();
 renderRooms();dirStart();
 // New-version notice: every few minutes, compare our version with the one now on the site.
 // (Reloading mid-game is safe: the page rejoins the table and keeps the scores.)
-const APP_VER="2026-12-02u";
+const APP_VER="2026-12-02v";
 // version.txt (a few bytes, written on every deploy) instead of downloading the whole page
 function checkVersion(){
   if(!/^https?:$/.test(location.protocol)||document.hidden)return;
