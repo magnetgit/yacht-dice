@@ -371,6 +371,11 @@ details.rules-d[open] summary::before{transform:rotate(45deg)}
    leader mark, so the cells to tap stay exactly where they were */
 table.sheet{width:100%;table-layout:fixed;border-collapse:separate;border-spacing:0;font-size:14px;font-variant-numeric:tabular-nums}
 .sheet thead th:first-child{width:8.4em}
+/* names are never cut to "…": they wrap, and name effects give up their side room here */
+.sheet thead th{max-width:none;overflow:visible;text-overflow:clip;white-space:normal;overflow-wrap:anywhere;line-height:1.3;padding-left:2px;padding-right:2px}
+.sheet thead th .nk{margin:0!important;padding:0 .1em!important}.sheet thead th .nk::before,.sheet thead th .nk::after{display:none}.sheet thead th .tag{white-space:nowrap}
+/* the category column must not spill over the first player's cells (its text used to cover them and take their clicks) */
+.sheet td:first-child,.sheet th:first-child{overflow:hidden}.sheet .cat,.sheet .cat small{overflow:hidden;text-overflow:ellipsis;white-space:nowrap;max-width:100%}
 .sheet th,.sheet td{padding:5px 6px;border-bottom:1px solid var(--line);text-align:center;white-space:nowrap}
 .sheet th:first-child,.sheet td:first-child{text-align:left;position:sticky;left:0;background:var(--panel);z-index:1}
 .sheet thead th{font-size:12.5px;font-weight:700;max-width:84px;overflow:hidden;text-overflow:ellipsis;color:var(--ink2);border-bottom:2px solid var(--line2);padding-bottom:7px}
@@ -689,6 +694,30 @@ body:has(#chatBar:not([hidden])) #frPanel{bottom:calc(122px + env(safe-area-inse
 #chatFeed{gap:9px}.cbub b{padding:1px 10px;line-height:1.6;margin-right:8px}
 #chatHistList li{padding:10px 14px}#chatHistList .meta{gap:10px;padding:2px 0 3px}
 /* ---------- /tiers2 ---------- */
+/* ---------- level rewards: 별빛 → 초신성 (given by level, never sold) ---------- */
+/* Lv 5 title 별지기 */
+.ttl.ts-lvstar{color:#eaf2ff;border:1px solid #9fc0ff;--tpl:13px;text-shadow:0 0 6px rgba(160,200,255,.8);box-shadow:0 0 0 1px rgba(160,200,255,.3),0 0 8px rgba(120,170,255,.5);
+  background:radial-gradient(circle at 18% 30%,#fff 0 .8px,transparent 1.4px),radial-gradient(circle at 46% 78%,#cfe0ff 0 .7px,transparent 1.3px),radial-gradient(circle at 72% 24%,#fff 0 .9px,transparent 1.5px),radial-gradient(circle at 90% 70%,#fff 0 .7px,transparent 1.3px),linear-gradient(135deg,#0c1638,#27407f 55%,#0c1638)}
+.ttl.ts-lvstar::before{content:"✦";position:absolute;left:5px;color:#fff;text-shadow:0 0 6px #9fd0ff;animation:twinkle 1.6s ease-in-out infinite}
+/* Lv 35 nickname effect 별무리: starlight letters on a small patch of night sky */
+.nk-stardust{position:relative;display:inline-block;padding:0 .42em;margin:0 .5em 0 .15em;border-radius:999px;font-weight:800;color:transparent;
+  background:linear-gradient(100deg,#bcd3ff,#ffffff 30%,#ffe9a8 45%,#ffffff 60%,#cdbfff 80%,#bcd3ff) 0 0/250% 100%,radial-gradient(circle at 10% 30%,#fff 0 .8px,transparent 1.5px),radial-gradient(circle at 32% 82%,#cfe0ff 0 .7px,transparent 1.4px),radial-gradient(circle at 60% 18%,#fff 0 .8px,transparent 1.5px),radial-gradient(circle at 84% 74%,#ffe9a8 0 .8px,transparent 1.5px),linear-gradient(120deg,#0b1434,#22387a 55%,#0b1434);
+  -webkit-background-clip:text,padding-box,padding-box,padding-box,padding-box,padding-box;background-clip:text,padding-box,padding-box,padding-box,padding-box,padding-box;
+  box-shadow:0 0 0 1px rgba(160,200,255,.55),0 0 9px rgba(110,160,255,.65);animation:nkflow 4s linear infinite}
+.nk-stardust::after{content:"✦";position:absolute;right:-.6em;top:-.5em;font-size:.6em;-webkit-text-fill-color:#fff;text-shadow:0 0 6px #9fd0ff,0 0 12px #b9a6ff;animation:twinkle 1.3s ease-in-out infinite}
+.nk-stardust::before{content:"✧";position:absolute;left:-.5em;bottom:-.3em;font-size:.5em;-webkit-text-fill-color:#ffe9a8;text-shadow:0 0 6px #ffd36e;animation:twinkle 1.9s ease-in-out infinite .6s}
+/* Lv 15 card back 별자리 */
+.card.back.pat-constel .bp{border-color:transparent;background:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 100 140'%3E%3Cdefs%3E%3CradialGradient id='n' cx='.6' cy='.35' r='.7'%3E%3Cstop offset='0' stop-color='%233a56a8' stop-opacity='.55'/%3E%3Cstop offset='1' stop-color='%233a56a8' stop-opacity='0'/%3E%3C/radialGradient%3E%3C/defs%3E%3Crect width='100' height='140' fill='url(%23n)'/%3E%3Ccircle cx='89.1' cy='9.4' r='0.67' fill='%23fff' fill-opacity='0.39'/%3E%3Ccircle cx='90.9' cy='10.1' r='0.74' fill='%23fff' fill-opacity='0.71'/%3E%3Ccircle cx='80.0' cy='132.0' r='0.42' fill='%23fff' fill-opacity='0.50'/%3E%3Ccircle cx='67.5' cy='42.8' r='0.43' fill='%23fff' fill-opacity='0.44'/%3E%3Ccircle cx='80.1' cy='116.4' r='0.70' fill='%23fff' fill-opacity='0.43'/%3E%3Ccircle cx='85.7' cy='71.4' r='0.42' fill='%23fff' fill-opacity='0.57'/%3E%3Ccircle cx='43.3' cy='17.8' r='0.58' fill='%23fff' fill-opacity='0.52'/%3E%3Ccircle cx='55.8' cy='123.3' r='0.62' fill='%23fff' fill-opacity='0.54'/%3E%3Ccircle cx='80.5' cy='131.4' r='0.55' fill='%23fff' fill-opacity='0.87'/%3E%3Ccircle cx='9.6' cy='25.4' r='0.39' fill='%23fff' fill-opacity='0.86'/%3E%3Ccircle cx='66.0' cy='97.2' r='0.44' fill='%23fff' fill-opacity='0.60'/%3E%3Ccircle cx='82.5' cy='20.4' r='0.36' fill='%23fff' fill-opacity='0.33'/%3E%3Ccircle cx='47.4' cy='112.2' r='0.58' fill='%23fff' fill-opacity='0.54'/%3E%3Ccircle cx='50.2' cy='30.2' r='0.77' fill='%23fff' fill-opacity='0.51'/%3E%3Ccircle cx='27.8' cy='46.6' r='0.71' fill='%23fff' fill-opacity='0.49'/%3E%3Ccircle cx='84.0' cy='49.7' r='0.52' fill='%23fff' fill-opacity='0.34'/%3E%3Ccircle cx='84.2' cy='106.7' r='0.54' fill='%23fff' fill-opacity='0.37'/%3E%3Ccircle cx='49.4' cy='54.6' r='0.72' fill='%23fff' fill-opacity='0.86'/%3E%3Ccircle cx='70.3' cy='43.6' r='0.32' fill='%23fff' fill-opacity='0.84'/%3E%3Ccircle cx='87.3' cy='27.6' r='0.55' fill='%23fff' fill-opacity='0.59'/%3E%3Ccircle cx='90.0' cy='13.3' r='0.33' fill='%23fff' fill-opacity='0.81'/%3E%3Ccircle cx='55.8' cy='65.3' r='0.69' fill='%23fff' fill-opacity='0.66'/%3E%3Ccircle cx='66.2' cy='39.7' r='0.34' fill='%23fff' fill-opacity='0.31'/%3E%3Ccircle cx='36.0' cy='88.4' r='0.49' fill='%23fff' fill-opacity='0.51'/%3E%3Ccircle cx='60.0' cy='95.4' r='0.60' fill='%23fff' fill-opacity='0.49'/%3E%3Ccircle cx='77.0' cy='107.3' r='0.75' fill='%23fff' fill-opacity='0.84'/%3E%3Ccircle cx='9.3' cy='91.0' r='0.47' fill='%23fff' fill-opacity='0.53'/%3E%3Ccircle cx='51.5' cy='25.8' r='0.42' fill='%23fff' fill-opacity='0.89'/%3E%3Ccircle cx='35.8' cy='121.2' r='0.64' fill='%23fff' fill-opacity='0.49'/%3E%3Ccircle cx='34.8' cy='83.0' r='0.65' fill='%23fff' fill-opacity='0.50'/%3E%3Ccircle cx='13.0' cy='29.4' r='0.73' fill='%23fff' fill-opacity='0.74'/%3E%3Ccircle cx='17.1' cy='111.6' r='0.59' fill='%23fff' fill-opacity='0.50'/%3E%3Ccircle cx='83.1' cy='24.0' r='0.35' fill='%23fff' fill-opacity='0.51'/%3E%3Ccircle cx='70.0' cy='75.9' r='0.54' fill='%23fff' fill-opacity='0.84'/%3E%3Ccircle cx='41.1' cy='105.7' r='0.30' fill='%23fff' fill-opacity='0.77'/%3E%3Ccircle cx='21.1' cy='89.3' r='0.72' fill='%23fff' fill-opacity='0.69'/%3E%3Ccircle cx='56.6' cy='76.2' r='0.68' fill='%23fff' fill-opacity='0.52'/%3E%3Ccircle cx='27.6' cy='77.1' r='0.56' fill='%23fff' fill-opacity='0.37'/%3E%3Ccircle cx='52.5' cy='65.9' r='0.38' fill='%23fff' fill-opacity='0.72'/%3E%3Ccircle cx='73.4' cy='50.0' r='0.73' fill='%23fff' fill-opacity='0.89'/%3E%3Ccircle cx='63.6' cy='58.6' r='0.44' fill='%23fff' fill-opacity='0.38'/%3E%3Ccircle cx='30.9' cy='131.9' r='0.33' fill='%23fff' fill-opacity='0.85'/%3E%3Ccircle cx='66.6' cy='105.2' r='0.35' fill='%23fff' fill-opacity='0.69'/%3E%3Ccircle cx='25.2' cy='91.9' r='0.70' fill='%23fff' fill-opacity='0.73'/%3E%3Ccircle cx='53.0' cy='117.7' r='0.41' fill='%23fff' fill-opacity='0.39'/%3E%3Ccircle cx='80.7' cy='14.9' r='0.51' fill='%23fff' fill-opacity='0.55'/%3E%3Ccircle cx='81.7' cy='54.2' r='0.58' fill='%23fff' fill-opacity='0.60'/%3E%3Ccircle cx='48.2' cy='66.7' r='0.53' fill='%23fff' fill-opacity='0.66'/%3E%3Ccircle cx='44.3' cy='60.5' r='0.76' fill='%23fff' fill-opacity='0.89'/%3E%3Ccircle cx='28.8' cy='125.5' r='0.31' fill='%23fff' fill-opacity='0.50'/%3E%3Ccircle cx='83.5' cy='29.0' r='0.63' fill='%23fff' fill-opacity='0.90'/%3E%3Ccircle cx='59.4' cy='65.0' r='0.32' fill='%23fff' fill-opacity='0.57'/%3E%3Ccircle cx='47.0' cy='105.8' r='0.50' fill='%23fff' fill-opacity='0.78'/%3E%3Ccircle cx='42.0' cy='86.8' r='0.68' fill='%23fff' fill-opacity='0.40'/%3E%3Ccircle cx='88.1' cy='63.8' r='0.54' fill='%23fff' fill-opacity='0.88'/%3E%3Ccircle cx='56.0' cy='72.5' r='0.41' fill='%23fff' fill-opacity='0.43'/%3E%3Ccircle cx='71.9' cy='70.7' r='0.63' fill='%23fff' fill-opacity='0.72'/%3E%3Ccircle cx='65.3' cy='48.1' r='0.73' fill='%23fff' fill-opacity='0.57'/%3E%3Ccircle cx='22.8' cy='115.5' r='0.75' fill='%23fff' fill-opacity='0.37'/%3E%3Ccircle cx='82.4' cy='93.4' r='0.43' fill='%23fff' fill-opacity='0.65'/%3E%3Ccircle cx='85.4' cy='26.8' r='0.63' fill='%23fff' fill-opacity='0.44'/%3E%3Ccircle cx='20.5' cy='125.9' r='0.80' fill='%23fff' fill-opacity='0.69'/%3E%3Ccircle cx='74.6' cy='57.0' r='0.51' fill='%23fff' fill-opacity='0.67'/%3E%3Ccircle cx='76.4' cy='94.9' r='0.53' fill='%23fff' fill-opacity='0.68'/%3E%3Ccircle cx='41.8' cy='108.5' r='0.73' fill='%23fff' fill-opacity='0.76'/%3E%3Ccircle cx='35.0' cy='55.2' r='0.79' fill='%23fff' fill-opacity='0.53'/%3E%3Ccircle cx='63.8' cy='20.0' r='0.37' fill='%23fff' fill-opacity='0.44'/%3E%3Ccircle cx='64.5' cy='36.3' r='0.63' fill='%23fff' fill-opacity='0.34'/%3E%3Ccircle cx='66.1' cy='95.1' r='0.43' fill='%23fff' fill-opacity='0.44'/%3E%3Ccircle cx='29.1' cy='69.2' r='0.39' fill='%23fff' fill-opacity='0.44'/%3E%3Cpath d='M22 28L38 20M38 20L55 30M55 30L70 22M55 30L62 48M62 48L40 56M40 56L30 78M30 78L52 88M52 88L72 80M72 80L80 104M80 104L56 112M56 112L34 104M34 104L24 120M40 56L38 20' stroke='%23cfe0ff' stroke-opacity='.55' stroke-width='.6' fill='none'/%3E%3Ccircle cx='22' cy='28' r='1.6' fill='%23fff'/%3E%3Ccircle cx='22' cy='28' r='4.0' fill='%23cfe0ff' fill-opacity='.25'/%3E%3Ccircle cx='38' cy='20' r='2.1' fill='%23fff'/%3E%3Ccircle cx='38' cy='20' r='5.0' fill='%23cfe0ff' fill-opacity='.25'/%3E%3Ccircle cx='55' cy='30' r='2.6' fill='%23fff'/%3E%3Ccircle cx='55' cy='30' r='6.0' fill='%23cfe0ff' fill-opacity='.25'/%3E%3Ccircle cx='70' cy='22' r='1.6' fill='%23fff'/%3E%3Ccircle cx='70' cy='22' r='4.0' fill='%23cfe0ff' fill-opacity='.25'/%3E%3Ccircle cx='62' cy='48' r='2.1' fill='%23fff'/%3E%3Ccircle cx='62' cy='48' r='5.0' fill='%23cfe0ff' fill-opacity='.25'/%3E%3Ccircle cx='40' cy='56' r='2.6' fill='%23fff'/%3E%3Ccircle cx='40' cy='56' r='6.0' fill='%23cfe0ff' fill-opacity='.25'/%3E%3Ccircle cx='30' cy='78' r='1.6' fill='%23fff'/%3E%3Ccircle cx='30' cy='78' r='4.0' fill='%23cfe0ff' fill-opacity='.25'/%3E%3Ccircle cx='52' cy='88' r='2.1' fill='%23fff'/%3E%3Ccircle cx='52' cy='88' r='5.0' fill='%23cfe0ff' fill-opacity='.25'/%3E%3Ccircle cx='72' cy='80' r='2.6' fill='%23fff'/%3E%3Ccircle cx='72' cy='80' r='6.0' fill='%23cfe0ff' fill-opacity='.25'/%3E%3Ccircle cx='80' cy='104' r='1.6' fill='%23fff'/%3E%3Ccircle cx='80' cy='104' r='4.0' fill='%23cfe0ff' fill-opacity='.25'/%3E%3Ccircle cx='56' cy='112' r='2.1' fill='%23fff'/%3E%3Ccircle cx='56' cy='112' r='5.0' fill='%23cfe0ff' fill-opacity='.25'/%3E%3Ccircle cx='34' cy='104' r='2.6' fill='%23fff'/%3E%3Ccircle cx='34' cy='104' r='6.0' fill='%23cfe0ff' fill-opacity='.25'/%3E%3Ccircle cx='24' cy='120' r='1.6' fill='%23fff'/%3E%3Ccircle cx='24' cy='120' r='4.0' fill='%23cfe0ff' fill-opacity='.25'/%3E%3Crect x='5' y='5' width='90' height='130' rx='5' fill='none' stroke='%23cfe0ff' stroke-opacity='.8' stroke-width='.8'/%3E%3Crect x='7.5' y='7.5' width='85' height='125' rx='3.5' fill='none' stroke='%23e9c66a' stroke-opacity='.7' stroke-width='.4'/%3E%3Cpath d='M50 62l2.2 6.3l6.6 .2l-5.3 4l1.900 6.3L50 75l-5.400 3.800l1.900 -6.300l-5.300 -4l6.600 -.2z' fill='%23ffe9a8' fill-opacity='.9'/%3E%3C/svg%3E") center/100% 100% no-repeat}
+.card.back.pat-constel .bp::after{content:"";position:absolute;inset:0;background:radial-gradient(circle at 38% 20%,rgba(255,255,255,.9) 0 1px,transparent 2.5px),radial-gradient(circle at 70% 58%,rgba(255,255,255,.9) 0 1px,transparent 2.5px),radial-gradient(circle at 30% 78%,rgba(255,233,168,.9) 0 1px,transparent 2.5px);animation:lvTw 2.4s ease-in-out infinite alternate;pointer-events:none}
+@keyframes lvTw{from{opacity:.15}to{opacity:1}}
+/* Lv 25 card face 별밤: deep blue paper, a dusting of stars, a thin starlit frame */
+.card.cf-starnight{box-shadow:0 0 0 1px #000,inset 0 0 0 1.5px rgba(207,224,255,.85),inset 0 0 0 3px rgba(233,198,106,.35),-2px 0 5px rgba(0,0,0,.5),0 2px 5px rgba(0,0,0,.3)}
+.card.cf-starnight .cn{font-weight:800}
+.card.cf-starnight::after{content:"";position:absolute;inset:0;pointer-events:none;border-radius:inherit;
+  background:radial-gradient(circle at 18% 16%,#fff 0 .7px,transparent 1.2px),radial-gradient(circle at 80% 28%,#fff 0 .6px,transparent 1.1px),radial-gradient(circle at 68% 84%,#ffe9a8 0 .8px,transparent 1.3px),radial-gradient(circle at 26% 70%,#cfe0ff 0 .7px,transparent 1.2px),radial-gradient(circle at 52% 46%,#fff 0 .5px,transparent 1px),radial-gradient(70% 50% at 70% 20%,rgba(90,130,255,.22),transparent 70%);animation:lvTw 3s ease-in-out infinite alternate}
+.hand .hc:not(.ok) .card.cf-starnight{filter:brightness(.84) saturate(.85)}
+@media (prefers-reduced-motion:reduce){.nk-stardust,.card.back.pat-constel .bp::after,.card.cf-starnight::after{animation:none}}
+/* ---------- /level rewards ---------- */
 .bgmpop{position:fixed;z-index:85;display:flex;flex-direction:column;gap:9px;padding:12px;background:var(--panel);color:var(--ink);border:1px solid var(--line2);border-radius:14px;box-shadow:0 10px 30px rgba(0,0,0,.35);font-size:13.5px}
 .bgmpop[hidden]{display:none}
 .bgmrow{display:flex;align-items:center;justify-content:space-between;gap:10px}
@@ -1061,6 +1090,16 @@ body:has(#chatBar:not([hidden])) #frPanel{bottom:calc(122px + env(safe-area-inse
 .lvbar i{display:block;height:100%;border-radius:999px;background:linear-gradient(90deg,#ffb23c,#ff5fa8);transition:width .6s}
 .lvnum{font:600 12.5px/1 var(--f-num,ui-monospace,monospace);white-space:nowrap;opacity:.8}
 .lvnote{margin:5px 0 0;font-size:12px;line-height:1.45;opacity:.72}
+/* level rewards: the list on my page, the shop mark, locked stickers */
+.lvrw{margin-top:8px;border:1px solid var(--line2);border-radius:12px;padding:8px 12px;background:var(--panel2)}
+.lvrw summary{cursor:pointer;font-weight:700;font-size:13.5px}.lvrw summary b{margin-left:6px;color:var(--accent)}
+.lvrw ul{list-style:none;margin:8px 0 2px;padding:0;display:flex;flex-direction:column;gap:6px}
+.lvrw li{display:flex;align-items:center;gap:10px;font-size:13.5px;opacity:.55}.lvrw li.got{opacity:1}
+.lvrw li .lvb{margin:0;font-size:11px;flex:none}.lvrw .rw{flex:1;min-width:0;display:flex;flex-direction:column;line-height:1.3}.lvrw .rw small{opacity:.7;font-size:11.5px}
+.lvrw li i{font-style:normal;font-size:12px;font-weight:700;color:var(--accent);white-space:nowrap}
+.sitem.lvr .tierb{background:linear-gradient(90deg,#ffb23c,#ff5fa8);color:#fff}
+.stkpop button.lock{position:relative}.stkpop button.lock .stkw{filter:grayscale(1);opacity:.4}
+.stkpop button.lock::after{content:"🔒 Lv " attr(data-lv);position:absolute;left:50%;bottom:6px;transform:translateX(-50%);font-size:10.5px;font-weight:800;padding:1px 6px;border-radius:999px;background:var(--ink);color:var(--bg);white-space:nowrap}
 @media (prefers-reduced-motion:reduce){.lvb,.medal.m4{animation:none}}
 /* ---------- /levels ---------- */
 #acct .field{display:flex;flex-direction:column;gap:4px;flex:none}
@@ -3637,10 +3676,11 @@ function leaders(){
 const FLAME='<span class="fl" aria-hidden="true">🔥</span>';
 let sheetHead="";
 function renderSheet(){
-  const ps=G.players,lead=leaders();
+  // my own column comes first on my screen (right beside the category names); everyone else keeps the seat order
+  const ps=meMode()&&G.players.some(p=>p.cid===myCid)?[G.players.find(p=>p.cid===myCid)].concat(G.players.filter(p=>p.cid!==myCid)):G.players,lead=leaders();
   let h="<thead><tr><th>항목</th>";
   const goneSet=new Set(isOver()?G.final.filter(f=>f.away).map(f=>f.cid):[]);
-  ps.forEach(p=>h+=`<th class="${meMode()&&p.cid===myCid?"mine":""}" title="${esc(p.name)}">${lead.has(p.cid)?FLAME:""}${nickHTML(p.name,lookOfCid(p.cid))}${lead.has(p.cid)?FLAME+'<br><span class="tag lead1">현재 1등</span>':""}${goneSet.has(p.cid)?'<br><span class="tag bad">접속 끊김</span>':""}</th>`);
+  ps.forEach(p=>h+=`<th class="${meMode()&&p.cid===myCid?"mine":""}" title="${esc(p.name)}">${nickHTML(p.name,lookOfCid(p.cid))}${lead.has(p.cid)?'<br><span class="tag lead1">'+FLAME+'1등</span>':""}${goneSet.has(p.cid)?'<br><span class="tag bad">접속 끊김</span>':""}</th>`);
   h+="</tr></thead><tbody>";
   const bs=ps.map(p=>boardOf(p.cid));
   const row=c=>{
@@ -3759,13 +3799,13 @@ function lookOfCid(cid){
   return lookOfUid(uid);
 }
 const HEX=/^#[0-9a-f]{6}$/i,hex=(x,d)=>typeof x==="string"&&HEX.test(x)?x:d;
-const NICK_FX=new Set(["gold","neon","rainbow","aurora","sakura","ocean","pumpkin","xmas","cyber","fire","sunset","ice","candy","toxic","thunder","lava","holo","royal"]),TIERS=new Set(["plain","silver","gold","legend","god"]);
+const NICK_FX=new Set(["gold","neon","rainbow","aurora","sakura","ocean","pumpkin","xmas","cyber","fire","sunset","ice","candy","toxic","thunder","lava","holo","royal","stardust"]),TIERS=new Set(["plain","silver","gold","legend","god"]);
 function nickHTML(name,lk){
   const n=lk&&lk.nick;if(!n)return esc(name);
   if(NICK_FX.has(n.fx))return`<span class="nk nk-${n.fx}">${esc(name)}</span>`;
   const c=hex(n.c,null);return c?`<span class="nk" style="color:${c}">${esc(name)}</span>`:esc(name);
 }
-const TITLE_ST=new Set(["dawn","lucky","sakura","straight","lastcard","hunter","yacht","comeback","jewel","legend","cardking","cyber"]);
+const TITLE_ST=new Set(["dawn","lucky","sakura","straight","lastcard","hunter","yacht","comeback","jewel","legend","cardking","cyber","lvstar"]);
 function titleHTML(lk){const t=lk&&lk.title;if(!t||typeof t.t!=="string")return"";const tx=esc(t.t.slice(0,16));return`<span class="ttl t-${TIERS.has(t.tier)?t.tier:"plain"}${TITLE_ST.has(t.st)?" ts-"+t.st:""}" data-t="${tx}">${tx}</span>`}
 /* ---------- themed dice faces for the 3D dice: a picture under the pips, and for some skins a glow map ----------
    Each draws on a 256px face canvas x (already filled with the skin's colors). v = face number (seed).
@@ -3837,6 +3877,19 @@ const DTEX={
     // a little spiral galaxy on one corner
     const cx=N*(.2+r()*.6),cy=N*(.2+r()*.6);for(let k=0;k<120;k++){const t=k/120*9,rad=t*5,arm=k%2?Math.PI:0;const px=cx+Math.cos(t+arm)*rad,py=cy+Math.sin(t+arm)*rad*.6;x.fillStyle=`rgba(230,210,255,${.5*(1-k/120)})`;x.beginPath();x.arc(px,py,1.6,0,7);x.fill();g.fillStyle=`rgba(255,240,255,${.6*(1-k/120)})`;g.beginPath();g.arc(px,py,1.4,0,7);g.fill()}
     return em},
+  starlight(x,v,N){const em=glowCanvas(N),g=em.getContext("2d"),r=sRand(v*131+7),st=[],P=[];
+    // a constellation on every face: bright stars joined by thin lines over a dusting of small ones
+    for(let k=0;k<44;k++)st.push([r()*N,r()*N,.6+r()*1.6,.35+r()*.5]);for(let k=0;k<5;k++)P.push([N*(.15+r()*.7),N*(.15+r()*.7)]);
+    for(const c2 of[x,g]){for(const [px,py,s,a] of st){c2.fillStyle=`rgba(255,255,255,${a})`;c2.beginPath();c2.arc(px,py,s,0,7);c2.fill()}
+      c2.strokeStyle="rgba(190,215,255,.6)";c2.lineWidth=1.6;c2.beginPath();P.forEach((p,i)=>i?c2.lineTo(p[0],p[1]):c2.moveTo(p[0],p[1]));c2.stroke();
+      for(const p of P){const gr=c2.createRadialGradient(p[0],p[1],0,p[0],p[1],13);gr.addColorStop(0,"rgba(255,255,255,1)");gr.addColorStop(.3,"rgba(190,215,255,.6)");gr.addColorStop(1,"rgba(190,215,255,0)");c2.fillStyle=gr;c2.fillRect(p[0]-13,p[1]-13,26,26)}}
+    return em},
+  nova(x,v,N){const em=glowCanvas(N),g=em.getContext("2d"),r=sRand(v*211+5),cx=N*(.35+r()*.3),cy=N*(.35+r()*.3),rays=[];
+    // the blast: a white-hot heart, gold and rose shells, rays thrown outward
+    for(let k=0;k<28;k++)rays.push([r()*6.283,N*(.2+r()*.5),1+r()*3,200+r()*55|0,150+r()*80|0,.25+r()*.45]);
+    for(const c2 of[x,g]){const gr=c2.createRadialGradient(cx,cy,0,cx,cy,N*.75);gr.addColorStop(0,"rgba(255,255,240,.95)");gr.addColorStop(.18,"rgba(255,200,110,.7)");gr.addColorStop(.5,"rgba(255,90,150,.35)");gr.addColorStop(1,"rgba(120,40,160,0)");c2.fillStyle=gr;c2.fillRect(0,0,N,N);
+      c2.lineCap="round";for(const [a,l,wd,gg,bb,al] of rays){c2.strokeStyle=`rgba(255,${gg},${bb},${al})`;c2.lineWidth=wd;c2.beginPath();c2.moveTo(cx+Math.cos(a)*N*.06,cy+Math.sin(a)*N*.06);c2.lineTo(cx+Math.cos(a)*l,cy+Math.sin(a)*l);c2.stroke()}}
+    return em},
   gold(x,v,N){x.strokeStyle="rgba(120,80,10,.45)";x.lineWidth=3;x.strokeRect(18,18,N-36,N-36);x.strokeStyle="rgba(255,250,215,.5)";x.lineWidth=1.5;x.strokeRect(22,22,N-44,N-44);
     x.fillStyle="rgba(120,80,10,.4)";for(const [cx,cy] of[[18,18],[N-18,18],[18,N-18],[N-18,N-18]]){x.beginPath();x.moveTo(cx,cy-9);x.lineTo(cx+9,cy);x.lineTo(cx,cy+9);x.lineTo(cx-9,cy);x.closePath();x.fill()}}
 };
@@ -3844,8 +3897,8 @@ const DTEX={
 function skinMat(T3,fx,t,em){
   if(fx==="ruby"||fx==="emerald"||fx==="sapphire")return new T3.MeshPhysicalMaterial({map:t,roughness:.18,metalness:.05,clearcoat:.8,clearcoatRoughness:.06,iridescence:.12,iridescenceIOR:1.6});
   if(fx==="cyber")return new T3.MeshStandardMaterial({map:t,roughness:.3,metalness:.35,emissiveMap:em,emissive:0xffffff,emissiveIntensity:1.25});
-  if(fx==="fire")return new T3.MeshStandardMaterial({map:t,roughness:.75,metalness:.05,emissiveMap:em,emissive:0xffffff,emissiveIntensity:1.5});
-  if(fx==="stars")return new T3.MeshPhysicalMaterial({map:t,roughness:.3,clearcoat:.45,clearcoatRoughness:.2,emissiveMap:em,emissive:0xffffff,emissiveIntensity:.9});
+  if(fx==="fire"||fx==="nova")return new T3.MeshStandardMaterial({map:t,roughness:.75,metalness:.05,emissiveMap:em,emissive:0xffffff,emissiveIntensity:1.5});
+  if(fx==="stars"||fx==="starlight")return new T3.MeshPhysicalMaterial({map:t,roughness:.3,clearcoat:.45,clearcoatRoughness:.2,emissiveMap:em,emissive:0xffffff,emissiveIntensity:.9});
   if(fx==="pearl"||fx==="gold"||fx==="marble")return new T3.MeshPhysicalMaterial({map:t,roughness:fx==="gold"?.28:.35,metalness:fx==="gold"?.35:0,clearcoat:1,clearcoatRoughness:.12,iridescence:fx==="pearl"?1:0,iridescenceIOR:1.6,emissive:fx==="gold"?0x2a1a00:0x000000});
   if(fx==="ocean"||fx==="xmas"||fx==="sakura")return new T3.MeshPhysicalMaterial({map:t,roughness:.32,clearcoat:.6,clearcoatRoughness:.2});
   return new T3.MeshStandardMaterial({map:t,roughness:fx==="sheen"?.3:fx==="ink"?.7:.55,metalness:0});
@@ -3868,7 +3921,9 @@ const SKIN={
   sapphire:{trail:["gem","spark"],col:["#7fb2ff","#e1ecff","#3a7bff"],land:"gem",glint:1},
   gold:{trail:["gold","spark"],col:["#ffe08a","#fff6d0","#e3b440"],land:"gold",aura:"glint"},
   stars:{trail:["meteor","star"],col:["#ffffff","#e3d7ff","#9fd0ff","#ff9ae6"],land:"star",aura:"twinkle"},
-  fire:{trail:["flame","flame","ember"],land:"fire",aura:"flame"}
+  fire:{trail:["flame","flame","ember"],land:"fire",aura:"flame"},
+  starlight:{trail:["star","spark","star"],col:["#ffffff","#cfe0ff","#9fd0ff","#ffe9a8"],land:"star",aura:"twinkle"},
+  nova:{trail:["flame","star","spark","ember"],col:["#fff3c4","#ff9a5c","#ff5fa8","#ffffff"],land:"fire",aura:"flame"}
 };
 const skinOf=v=>{const d=v&&v.look&&v.look.dice;return d&&SKIN[d.fx]?d.fx:null};
 const FXP={max:420,run:0,last:0,layers:new Set()};
@@ -4109,6 +4164,8 @@ const FLAT_TEX={
   cyber:"linear-gradient(rgba(150,110,255,.2) 1px,transparent 1px) 0 0/7px 7px,linear-gradient(90deg,rgba(150,110,255,.2) 1px,transparent 1px) 0 0/7px 7px",
   fire:"radial-gradient(circle at 30% 72%,rgba(255,120,30,.75),transparent 38%),radial-gradient(circle at 74% 28%,rgba(255,80,0,.6),transparent 34%),radial-gradient(circle at 60% 60%,rgba(255,210,90,.35),transparent 25%)"};
 FLAT_TEX.emerald=FLAT_TEX.sapphire=FLAT_TEX.ruby;
+FLAT_TEX.starlight="radial-gradient(circle at 24% 30%,#fff 0 1.2px,transparent 2px),radial-gradient(circle at 72% 24%,#cfe0ff 0 1px,transparent 1.8px),radial-gradient(circle at 62% 74%,#fff 0 1.2px,transparent 2px),radial-gradient(circle at 30% 78%,#ffe9a8 0 1px,transparent 1.8px),linear-gradient(118deg,transparent 0 28%,rgba(190,215,255,.5) 29% 30%,transparent 31%)";
+FLAT_TEX.nova="radial-gradient(circle at 40% 42%,rgba(255,255,240,.95) 0 8%,rgba(255,200,110,.7) 20%,rgba(255,90,150,.4) 48%,transparent 75%),repeating-conic-gradient(from 10deg at 40% 42%,rgba(255,240,200,.35) 0 4deg,transparent 4deg 22deg)";
 // what moves over each themed felt
 function feltLayer(fx){
   const n=(k,f)=>Array.from({length:k},(_,i)=>f(i)).join(""),r=(a,b)=>(a+Math.random()*(b-a)).toFixed(1);
@@ -4749,13 +4806,14 @@ function renderShop(){
   loadHot();
   const list=(SHOP.items||[]).filter(i=>i.kind===SHOP.kind),bal=SHOP.pts?SHOP.pts.balance:0,eq=SHOP.eq[SLOT_COL[SHOP.kind]];
   $("shopBody").innerHTML=`<div class="sgrid">${list.map(it=>{
-    const own=SHOP.owned.has(it.id),on=eq===it.id;
-    const btn=!ACC.uid?`<button class="btn ghost small" type="button" data-a="login">로그인하고 사기</button>`
+    const own=SHOP.owned.has(it.id),on=eq===it.id,lvq=it.data&&+it.data.lv||0;
+    const btn=!ACC.uid?`<button class="btn ghost small" type="button" data-a="login">${lvq?"로그인하고 레벨 올리기":"로그인하고 사기"}</button>`
       :on?`<button class="btn ghost small" type="button" data-eq="">해제</button>`
       :own?`<button class="btn small" type="button" data-eq="${it.id}">장착</button>`
+      :lvq?`<button class="btn ghost small" type="button" disabled>레벨 ${lvq} 달성 시 획득</button>`
       :`<button class="btn small" type="button" data-buy="${it.id}" ${bal<it.price?"disabled":""}>${bal<it.price?`${it.price-bal}P 부족`:"사기"}</button>`;
     const tr=tierOf(it),hot=SHOP.hot&&SHOP.hot.has(it.id);
-    return`<div class="sitem t-${tr}${on?" on":""}"><span class="tierb">${ITEM_TIERS[tr]}</span>${hot?'<span class="hotb">HOT</span>':""}${itemPreview(it)}<div class="nm2"><span>${esc(it.name)}</span><span class="pr">${own?"보유":it.price+"P"}</span></div>${btn}</div>`}).join("")}</div>`;
+    return`<div class="sitem t-${tr}${on?" on":""}${lvq?" lvr":""}"><span class="tierb">${lvq?"레벨 보상":ITEM_TIERS[tr]}</span>${hot?'<span class="hotb">HOT</span>':""}${itemPreview(it)}<div class="nm2"><span>${esc(it.name)}</span><span class="pr">${own?"보유":lvq?"Lv "+lvq:it.price+"P"}</span></div>${btn}</div>`}).join("")}</div>`;
   for(const pv of $("shopBody").querySelectorAll("[data-pvfx]"))fxPreview(pv,pv.dataset.pvfx);
   themeThumbs($("shopBody"));
 }
@@ -5022,6 +5080,14 @@ $("feedbackBtn").onclick=()=>openBoard("feedback");
    One line on the start screen shows the newest version ("2026.11.25 ver 1.6 업데이트 공지");
    clicking it lists what changed, newest first. Add an entry at the top for every release. */
 const CHANGELOG=[
+  {ver:"2.52",time:"23:30",date:"2026.12.02",items:[
+    "레벨 전용 보상이 나왔어요. 포인트로는 살 수 없고, 그 레벨에 오르면 받아요. 컨셉은 '별빛 → 초신성'이에요: Lv 5 칭호 별지기 · Lv 10 별빛 주사위 · Lv 15 카드 뒷면 별자리 · Lv 20 이모티콘 3종 · Lv 25 카드 앞면 별밤 · Lv 30 BGM 별의 노래 · Lv 35 닉네임 효과 별무리 · Lv 40 테마 별빛 천문대 · Lv 50 초신성 주사위와 테마 초신성.",
+    "이미 도달한 레벨의 보상은 접속하면 한꺼번에 지급돼요. 받은 보상은 꾸미기 상점의 해당 탭에서 장착하고, 마이페이지의 '레벨 보상'에서 목록을 볼 수 있어요.",
+    "태엽 공방: 왼쪽 증기구가 시계에 가려지지 않게 배관을 옮겼고, 빨간 핸들 밸브와 배관을 더 넣었어요.",
+    "점수판에서 내 칸이 내 화면에서는 항상 맨 왼쪽(항목 이름 바로 옆)에 와요.",
+    "점수판 이름이 '…'으로 잘리지 않아요. 1등 표시는 이름 아래 '🔥1등'으로 바뀌었고, 긴 이름은 줄을 바꿔서 다 보여줘요.",
+    "항목 설명 글자가 옆 칸으로 넘쳐서 첫 번째 사람의 점수 칸을 누르기 어렵던 것을 고쳤어요.",
+  ],shots:[{"cap": "레벨 보상 · 칭호·닉네임·주사위·이모티콘과 보상 목록", "after": "notes/lv-rewards.jpg"}, {"cap": "레벨 보상 · 카드 뒷면 별자리와 앞면 별밤", "after": "notes/lv-cards.jpg"}, {"cap": "레벨 보상 테마 · 별빛 천문대(Lv 40)와 초신성(Lv 50)", "after": "notes/lv-themes.jpg"}, {"cap": "태엽 공방 · 밸브와 배관", "after": "notes/steam-valves.jpg"}]},
   {ver:"2.51",time:"22:20",date:"2026.12.02",items:[
     "태엽 공방 테마를 실사 느낌으로 바꿔 봤어요(시험 적용). 기어에 금속 결과 광택, 솟은 테두리와 볼트, 바닥 그림자가 생겼고, 벽은 리벳 박힌 철판, 배관은 둥근 구리관으로 보여요. 시계와 무브먼트에는 유리 반사와 그림자가 들어갔어요.",
   ],shots:[{"cap": "태엽 공방 · 실사 느낌", "before": "notes/th2-steam.jpg", "after": "notes/steam-real.jpg"}]},
@@ -5850,7 +5916,10 @@ const STK=[
   {id:"check",t:"자, 지금부터 확인 들어가겠습니다잉",e:"smug",m:"cat",p:"lens",c:"#ffe9c7"},
   {id:"yerim",t:"이봐 예림이! 그 패 봐봐!",e:"angry",m:"open",p:"point2",c:"#ffd9c2"},
   {id:"ssok",t:"쏘옥 쏙쏙",e:"happy",m:"cat",p:"pop",c:"#ffe3ef"},
-  {id:"kkabi",t:"까비~",e:"shut",m:"wobble",p:"miss",c:"#e8f1ff"}];
+  {id:"kkabi",t:"까비~",e:"shut",m:"wobble",p:"miss",c:"#e8f1ff"},
+  {id:"lvs1",t:"반짝반짝!",e:"star",m:"smile",p:"spark",c:"#c9d6ff",lv:20},
+  {id:"lvs2",t:"소원을 빌어 봐",e:"happy",m:"cat",p:"moon",c:"#d6e4ff",lv:20},
+  {id:"lvs3",t:"별 따러 가자!",e:"spark",m:"grin",p:"fist",c:"#ffe9c7",lv:20}];
 const STK_MAP=new Map(STK.map(s=>[s.id,s]));
 const stkOf=x=>{const m=/^\[s:([a-z]{2,8})\]$/.exec(String(x||"").trim());return m&&STK_MAP.get(m[1])||null};
 function stkSVG(s){
@@ -5918,11 +5987,12 @@ function stkPicker(inputId,send){
   const inp=$(inputId);if(!inp||inp.dataset.stk)return;inp.dataset.stk="1";
   const b=document.createElement("button");b.type="button";b.className="btn ghost small stkbtn";b.setAttribute("aria-label","이모티콘");b.textContent="😊";
   const pop=document.createElement("div");pop.className="stkpop";pop.hidden=true;pop.setAttribute("role","dialog");pop.setAttribute("aria-label","이모티콘 고르기");
-  pop.innerHTML=STK.map(s=>`<button type="button" data-stk="${s.id}" title="${esc(s.t)}">${stkHTML(s)}</button>`).join("");
+  pop.innerHTML=STK.map(s=>`<button type="button" data-stk="${s.id}"${s.lv?` data-lv="${s.lv}"`:""} title="${esc(s.t)}">${stkHTML(s)}</button>`).join("");
+  const myLv=()=>typeof LVL!=="undefined"&&LVL.me&&LVL.me.level||0,locks=()=>{for(const k of pop.querySelectorAll("[data-lv]"))k.classList.toggle("lock",myLv()<+k.dataset.lv)};
   inp.insertAdjacentElement("beforebegin",b);document.body.appendChild(pop);
   const place=()=>{const r=b.getBoundingClientRect(),w=Math.min(360,innerWidth-16);pop.style.width=w+"px";pop.style.left=Math.max(8,Math.min(innerWidth-w-8,r.left))+"px";pop.style.bottom=(innerHeight-r.top+8)+"px"};
-  b.onclick=e=>{e.preventDefault();if(b.disabled||inp.disabled)return;pop.hidden=!pop.hidden;if(!pop.hidden)place()};
-  pop.addEventListener("click",e=>{const k=e.target.closest("[data-stk]");if(!k)return;pop.hidden=true;const old=inp.value,code=`[s:${k.dataset.stk}]`;inp.value=code;send();setTimeout(()=>{if(inp.value===code)inp.value=old},60)});
+  b.onclick=e=>{e.preventDefault();if(b.disabled||inp.disabled)return;pop.hidden=!pop.hidden;if(!pop.hidden){locks();place()}};
+  pop.addEventListener("click",e=>{const k=e.target.closest("[data-stk]");if(!k)return;if(k.dataset.lv&&myLv()<+k.dataset.lv){toast(`레벨 ${k.dataset.lv}이 되면 쓸 수 있는 이모티콘이에요.`);return}pop.hidden=true;const old=inp.value,code=`[s:${k.dataset.stk}]`;inp.value=code;send();setTimeout(()=>{if(inp.value===code)inp.value=old},60)});
   document.addEventListener("pointerdown",e=>{if(!pop.hidden&&!pop.contains(e.target)&&e.target!==b)pop.hidden=true},true);
   addEventListener("resize",()=>{if(!pop.hidden)place()});
   new MutationObserver(()=>{b.disabled=inp.disabled}).observe(inp,{attributes:true,attributeFilter:["disabled"]});b.disabled=inp.disabled;
@@ -6061,7 +6131,7 @@ const SITE_TH={
   halloween:{n:"할로윈 밤",scene:"halloween",bgm:"spooky"},ocean:{n:"파도치는 바다",scene:"ocean",bgm:"ocean"},
   cave:{n:"수정 동굴",scene:"cave",bgm:"cave"},casino:{n:"로열 카지노",scene:"casino",bgm:"casino"},
   deep:{n:"햇살 비치는 바닷속",scene:"deep",bgm:"ocean"},sakura:{n:"벚꽃 바람",scene:"sakura",bgm:"sakura"},
-  resort:{n:"열대 휴양지",scene:"resort",bgm:"bossa"},steam:{n:"태엽 공방",scene:"steam",bgm:"steam"}};
+  resort:{n:"열대 휴양지",scene:"resort",bgm:"bossa"},steam:{n:"태엽 공방",scene:"steam",bgm:"steam"},starobs:{n:"별빛 천문대",scene:"starobs",bgm:"starsong"},nova:{n:"초신성",scene:"nova",bgm:"starsong"}};
 const ST={key:"",scene:null,cv:null,ctx:null,raf:0,last:0,w:0,h:0,dpr:1,t:0};
 const rr=(a,b)=>a+Math.random()*(b-a);
 // ----- scenes: each has init(w,h) and draw(c,t,dt,w,h) -----
@@ -6920,8 +6990,8 @@ SCENES.steam={
         jewel(c,bx,by,M*.04);screw(c,bx+M*.07,by-M*.055,M*.02,.4);screw(c,bx-M*.06,by+M*.06,M*.02,1.9);screw(c,-M*.7,M*.6,M*.042,1.1);
       });
     }
-    this.vents=[{x:w*.04,y:h*.36},{x:w*(sm?.96:.57),y:h*.1}];this.puffs=[];
-    this.gauges=[{x:Math.max(w*.04,30*u),y:h*.2,r:24*u,ph:1},{x:Math.min(w*.955,w-30*u),y:h*.8,r:24*u,ph:4}];
+    const px=this.px=wide?Math.min(this.clock.x+this.clock.r*1.3,m-24*u):w*.04;this.vents=[{x:px,y:h*.36},{x:w*(sm?.96:.57),y:h*.1},{x:w*.955,y:h*.62}];this.puffs=[];
+    this.gauges=[{x:Math.max(px,30*u),y:h*.2,r:24*u,ph:1},{x:Math.min(w*.955,w-30*u),y:h*.8,r:24*u,ph:4}];
     this.bulbs=(sm?[.2,.8]:[.2,.5,.8]).map((f,i)=>({x:w*f,y:h*.02,len:(50+i%2*26)*u,ph:i*2.1}));
     this.L=stLayer(w,h,c=>{
       c.fillStyle=skyGrad(c,h,[[0,"#1c120b"],[.5,"#2e1d10"],[1,"#150c07"]]);c.fillRect(0,0,w,h);
@@ -6939,8 +7009,16 @@ SCENES.steam={
         [["#6a3a1c",1],["#9a5a30",.82],["#c07a48",.6],["#e0a070",.34],["#f6cfa0",.12]].forEach(([col,k],i)=>{tr(-wd*.09*i,-wd*.09*i);c.strokeStyle=col;c.lineWidth=wd*k;c.stroke()});
         c.beginPath();pts.forEach((p,i)=>i?c.lineTo(p[0],p[1]):c.moveTo(p[0],p[1]));
         for(let i=0;i<pts.length-1;i++){const a=pts[i],b=pts[i+1],mx=(a[0]+b[0])/2,my=(a[1]+b[1])/2,ang=Math.atan2(b[1]-a[1],b[0]-a[0]);c.save();c.translate(mx,my);c.rotate(ang);const fg=c.createLinearGradient(0,-wd*.8,0,wd*.8);fg.addColorStop(0,"#f0c090");fg.addColorStop(.35,"#b0703c");fg.addColorStop(1,"#4a2810");c.fillStyle=fg;c.fillRect(-5.5*u,-wd*.8,11*u,wd*1.6);c.strokeStyle="#201005";c.lineWidth=1.2;c.strokeRect(-5.5*u,-wd*.8,11*u,wd*1.6);c.fillStyle="#3a2010";for(const q of [-.55,.55]){c.beginPath();c.arc(0,wd*q,1.6*u,0,7);c.fill()}c.restore()}};
-      pipe([[0,h*.36],[w*.04,h*.36],[w*.04,h*.06],[w*.6,h*.06]],16*u);pipe([[w,h*.62],[w*.955,h*.62],[w*.955,h*.98]],13*u);if(!sm)pipe([[w*.57,h*.06],[w*.57,h*.1]],11*u);
-      for(const v of this.vents){c.fillStyle="#5a3418";c.beginPath();c.arc(v.x,v.y,11*u,0,7);c.fill();c.strokeStyle="#c9973a";c.lineWidth=3*u;c.beginPath();c.arc(v.x,v.y,9*u,0,7);c.stroke();for(let k=0;k<4;k++){c.beginPath();c.moveTo(v.x,v.y);c.lineTo(v.x+Math.cos(k*1.571+.4)*9*u,v.y+Math.sin(k*1.571+.4)*9*u);c.stroke()}}
+      pipe([[0,h*.36],[px,h*.36],[px,h*.06],[w*.6,h*.06]],16*u);pipe([[w,h*.62],[w*.955,h*.62],[w*.955,h*.98]],13*u);if(!sm)pipe([[w*.57,h*.06],[w*.57,h*.1]],11*u);
+      // a thinner line low on the wall, and one feeding the right riser
+      pipe([[0,h*.93],[w*.3,h*.93],[w*.3,h*.985],[w*.62,h*.985]],9*u);if(!sm)pipe([[w*.955,h*.3],[w*.955,h*.5],[w,h*.5]],9*u);
+      // hand-wheel valves: a red cast wheel on a stem, bolted to the pipe
+      const valve=(x,y,r)=>{c.fillStyle="rgba(0,0,0,.45)";c.beginPath();c.arc(x+r*.12,y+r*.2,r*1.1,0,7);c.fill();const bg=c.createLinearGradient(x-r*.4,0,x+r*.4,0);bg.addColorStop(0,"#f0c090");bg.addColorStop(1,"#5a3418");c.fillStyle=bg;c.fillRect(x-r*.34,y-r*.5,r*.68,r);c.strokeStyle="#201005";c.lineWidth=1;c.strokeRect(x-r*.34,y-r*.5,r*.68,r);
+        c.strokeStyle="#5a0c10";c.lineWidth=r*.26;c.beginPath();c.arc(x,y,r*.86,0,7);c.stroke();c.strokeStyle=stMetal(c,x,y,["#ff7a6a","#a81c22","#ff5a4e","#7a1016","#ff7a6a"],.5);c.lineWidth=r*.18;c.beginPath();c.arc(x,y,r*.86,0,7);c.stroke();
+        c.lineWidth=r*.13;c.lineCap="butt";for(let k=0;k<5;k++){const a=k*Math.PI*2/5+.3;c.beginPath();c.moveTo(x,y);c.lineTo(x+Math.cos(a)*r*.8,y+Math.sin(a)*r*.8);c.stroke()}
+        const ng=c.createRadialGradient(x-r*.08,y-r*.08,r*.02,x,y,r*.24);ng.addColorStop(0,"#f6dc8c");ng.addColorStop(1,"#7a5416");c.fillStyle=ng;c.beginPath();c.arc(x,y,r*.22,0,7);c.fill();c.strokeStyle="rgba(40,22,8,.8)";c.lineWidth=1;c.stroke()};
+      valve(px,h*.27,15*u);valve(w*.34,h*.06,15*u);valve(w*.955,h*.72,13*u);valve(w*.16,h*.93,11*u);if(!sm)valve(w*.955,h*.4,11*u);
+      for(const v of this.vents){c.fillStyle="#2a1508";c.beginPath();c.arc(v.x,v.y,10*u,0,7);c.fill();const ng=c.createRadialGradient(v.x-3*u,v.y-3*u,1,v.x,v.y,9*u);ng.addColorStop(0,"#f6dc8c");ng.addColorStop(.6,"#b0803a");ng.addColorStop(1,"#5a3a10");c.fillStyle=ng;c.beginPath();c.arc(v.x,v.y,8*u,0,7);c.fill();c.fillStyle="#120a05";c.beginPath();c.arc(v.x+1.5*u,v.y-1.5*u,3.4*u,0,7);c.fill()}
       // gauge bodies
       for(const gg of this.gauges){c.fillStyle="#3a2010";c.beginPath();c.arc(gg.x,gg.y,gg.r*1.18,0,7);c.fill();const g=c.createRadialGradient(gg.x-gg.r*.3,gg.y-gg.r*.3,2,gg.x,gg.y,gg.r*1.15);g.addColorStop(0,"#f6dc8c");g.addColorStop(1,"#8a5a1c");c.fillStyle=g;c.beginPath();c.arc(gg.x,gg.y,gg.r*1.1,0,7);c.fill();
         c.fillStyle="#f3ead2";c.beginPath();c.arc(gg.x,gg.y,gg.r*.88,0,7);c.fill();c.strokeStyle="#3a2414";c.lineWidth=1.2;for(let k=0;k<=10;k++){const a=Math.PI*.8+k*Math.PI*1.4/10;c.beginPath();c.moveTo(gg.x+Math.cos(a)*gg.r*.7,gg.y+Math.sin(a)*gg.r*.7);c.lineTo(gg.x+Math.cos(a)*gg.r*.84,gg.y+Math.sin(a)*gg.r*.84);c.stroke()}
@@ -7020,6 +7098,99 @@ SCENES.steam={
     // dust in the lamplight
     for(let i=0;i<16;i++){const x=(i*197+t*7)%w,y=(i*131+t*4+Math.sin(t+i)*8)%h,a=.2+.2*Math.sin(t*1.3+i);c.fillStyle=`rgba(255,220,160,${a})`;c.beginPath();c.arc(x,y,1.3,0,7);c.fill()}
   }};
+/* ===== level rewards: 별빛 천문대 (Lv 40) and 초신성 (Lv 50) ===== */
+SCENES.starobs={
+  init(w,h){
+    const u=this.u=uOf(h),R=stRand(404);
+    this.tw=many(Math.round(46*area(w,h)),()=>({x:rr(0,w),y:rr(0,h*.62),s:rr(.8,2),ph:rr(0,6),sp:rr(1,3)}));this.sh=[];this.next=2;
+    this.ff=many(Math.round(14*area(w,h)),()=>({x:rr(0,w),y:rr(h*.66,h*.95),ph:rr(0,6),v:rr(.2,.6)}));
+    this.obs={x:w*(w<700?.72:.76),y:h*.66,s:u*(w<700?.8:1.15)};
+    this.L=stLayer(w,h,c=>{
+      c.fillStyle=skyGrad(c,h,[[0,"#03040f"],[.35,"#0a1233"],[.6,"#172a5c"],[.72,"#2b4a7a"],[.78,"#3f6a8c"]]);c.fillRect(0,0,w,h);
+      // the Milky Way: a soft band of dust with thousands of faint stars, running up to the right
+      c.save();c.translate(w*.45,h*.3);c.rotate(-.5);for(let i=0;i<60;i++){const x=R(-w*.7,w*.7),y=R(-1,1)*R(0,1)*h*.11,r=R(60,170)*u;const g=c.createRadialGradient(x,y,0,x,y,r);const col=["190,170,255","255,210,180","150,190,255","255,255,255"][Math.floor(R(0,4))];g.addColorStop(0,`rgba(${col},${R(.03,.075)})`);g.addColorStop(1,`rgba(${col},0)`);c.fillStyle=g;c.fillRect(x-r,y-r,2*r,2*r)}
+      for(let i=0;i<Math.round(1500*area(w,h));i++){const x=R(-w*.75,w*.75),y=R(-1,1)*R(0,1)*h*.12;c.fillStyle=`rgba(255,255,255,${R(.15,.75)})`;c.fillRect(x,y,R(.5,1.3),R(.5,1.3))}
+      c.fillStyle="rgba(4,6,20,.35)";for(let i=0;i<9;i++){c.beginPath();c.ellipse(R(-w*.6,w*.6),R(-.03,.03)*h,R(50,150)*u,R(6,14)*u,R(-.2,.2),0,7);c.fill()}c.restore();
+      // stars: many small, some bright with a glow and a tint
+      for(let i=0;i<Math.round(520*area(w,h));i++){c.fillStyle=`rgba(255,255,255,${R(.25,.9)})`;const s=R(.5,1.5);c.fillRect(R(0,w),R(0,h*.7),s,s)}
+      for(let i=0;i<26;i++){const x=R(0,w),y=R(0,h*.6),r=R(1.2,2.4)*u,col=["255,255,255","190,215,255","255,225,190"][i%3];const g=c.createRadialGradient(x,y,0,x,y,r*6);g.addColorStop(0,`rgba(${col},.55)`);g.addColorStop(1,`rgba(${col},0)`);c.fillStyle=g;c.fillRect(x-r*6,y-r*6,r*12,r*12);c.fillStyle=`rgb(${col})`;c.beginPath();c.arc(x,y,r,0,7);c.fill()}
+      // a constellation drawn in faint lines
+      {const P=[[.14,.2],[.19,.28],[.25,.25],[.3,.33],[.27,.42],[.19,.4]].map(([a,b])=>[w*a,h*b]);c.strokeStyle="rgba(170,200,255,.28)";c.lineWidth=1;c.beginPath();P.forEach((p,i)=>i?c.lineTo(p[0],p[1]):c.moveTo(p[0],p[1]));c.lineTo(P[1][0],P[1][1]);c.stroke();for(const p of P){c.fillStyle="#eaf2ff";c.beginPath();c.arc(p[0],p[1],2.2*u,0,7);c.fill()}}
+      // glow along the horizon, mountain ranges fading with distance
+      const hg=c.createLinearGradient(0,h*.55,0,h*.8);hg.addColorStop(0,"rgba(90,160,200,0)");hg.addColorStop(1,"rgba(110,190,210,.3)");c.fillStyle=hg;c.fillRect(0,h*.55,w,h*.25);
+      const range=(y,amp,len,col,seed)=>{const Q=stRand(seed);c.fillStyle=col;c.beginPath();c.moveTo(0,h);let yy=y;for(let x=0;x<=w+len;x+=len){yy=y-Q(.2,1)*amp;c.lineTo(x,yy);c.lineTo(x+len*.5,y-Q(0,.5)*amp)}c.lineTo(w,h);c.fill()};
+      range(h*.72,h*.13,w/7,"#1b2f55",3);range(h*.76,h*.1,w/9,"#13233f",5);range(h*.8,h*.07,w/6,"#0c1830",8);
+      // the lake: the sky upside down, dimmer, with a band of light
+      const lg=c.createLinearGradient(0,h*.8,0,h);lg.addColorStop(0,"#1c355c");lg.addColorStop(.4,"#0c1a36");lg.addColorStop(1,"#050a18");c.fillStyle=lg;c.fillRect(0,h*.8,w,h*.2);
+      for(let i=0;i<Math.round(120*area(w,h));i++){c.fillStyle=`rgba(255,255,255,${R(.08,.35)})`;c.fillRect(R(0,w),R(h*.81,h),R(1,5),1)}
+      // the hill with the observatory
+      {const o=this.obs,s=o.s,x=o.x,y=o.y;c.fillStyle="#070d1e";c.beginPath();c.moveTo(x-330*s,h*.86);c.quadraticCurveTo(x-150*s,y+10*s,x,y+18*s);c.quadraticCurveTo(x+170*s,y+12*s,x+340*s,h*.88);c.lineTo(x+340*s,h);c.lineTo(x-330*s,h);c.fill();
+        for(let i=0;i<9;i++){const tx=x-250*s+i*62*s+R(-10,10)*s,ty=y+34*s+Math.abs(i-4)*7*s,ts=R(.7,1.2)*s;c.fillStyle="#050a16";for(let k=0;k<3;k++){c.beginPath();c.moveTo(tx,ty-46*ts+k*11*ts);c.lineTo(tx-(8+k*5)*ts,ty-18*ts+k*10*ts);c.lineTo(tx+(8+k*5)*ts,ty-18*ts+k*10*ts);c.fill()}}
+        // building and dome, lit from the upper left by starlight
+        let g=c.createLinearGradient(x-46*s,0,x+46*s,0);g.addColorStop(0,"#9fb0c8");g.addColorStop(.5,"#5f6f8a");g.addColorStop(1,"#27324a");c.fillStyle=g;c.fillRect(x-46*s,y-22*s,92*s,42*s);
+        c.fillStyle="#1a2338";c.fillRect(x-50*s,y-26*s,100*s,6*s);
+        g=c.createRadialGradient(x-18*s,y-62*s,4*s,x,y-26*s,56*s);g.addColorStop(0,"#f1f5fb");g.addColorStop(.5,"#a9b7cc");g.addColorStop(1,"#39465f");c.fillStyle=g;c.beginPath();c.arc(x,y-26*s,46*s,Math.PI,0);c.fill();
+        c.strokeStyle="rgba(20,28,46,.5)";c.lineWidth=1;for(let k=1;k<6;k++){c.beginPath();c.ellipse(x,y-26*s,46*s*Math.abs(Math.cos(k*.52)),46*s,0,Math.PI,0);c.stroke()}
+        c.fillStyle="#060a16";c.beginPath();c.moveTo(x+6*s,y-26*s);c.lineTo(x+10*s,y-71*s);c.lineTo(x+24*s,y-66*s);c.lineTo(x+22*s,y-26*s);c.fill();
+        // the telescope looking out of the slit
+        c.save();c.translate(x+15*s,y-52*s);c.rotate(-1.05);g=c.createLinearGradient(0,-6*s,0,6*s);g.addColorStop(0,"#e8edf5");g.addColorStop(1,"#5a6880");c.fillStyle=g;c.fillRect(-6*s,-5*s,44*s,10*s);c.fillStyle="#2a3550";c.fillRect(36*s,-6.500*s,6*s,13*s);c.restore();
+        this.win=[[x-30*s,y-10*s],[x-8*s,y-10*s],[x+16*s,y-10*s]].map(([a,b])=>({x:a,y:b,w:12*s,h:16*s}));c.fillStyle="#121a2e";c.fillRect(x-6*s,y+2*s,12*s,18*s)}
+    });
+  },
+  draw(c,t,dt,w,h){
+    const u=this.u;c.drawImage(this.L,0,0,w,h);
+    // faint aurora curtains low in the sky
+    c.save();c.globalCompositeOperation="lighter";for(let k=0;k<3;k++){const g=c.createLinearGradient(0,h*.42,0,h*.72);g.addColorStop(0,"rgba(80,255,190,0)");g.addColorStop(.6,`rgba(${k===1?120:70},255,${k===2?240:180},.07)`);g.addColorStop(1,"rgba(80,255,190,0)");c.fillStyle=g;c.beginPath();c.moveTo(0,h*.74);for(let x=0;x<=w;x+=28)c.lineTo(x,h*(.5+k*.03)+Math.sin(x/210+t*.25+k*2)*h*.04);c.lineTo(w,h*.74);c.fill()}c.restore();
+    // twinkling
+    for(const s of this.tw){const a=.35+.65*Math.abs(Math.sin(t*s.sp+s.ph)),r=s.s*u;c.fillStyle=`rgba(255,255,255,${a})`;c.fillRect(s.x-.6,s.y-r*2.2*a,1.2,r*4.4*a);c.fillRect(s.x-r*2.2*a,s.y-.6,r*4.4*a,1.2);c.beginPath();c.arc(s.x,s.y,r*.8,0,7);c.fill()}
+    // shooting stars
+    this.next-=dt;if(this.next<=0){this.next=rr(2.5,7);this.sh.push({x:rr(w*.1,w*.9),y:rr(0,h*.3),vx:rr(-520,-260)*u,vy:rr(160,300)*u,l:1})}
+    this.sh=this.sh.filter(s=>(s.l-=dt*1.1)>0);for(const s of this.sh){s.x+=s.vx*dt;s.y+=s.vy*dt;const g=c.createLinearGradient(s.x,s.y,s.x-s.vx*.16,s.y-s.vy*.16);g.addColorStop(0,`rgba(255,255,255,${s.l})`);g.addColorStop(1,"rgba(255,255,255,0)");c.strokeStyle=g;c.lineWidth=2*u;c.lineCap="round";c.beginPath();c.moveTo(s.x,s.y);c.lineTo(s.x-s.vx*.16,s.y-s.vy*.16);c.stroke()}
+    // observatory windows, a light sweeping from the dome now and then
+    for(const k of this.win||[]){c.fillStyle=`rgba(255,214,130,${.75+.15*Math.sin(t*2+k.x)})`;c.fillRect(k.x,k.y,k.w,k.h)}
+    {const o=this.obs,s=o.s,x=o.x+15*s,y=o.y-52*s,a=-1.05;c.save();c.translate(x,y);c.rotate(a);const g=c.createLinearGradient(40*s,0,420*s,0);g.addColorStop(0,`rgba(190,220,255,${.16+.06*Math.sin(t*.8)})`);g.addColorStop(1,"rgba(190,220,255,0)");c.fillStyle=g;c.beginPath();c.moveTo(40*s,-6*s);c.lineTo(420*s,-46*s);c.lineTo(420*s,46*s);c.lineTo(40*s,6*s);c.fill();c.restore()}
+    // lake shimmer and fireflies
+    for(let i=0;i<22;i++){const x=(i*173+t*9)%w,y=h*.82+((i*61)%Math.round(h*.16)),a=.12+.2*Math.abs(Math.sin(t*1.7+i));c.fillStyle=`rgba(200,225,255,${a})`;c.fillRect(x,y,(8+i%5*4)*u,1.2)}
+    for(const f of this.ff){const x=f.x+Math.sin(t*f.v+f.ph)*30,y=f.y+Math.cos(t*f.v*1.3+f.ph)*14,a=.3+.7*Math.abs(Math.sin(t*2+f.ph));c.fillStyle=`rgba(220,255,160,${a})`;c.beginPath();c.arc(x,y,1.7,0,7);c.fill()}
+  }};
+SCENES.nova={
+  init(w,h){
+    const u=this.u=uOf(h),R=stRand(909);this.cx=w*(w<700?.5:.62);this.cy=h*(w<700?.34:.42);
+    this.pt=many(Math.round(90*area(w,h)),()=>({a:rr(0,6.283),d:rr(0,1),v:rr(.05,.22),s:rr(.8,2.4),c:["255,240,200","255,170,110","255,120,190","170,190,255"][Math.floor(rr(0,4))]}));
+    this.L=stLayer(w,h,c=>{
+      c.fillStyle="#02020a";c.fillRect(0,0,w,h);
+      // nebula: layers of coloured gas around the blast
+      for(let i=0;i<90;i++){const a=R(0,6.283),d=Math.pow(R(0,1),.7)*Math.max(w,h)*.55,x=this.cx+Math.cos(a)*d,y=this.cy+Math.sin(a)*d*.8,r=R(60,220)*u,col=["255,90,140","255,150,70","120,90,255","60,170,220","255,210,150"][Math.floor(R(0,5))];const g=c.createRadialGradient(x,y,0,x,y,r);g.addColorStop(0,`rgba(${col},${R(.04,.11)})`);g.addColorStop(1,`rgba(${col},0)`);c.fillStyle=g;c.fillRect(x-r,y-r,2*r,2*r)}
+      for(let i=0;i<Math.round(700*area(w,h));i++){c.fillStyle=`rgba(255,255,255,${R(.2,.9)})`;const s=R(.5,1.6);c.fillRect(R(0,w),R(0,h),s,s)}
+      // filaments thrown out by the explosion
+      c.save();c.translate(this.cx,this.cy);c.globalCompositeOperation="lighter";c.lineCap="round";
+      for(let i=0;i<120;i++){const a=R(0,6.283),r0=R(40,120)*u,r1=r0+R(60,330)*u,bend=R(-.25,.25),col=["255,150,90","255,90,150","255,220,160","150,130,255"][Math.floor(R(0,4))];
+        c.strokeStyle=`rgba(${col},${R(.05,.2)})`;c.lineWidth=R(.8,2.6)*u;c.beginPath();c.moveTo(Math.cos(a)*r0,Math.sin(a)*r0*.85);c.quadraticCurveTo(Math.cos(a+bend)*(r0+r1)/2,Math.sin(a+bend)*(r0+r1)/2*.85,Math.cos(a+bend*1.6)*r1,Math.sin(a+bend*1.6)*r1*.85);c.stroke()}
+      c.restore();
+      // a dark planet and its moon in front
+      {const x=w*.14,y=h*.86,r=150*u;let g=c.createRadialGradient(x+r*.5,y-r*.6,r*.1,x,y,r);g.addColorStop(0,"#5a3550");g.addColorStop(.5,"#231428");g.addColorStop(1,"#05030a");c.fillStyle=g;c.beginPath();c.arc(x,y,r,0,7);c.fill();
+        c.strokeStyle="rgba(255,170,120,.45)";c.lineWidth=2*u;c.beginPath();c.arc(x,y,r,-1.5,-.05);c.stroke();
+        const mx=w*.3,my=h*.74,mr=20*u;g=c.createRadialGradient(mx+mr*.4,my-mr*.5,1,mx,my,mr);g.addColorStop(0,"#d9b8b0");g.addColorStop(1,"#1a1016");c.fillStyle=g;c.beginPath();c.arc(mx,my,mr,0,7);c.fill()}
+    });
+    // the rays of the core, turned slowly each frame
+    const S=Math.ceil(Math.min(w,h)*.9);this.rs=S;this.rays=stLayer(S,S,c=>{c.translate(S/2,S/2);for(let i=0;i<46;i++){const a=R(0,6.283),len=R(.18,.5)*S,wd=R(.006,.03);const g=c.createLinearGradient(0,0,Math.cos(a)*len,Math.sin(a)*len);g.addColorStop(0,"rgba(255,245,220,.5)");g.addColorStop(1,"rgba(255,180,120,0)");c.fillStyle=g;c.beginPath();c.moveTo(0,0);c.lineTo(Math.cos(a-wd)*len,Math.sin(a-wd)*len);c.lineTo(Math.cos(a+wd)*len,Math.sin(a+wd)*len);c.fill()}});
+  },
+  draw(c,t,dt,w,h){
+    const u=this.u,x=this.cx,y=this.cy;c.drawImage(this.L,0,0,w,h);
+    c.save();c.globalCompositeOperation="lighter";
+    // shock waves rolling outward
+    for(let k=0;k<3;k++){const p=((t*.09+k/3)%1),r=(40+p*520)*u,a=(1-p)*.5;c.strokeStyle=`rgba(255,${Math.round(200-p*90)},${Math.round(150+p*80)},${a})`;c.lineWidth=(10-p*8)*u;c.beginPath();c.ellipse(x,y,r,r*.85,0,0,7);c.stroke();c.strokeStyle=`rgba(255,255,255,${a*.6})`;c.lineWidth=1.5*u;c.beginPath();c.ellipse(x,y,r+7*u,(r+7*u)*.85,0,0,7);c.stroke()}
+    // rays, two layers turning opposite ways
+    const pul=1+.06*Math.sin(t*2.2),S=this.rs;c.save();c.translate(x,y);c.rotate(t*.03);c.globalAlpha=.8;c.drawImage(this.rays,-S/2*pul,-S/2*pul,S*pul,S*pul);c.rotate(-t*.07+1);c.globalAlpha=.5;c.drawImage(this.rays,-S*.36,-S*.36,S*.72,S*.72);c.restore();c.globalAlpha=1;
+    // matter streaming away
+    for(const p of this.pt){p.d+=p.v*dt;if(p.d>1){p.d=0;p.a=rr(0,6.283)}const r=(30+p.d*p.d*620)*u,px=x+Math.cos(p.a)*r,py=y+Math.sin(p.a)*r*.85,a=(1-p.d)*.9;c.fillStyle=`rgba(${p.c},${a})`;c.beginPath();c.arc(px,py,p.s*u*(1+p.d),0,7);c.fill()}
+    // the core: white heart, golden and rose halos, a lens streak
+    const core=(r,col,a)=>{const g=c.createRadialGradient(x,y,0,x,y,r);g.addColorStop(0,`rgba(${col},${a})`);g.addColorStop(1,`rgba(${col},0)`);c.fillStyle=g;c.fillRect(x-r,y-r,2*r,2*r)};
+    core(300*u*pul,"255,120,170",.2);core(170*u*pul,"255,190,110",.45);core(80*u*pul,"255,240,200",.9);core(34*u*pul,"255,255,255",1);
+    const fl=c.createLinearGradient(x-420*u,0,x+420*u,0);fl.addColorStop(0,"rgba(180,200,255,0)");fl.addColorStop(.5,`rgba(220,230,255,${.5+.2*Math.sin(t*3)})`);fl.addColorStop(1,"rgba(180,200,255,0)");c.fillStyle=fl;c.fillRect(x-420*u,y-2*u,840*u,4*u);
+    c.restore();
+    for(let i=0;i<18;i++){const sx=(i*197)%w,sy=(i*131)%h,a=Math.max(0,Math.sin(t*2.3+i*1.7));c.fillStyle=`rgba(255,255,255,${a})`;c.fillRect(sx-.7,sy-4*a,1.4,8*a);c.fillRect(sx-4*a,sy-.7,8*a,1.4)}
+  }};
 // ----- runner -----
 function stSize(){const c=ST.cv;if(!c)return;ST.dpr=Math.min(1.5,devicePixelRatio||1);ST.w=innerWidth;ST.h=innerHeight;c.width=Math.round(ST.w*ST.dpr);c.height=Math.round(ST.h*ST.dpr);ST.ctx.setTransform(ST.dpr,0,0,ST.dpr,0,0);if(ST.scene)ST.scene.init(ST.w,ST.h)}
 function stLoop(now){
@@ -7065,6 +7236,7 @@ const BG_TR={
   ocean:{n:"잔잔한 바다",bpm:62,sw:.5,spb:8,ch:[[53,"M7"],[57,"m7"],[50,"m7"],[48,"M7"]],style:"pad",lead:"bell",waves:1,scale:[0,2,4,7,9],root:60},
   cave:{n:"동굴의 울림",bpm:52,sw:.5,spb:8,ch:[[45,"m"],[45,"m"],[41,"M"],[43,"M"]],style:"drone",lead:"pluck",echo:1,scale:[0,3,5,7,10],root:57},
   sakura:{n:"벚꽃 가락",bpm:78,sw:.5,spb:8,ch:[[50,"5"],[50,"5"],[57,"5"],[50,"5"]],style:"koto",lead:"koto",scale:[0,2,4,7,9],root:62},
+  starsong:{n:"별의 노래",bpm:72,sw:.5,spb:8,ch:[[57,"m7"],[53,"M7"],[48,"M7"],[55,"M"]],style:"arp",lead:"bell",sleigh:0,scale:[0,2,4,7,9],root:64},
   steam:{n:"태엽 소리",bpm:60,sw:.5,spb:8,ch:[[50,"m"],[58,"M"],[53,"M"],[57,"7"]],style:"clock",lead:"bell",scale:[0,2,3,5,7,8,10],root:62}};
 const CHT={M:[0,4,7],m:[0,3,7],"7":[0,4,7,10],M7:[0,4,7,11],m7:[0,3,7,10],m6:[0,3,7,9],m7b5:[0,3,6,10],"5":[0,7,12]};
 const mtof=m=>440*Math.pow(2,(m-69)/12);
@@ -7286,10 +7458,16 @@ const LV_TIERS=[[50,"l6","초신성"],[40,"l5","다이아"],[30,"l4","플래티�
 function lvHTML(lv){if(!(lv>=1))return"";const t=LV_TIERS.find(x=>lv>=x[0]);return`<span class="lvb ${t[1]}" role="img" title="레벨 ${lv} · ${t[2]} 등급" aria-label="레벨 ${lv}">${lv}</span>`}
 function lvOfCidHTML(cid){try{return lvHTML(lvOfUid(uidOf(cid)))}catch(e){return""}}
 function lvOfUid(uid){if(!isUUID(uid))return 0;winsOf(uid);const c=winsCache.get(uid);return c&&c.lv||0}
+// what each level gives (the items themselves live in the shop tabs; they cannot be bought)
+const LV_REWARDS=[[5,"칭호","별지기"],[10,"주사위","별빛 주사위"],[15,"카드 뒷면","별자리"],[20,"이모티콘 3종","반짝반짝! · 소원을 빌어 봐 · 별 따러 가자!"],[25,"카드 앞면","별밤"],[30,"BGM","별의 노래"],[35,"닉네임 효과","별무리"],[40,"테마","별빛 천문대"],[50,"주사위 · 테마","초신성 주사위 · 초신성"]];
+function lvRewardsHTML(lv){
+  return`<details class="lvrw"${lv<5?" open":""}><summary>레벨 보상 <b>${LV_REWARDS.filter(r=>lv>=r[0]).length} / ${LV_REWARDS.length}</b></summary><ul>${LV_REWARDS.map(r=>`<li class="${lv>=r[0]?"got":""}">${lvHTML(r[0])}<span class="rw"><b>${r[2]}</b><small>${r[1]}</small></span><i>${lv>=r[0]?"받음":"🔒"}</i></li>`).join("")}</ul>
+    <p class="lvnote">레벨 보상은 포인트로 살 수 없어요. 받은 보상은 꾸미기 상점의 해당 탭에서 장착하고, 이모티콘은 채팅의 😊에서 바로 쓸 수 있어요.</p></details>`;
+}
 function lvBarHTML(m){
   const top=m.next===null||m.next===undefined,span=top?1:m.next-m.base,got=top?1:m.xp-m.base,pc=Math.max(0,Math.min(100,Math.round(got/span*100)));
   return`<div class="lvrow">${lvHTML(m.level)}<div class="lvbar" role="progressbar" aria-valuemin="0" aria-valuemax="100" aria-valuenow="${pc}" aria-label="다음 레벨까지"><i style="width:${pc}%"></i></div><span class="lvnum">${top?"최고 레벨":`${got} / ${span} XP`}</span></div>
-    <p class="lvnote">${top?`누적 ${m.xp} XP`:`다음 레벨까지 <b>${span-got} XP</b> · 누적 ${m.xp} XP`} · 사람과 겨루면 승리 100 / 패배 50, 봇전은 승리 15~40 / 패배 10(하루 300까지)</p>`;
+    <p class="lvnote">${top?`누적 ${m.xp} XP`:`다음 레벨까지 <b>${span-got} XP</b> · 누적 ${m.xp} XP`} · 사람과 겨루면 승리 100 / 패배 50, 봇전은 승리 15~40 / 패배 10(하루 300까지)</p>${lvRewardsHTML(m.level)}`;
 }
 // fill the level boxes of profile windows as they appear
 async function lvBoxes(){
@@ -7311,6 +7489,10 @@ async function lvCheck(){
     const k="yd-lv-"+ACC.uid,old=+store.get(k)||0,c=winsCache.get(ACC.uid);if(c)c.lv=data.level;
     if(old&&data.level>old){let p=0;for(let l=old+1;l<=data.level;l++)p+=20+(l%5===0?50:0);toast(`🎉 레벨 업! Lv ${data.level} · 포인트 +${p}P`);try{blip(784,1175,.16,.1,"sine");blip(1175,1568,.3,.1,"sine",.14)}catch(e){}}
     if(old!==data.level){store.set(k,String(data.level));try{acctUI();render()}catch(e){}}
+    // rewards for every level reached so far (also gives earlier ones to people who played before rewards existed)
+    try{const cr=await ACC.sb.rpc("claim_level_rewards");const got=cr&&cr.data||[];
+      if(got.length){for(const g of got){if(typeof SHOP!=="undefined"&&SHOP.owned)SHOP.owned.add(g.id)}if(typeof BG!=="undefined")BG.ownedAt=0;
+        setTimeout(()=>toast(`🎁 레벨 보상을 받았어요: ${got.map(g=>g.name).join(", ")}`),old&&data.level>old?2600:0);try{if(!$("shop").hidden)loadShop()}catch(e){}}}catch(e){}
   }catch(e){}finally{LVL.busy=false}
 }
 setInterval(()=>{const ph=typeof G!=="undefined"&&G?G.phase:null;if(ph==="over"&&LVL.ph!=="over")setTimeout(lvCheck,6000);LVL.ph=ph;if(ACC.uid&&LVL.uid!==ACC.uid){LVL.uid=ACC.uid;setTimeout(lvCheck,2500)}if(!ACC.uid)LVL.uid=null},1500);
@@ -7448,7 +7630,7 @@ $("netErr").hidden=netReady();
 renderRooms();dirStart();
 // New-version notice: every few minutes, compare our version with the one now on the site.
 // (Reloading mid-game is safe: the page rejoins the table and keeps the scores.)
-const APP_VER="2026-12-02t";
+const APP_VER="2026-12-02u";
 // version.txt (a few bytes, written on every deploy) instead of downloading the whole page
 function checkVersion(){
   if(!/^https?:$/.test(location.protocol)||document.hidden)return;
