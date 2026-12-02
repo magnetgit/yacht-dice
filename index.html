@@ -5093,6 +5093,9 @@ $("feedbackBtn").onclick=()=>openBoard("feedback");
    One line on the start screen shows the newest version ("2026.11.25 ver 1.6 업데이트 공지");
    clicking it lists what changed, newest first. Add an entry at the top for every release. */
 const CHANGELOG=[
+  {ver:"2.58",time:"03:40",date:"2026.12.03",items:[
+    "수정 동굴 테마를 다시 짰어요. 멀리 빛이 드는 굴 안쪽으로 물길이 이어지고, 큰 수정 무리 하나를 중심으로 벽·천장·바닥의 바위 틈에서 크고 작은 수정이 제각각 방향으로 자라요.",
+  ],shots:[{"cap": "테마 · 수정 동굴", "before": "notes/th3-cave-after.jpg", "after": "notes/cave4.jpg"}]},
   {ver:"2.57",time:"03:00",date:"2026.12.03",items:[
     "테마 실사화 1차: 봄 들판, 한여름 바다, 수정 동굴을 새로 그렸어요. 봄 들판은 뭉게구름과 먼 산, 개울, 꽃밭과 흔들리는 풀. 한여름 바다는 모래사장으로 밀려오는 파도와 파라솔. 수정 동굴은 암벽과 종유석, 빛줄기, 호수에 비치는 수정이에요. 나머지 테마도 차례로 바꿀 예정이에요.",
   ],shots:[{"cap": "테마 · 봄 들판", "before": "notes/th3-spring-before.jpg", "after": "notes/th3-spring-after.jpg"}, {"cap": "테마 · 한여름 바다", "before": "notes/th3-summer-before.jpg", "after": "notes/th3-summer-after.jpg"}, {"cap": "테마 · 수정 동굴", "before": "notes/th3-cave-before.jpg", "after": "notes/th3-cave-after.jpg"}]},
@@ -7412,55 +7415,78 @@ SCENES.summer={
       c.strokeStyle=`rgba(255,255,255,${.85-k*.2})`;c.lineWidth=(3.4-k*.7)*u;c.lineCap="round";c.beginPath();for(const p of pts)c.lineTo(p[0],p[1]);c.stroke();
       c.fillStyle=`rgba(255,255,255,${.5-k*.12})`;for(let i=0;i<pts.length;i+=2){c.beginPath();c.arc(pts[i][0]+((i*13+k*7)%9),pts[i][1]-(3+(i*7)%5)*u,(1.2+(i%3)*.6)*u,0,7);c.fill()}}
   }};
+/* ===== 수정 동굴 (recomposed): a passage running back to a far opening, rock walls on both sides, an uneven
+   floor with a winding pool. Crystals grow out of the rock wherever a seam lets them: one large cluster, a few
+   middling ones on walls and ceiling, and many small ones along the cracks. ===== */
 SCENES.cave={
   init(w,h){
-    const u=this.u=uOf(h),R=stRand(133),A=area(w,h);
-    this.ff=many(Math.round(22*A),()=>({x:rr(0,w),y:rr(h*.2,h*.85),ph:rr(0,6),v:rr(.2,.6)}));this.dr=many(4,()=>({x:rr(.12,.88),t:rr(0,3)}));this.rp=[];this.cr=[];this.mo=many(Math.round(40*A),()=>({x:rr(0,1),y:rr(0,1),ph:rr(0,6)}));
-    const ly=this.ly=h*.84;
+    const u=this.u=uOf(h),R=stRand(271),A=area(w,h),sm=w<700;
+    this.ff=many(Math.round(18*A),()=>({x:rr(0,w),y:rr(h*.25,h*.85),ph:rr(0,6),v:rr(.2,.6)}));this.dr=many(3,()=>({x:rr(.3,.6),t:rr(0,3)}));this.rp=[];this.cr=[];this.mo=many(Math.round(36*A),()=>({x:rr(0,1),y:rr(0,1),ph:rr(0,6)}));
+    const ox=this.ox=w*(sm?.5:.56),oy=this.oy=h*.4;                         // the far opening
+    // one prism: a lit face, a shaded face, a bright cap and edge. It grows from (x,y) along `ang`.
+    const prism=(c,x,y,len,wd,ang,hue,sat,al)=>{c.save();c.translate(x,y);c.rotate(ang+Math.PI/2);const tip=wd*1.1;c.globalAlpha=al===undefined?1:al;
+      let g=c.createLinearGradient(0,0,0,-len);g.addColorStop(0,`hsla(${hue},${sat}%,34%,.95)`);g.addColorStop(.5,`hsla(${hue},${sat}%,66%,.95)`);g.addColorStop(1,`hsla(${hue},${sat}%,86%,.98)`);c.fillStyle=g;c.beginPath();c.moveTo(-wd,0);c.lineTo(-wd,-len+tip);c.lineTo(0,-len);c.lineTo(0,0);c.fill();
+      g=c.createLinearGradient(0,0,0,-len);g.addColorStop(0,`hsla(${hue},${sat}%,18%,.95)`);g.addColorStop(1,`hsla(${hue},${sat}%,52%,.95)`);c.fillStyle=g;c.beginPath();c.moveTo(0,0);c.lineTo(0,-len);c.lineTo(wd,-len+tip);c.lineTo(wd,0);c.fill();
+      c.fillStyle=`hsla(${hue},${sat}%,92%,.5)`;c.beginPath();c.moveTo(-wd,-len+tip);c.lineTo(0,-len);c.lineTo(wd,-len+tip);c.lineTo(0,-len+tip*1.8);c.fill();
+      c.strokeStyle="rgba(255,255,255,.7)";c.lineWidth=Math.max(.7,wd*.09);c.beginPath();c.moveTo(0,-2);c.lineTo(0,-len);c.stroke();c.restore()};
+    // a cluster: prisms fanned around a growth direction, the middle ones longest, with rubble at the root
+    const cluster=(c,x,y,dir,sc,hue,n,sat)=>{const Q=stRand(Math.round(x*7+y*13));this.cr.push({x:x+Math.cos(dir)*30*sc,y:y+Math.sin(dir)*30*sc,hue,r:(60+n*9)*sc});
+      const g=c.createRadialGradient(x,y,2,x,y,(70+n*10)*sc);g.addColorStop(0,`hsla(${hue},90%,60%,.22)`);g.addColorStop(1,`hsla(${hue},90%,60%,0)`);c.fillStyle=g;c.fillRect(x-200*sc,y-200*sc,400*sc,400*sc);
+      const list=[];for(let k=0;k<n;k++){const q=n>1?k/(n-1)-.5:0,a=dir+q*Q(1.2,1.9)+Q(-.12,.12);list.push({a,len:(Q(.55,1)*(1-Math.abs(q)*1.1)+.25)*78*sc,wd:Q(4.5,9.5)*sc,off:q*Q(20,34)*sc,h:hue+Q(-10,10)})}
+      list.sort((p,q)=>p.len-q.len);for(const p of list)prism(c,x+Math.cos(dir+1.571)*p.off,y+Math.sin(dir+1.571)*p.off,p.len,p.wd,p.a,p.h,sat||85);
+      for(let k=0;k<6;k++){const rx=x+Math.cos(dir+1.571)*Q(-30,30)*sc-Math.cos(dir)*Q(0,6)*sc,ry=y+Math.sin(dir+1.571)*Q(-30,30)*sc-Math.sin(dir)*Q(0,6)*sc,rr2=Q(5,10)*sc,gg=c.createLinearGradient(rx-rr2,ry-rr2,rx+rr2,ry+rr2);gg.addColorStop(0,"hsl(214,20%,24%)");gg.addColorStop(1,"hsl(220,24%,9%)");c.fillStyle=gg;c.beginPath();c.ellipse(rx,ry,rr2,rr2*.72,Q(0,3),0,7);c.fill()}};
     this.L=stLayer(w,h,c=>{
-      c.fillStyle=skyGrad(c,h,[[0,"#06080e"],[.5,"#101824"],[1,"#0a1018"]]);c.fillRect(0,0,w,h);
-      // the far wall: big blocks of rock, lit faintly from the upper left
-      const rock=(x,y,r,l)=>{const n=7,pts=[];for(let i=0;i<n;i++){const a=i/n*6.283+R(-.2,.2),d=r*R(.7,1.1);pts.push([x+Math.cos(a)*d,y+Math.sin(a)*d*.8])}const g=c.createLinearGradient(x-r,y-r,x+r,y+r);g.addColorStop(0,`hsl(215,18%,${l+9}%)`);g.addColorStop(.5,`hsl(218,20%,${l}%)`);g.addColorStop(1,`hsl(222,24%,${Math.max(2,l-7)}%)`);c.fillStyle=g;c.beginPath();pts.forEach((p,i)=>i?c.lineTo(p[0],p[1]):c.moveTo(p[0],p[1]));c.closePath();c.fill();c.strokeStyle="rgba(170,200,230,.07)";c.lineWidth=1;c.beginPath();c.moveTo(pts[4][0],pts[4][1]);c.lineTo(pts[5][0],pts[5][1]);c.lineTo(pts[6][0],pts[6][1]);c.stroke()};
-      for(let i=0;i<Math.round(70*A);i++)rock(R(0,w),R(h*.1,h*.86),R(50,120)*u,R(9,15));
-      // the shaft of daylight from an opening high on the left
-      {const g=c.createLinearGradient(w*.16,0,w*.5,h*.9);g.addColorStop(0,"rgba(190,225,255,.26)");g.addColorStop(1,"rgba(190,225,255,0)");c.fillStyle=g;c.beginPath();c.moveTo(w*.1,0);c.lineTo(w*.24,0);c.lineTo(w*.62,h*.9);c.lineTo(w*.3,h*.9);c.fill();c.fillStyle="rgba(215,235,255,.9)";c.beginPath();c.ellipse(w*.17,-6*u,w*.075,16*u,0,0,7);c.fill()}
-      // ceiling and floor: darker rock in front, with stalactites and stalagmites
-      const spike=(x,y,wd,len,up)=>{const d=up?-1:1,g=c.createLinearGradient(x-wd,0,x+wd,0);g.addColorStop(0,"#2c3848");g.addColorStop(.45,"#141c28");g.addColorStop(1,"#05080c");c.fillStyle=g;c.beginPath();c.moveTo(x-wd,y);c.quadraticCurveTo(x-wd*.3,y+d*len*.5,x,y+d*len);c.quadraticCurveTo(x+wd*.3,y+d*len*.5,x+wd,y);c.fill();c.strokeStyle="rgba(170,205,240,.16)";c.lineWidth=1;c.beginPath();c.moveTo(x-wd*.6,y+d*2);c.quadraticCurveTo(x-wd*.25,y+d*len*.5,x-1,y+d*len*.92);c.stroke()};
-      c.fillStyle="#05070b";c.beginPath();c.moveTo(0,0);for(let x=0;x<=w;x+=w/16){c.lineTo(x,h*.06+R(0,h*.07))}c.lineTo(w,0);c.fill();
-      for(let i=0;i<Math.round(26*A)+8;i++){const x=R(0,w);if(Math.abs(x-w*.17)<w*.07)continue;spike(x,h*.05+R(0,h*.04),R(8,22)*u,R(30,130)*u,false)}
-      // the underground lake
-      {const g=c.createLinearGradient(0,ly,0,h);g.addColorStop(0,"#0c2a3a");g.addColorStop(.5,"#06141f");g.addColorStop(1,"#02070c");c.fillStyle=g;c.fillRect(0,ly,w,h-ly);c.fillStyle="rgba(150,210,240,.18)";c.fillRect(0,ly,w,1.4)}
-      // crystal clusters: prisms with a lit face, a dark face and a bright edge, mirrored dimly in the water
-      const prism=(x,y,len,wd,ang,hue)=>{c.save();c.translate(x,y);c.rotate(ang);const tip=wd*.9;
-        c.fillStyle=`hsla(${hue},90%,78%,.92)`;c.beginPath();c.moveTo(-wd,0);c.lineTo(-wd,-len+tip);c.lineTo(0,-len);c.lineTo(0,0);c.fill();
-        c.fillStyle=`hsla(${hue},80%,46%,.92)`;c.beginPath();c.moveTo(0,0);c.lineTo(0,-len);c.lineTo(wd,-len+tip);c.lineTo(wd,0);c.fill();
-        c.fillStyle=`hsla(${hue},95%,90%,.55)`;c.beginPath();c.moveTo(-wd,-len+tip);c.lineTo(0,-len);c.lineTo(wd,-len+tip);c.lineTo(0,-len+tip*1.7);c.fill();
-        c.strokeStyle="rgba(255,255,255,.75)";c.lineWidth=1;c.beginPath();c.moveTo(0,0);c.lineTo(0,-len);c.stroke();c.restore()};
-      const spots=(w<700?[[.14,.86,190],[.5,.9,285],[.86,.85,160],[.7,.5,320]]:[[.1,.86,190],[.3,.9,285],[.54,.88,160],[.74,.9,320],[.92,.85,190],[.62,.46,285],[.36,.5,130]]);
-      for(const [fx,fy,hue] of spots){const x=w*fx,y=h*fy,s=R(.8,1.3)*u,wall=fy<.7;this.cr.push({x,y:y-34*s,hue,r:120*s});
-        const g=c.createRadialGradient(x,y-30*s,4,x,y-30*s,130*s);g.addColorStop(0,`hsla(${hue},90%,65%,.3)`);g.addColorStop(1,`hsla(${hue},90%,65%,0)`);c.fillStyle=g;c.fillRect(x-130*s,y-160*s,260*s,260*s);
-        if(!wall){c.save();c.globalAlpha=.28;c.translate(0,2*y);c.scale(1,-1);for(let k=0;k<7;k++)prism(x+(k-3)*13*s,y,R(30,84)*s*.7,R(6,11)*s,(k-3)*.17+R(-.06,.06),hue+R(-12,12));c.restore()}
-        for(let k=0;k<9;k++)prism(x+(k-4)*11*s+R(-3,3)*s,y+(wall?0:R(0,6)*s),R(26,96)*s,R(5,12)*s,(k-4)*.16+R(-.08,.08)+(wall?R(-.5,.5):0),hue+R(-14,14));
-        if(!wall){c.fillStyle="#0a0f16";c.beginPath();c.ellipse(x,y+4*s,62*s,11*s,0,0,7);c.fill()}else{c.fillStyle="#0c121a";c.beginPath();c.ellipse(x,y+2*s,54*s,16*s,0,0,7);c.fill()}}
-      c.fillStyle="#04060a";c.beginPath();c.moveTo(0,h);for(let x=0;x<=w;x+=w/14){c.lineTo(x,h-R(6,26)*u)}c.lineTo(w,h);c.fill();
-      for(let i=0;i<Math.round(9*A)+4;i++)spike(R(0,w),h-R(0,10)*u,R(10,24)*u,R(30,90)*u,true);
+      c.fillStyle="#04060a";c.fillRect(0,0,w,h);
+      // daylight far down the passage, fading through the damp air
+      let g=c.createRadialGradient(ox,oy,4,ox,oy,h*.75);g.addColorStop(0,"rgba(205,232,250,.95)");g.addColorStop(.08,"rgba(150,200,235,.6)");g.addColorStop(.3,"rgba(60,110,150,.3)");g.addColorStop(1,"rgba(10,20,34,0)");c.fillStyle=g;c.fillRect(0,0,w,h);
+      // a rock: an irregular block with a lit upper-left plane and a few facet lines
+      const rock=(x,y,r,l,tone)=>{const n=8,pts=[];for(let i=0;i<n;i++){const a=i/n*6.283+R(-.25,.25),d=r*R(.72,1.12);pts.push([x+Math.cos(a)*d,y+Math.sin(a)*d*.82])}const gg=c.createLinearGradient(x-r,y-r,x+r,y+r);gg.addColorStop(0,`hsl(${tone},20%,${l+10}%)`);gg.addColorStop(.45,`hsl(${tone},22%,${l}%)`);gg.addColorStop(1,`hsl(${tone+6},26%,${Math.max(1,l-8)}%)`);c.fillStyle=gg;c.beginPath();pts.forEach((p,i)=>i?c.lineTo(p[0],p[1]):c.moveTo(p[0],p[1]));c.closePath();c.fill();
+        c.strokeStyle="rgba(180,210,240,.08)";c.lineWidth=1;c.beginPath();c.moveTo(pts[4][0],pts[4][1]);c.lineTo(pts[5][0],pts[5][1]);c.lineTo(pts[6][0],pts[6][1]);c.moveTo(x,y);c.lineTo(pts[5][0],pts[5][1]);c.stroke()};
+      // the passage: rings of rock closing toward the opening; nearer rings are darker and larger
+      for(let ring=0;ring<6;ring++){const k=ring/5,rad=h*(.2+k*.62),l=20-k*14,cnt=Math.round((10+ring*5)*(sm?.7:1));for(let i=0;i<cnt;i++){const a=i/cnt*6.283+R(-.15,.15)+ring;const ex=ox+(w/2-ox)*k,ey=oy+(h*.5-oy)*k,x=ex+Math.cos(a)*rad*(w/h)*.72,y=ey+Math.sin(a)*rad*.86;if(Math.sin(a)>.45&&Math.abs(Math.cos(a))<.55)continue;rock(x,y,(40+k*90)*u*R(.8,1.25),l,214)}}
+      // the floor: slabs stepping down toward us, and a pool that follows the low ground
+      for(let i=0;i<Math.round(46*A);i++){const y=R(h*.62,h*1.02),k=(y-h*.62)/(h*.4);rock(R(-40,w+40),y,(30+k*80)*u*R(.8,1.3),13-k*7,220)}
+      const pool=q=>{q.beginPath();q.moveTo(ox-10*u,h*.6);q.bezierCurveTo(ox-90*u,h*.66,ox-10*u,h*.7,ox-150*u,h*.76);q.bezierCurveTo(ox-330*u,h*.84,ox-150*u,h*.9,ox-420*u,h*1.02);q.lineTo(ox+90*u,h*1.02);q.bezierCurveTo(ox+190*u,h*.9,ox-20*u,h*.84,ox+60*u,h*.76);q.bezierCurveTo(ox+110*u,h*.7,ox+20*u,h*.66,ox+16*u,h*.6);q.closePath()};
+      this.pool=pool;c.save();pool(c);c.clip();g=c.createLinearGradient(0,h*.6,0,h);g.addColorStop(0,"#9fd3ee");g.addColorStop(.12,"#3f86aa");g.addColorStop(.45,"#103a52");g.addColorStop(1,"#041420");c.fillStyle=g;c.fillRect(0,h*.58,w,h*.44);
+      g=c.createLinearGradient(ox-20*u,0,ox+20*u,0);g.addColorStop(0,"rgba(220,240,255,0)");g.addColorStop(.5,"rgba(220,240,255,.22)");g.addColorStop(1,"rgba(220,240,255,0)");c.fillStyle=g;c.fillRect(ox-60*u,h*.6,120*u,h*.22);c.restore();
+      c.strokeStyle="rgba(190,225,245,.3)";c.lineWidth=1.4;pool(c);c.stroke();
+      // stones along the water's edge
+      for(let i=0;i<Math.round(22*A);i++){const t=R(0,1),y=h*(.62+t*.4),x=ox+(R()<.5?-1:1)*(40+t*230)*u+R(-30,30)*u;rock(x,y,(10+t*26)*u,9-t*4,222)}
+      // ceiling: hanging rock and stalactites, long ones in groups
+      const spike=(x,y,wd,len,up)=>{const d=up?-1:1,gg=c.createLinearGradient(x-wd,0,x+wd,0);gg.addColorStop(0,"#32405a");gg.addColorStop(.45,"#141c28");gg.addColorStop(1,"#04070b");c.fillStyle=gg;c.beginPath();c.moveTo(x-wd,y);c.quadraticCurveTo(x-wd*.3,y+d*len*.5,x,y+d*len);c.quadraticCurveTo(x+wd*.3,y+d*len*.5,x+wd,y);c.fill();c.strokeStyle="rgba(170,205,240,.16)";c.lineWidth=1;c.beginPath();c.moveTo(x-wd*.6,y+d*2);c.quadraticCurveTo(x-wd*.25,y+d*len*.5,x-1,y+d*len*.92);c.stroke()};
+      for(let i=0;i<Math.round(16*A);i++)rock(R(0,w),R(-20,h*.1),R(60,130)*u,6,220);
+      for(let gI=0;gI<(sm?4:7);gI++){const gx=R(.04,.96)*w,n=3+Math.floor(R(0,5));if(Math.abs(gx-ox)<w*.07)continue;for(let k=0;k<n;k++)spike(gx+(k-n/2)*R(14,26)*u,h*.06+R(0,h*.05),R(7,18)*u,R(30,150)*u*(1-Math.abs(k-n/2)/n),false)}
+      // --- crystals ---
+      // the large cluster on a rise beside the pool, leaning a little toward the light
+      const hx=w*(sm?.74:.72),hy=h*.83;rock(hx,hy+26*u,80*u,9,220);cluster(c,hx,hy,-1.45,1.9*u,188,13,88);
+      // its reflection in the pool
+      c.save();this.pool(c);c.clip();c.globalAlpha=.22;c.translate(0,2*(hy+34*u));c.scale(1,-1);cluster(c,hx-20*u,hy,-1.45,1.6*u,188,9,80);c.restore();this.cr.pop();
+      // middling clusters: from the left wall, from the ceiling, low on the right, across the pool
+      cluster(c,w*(sm?.1:.13),h*.56,-.55,1.25*u,278,8,70);cluster(c,w*(sm?.3:.34),h*.13,1.35,1.05*u,190,7,85);cluster(c,w*.93,h*.6,-2.5,1.15*u,318,7,72);cluster(c,w*(sm?.2:.27),h*.9,-1.75,1.2*u,170,8,80);
+      if(!sm){cluster(c,w*.84,h*.2,1.9,.9*u,268,6,68);cluster(c,w*.05,h*.86,-1.2,1.0*u,196,6,84)}
+      // small crystals along seams in the rock: singles and pairs, pointing every which way
+      for(let i=0;i<Math.round(46*A);i++){const x=R(0,w),y=R(h*.1,h*.98);if(Math.hypot(x-ox,(y-oy)*1.2)<h*.2)continue;const dir=y<h*.3?R(.9,2.2):y>h*.7?R(-2.4,-.7):(x<w/2?R(-1.2,.2):R(2.9,4.3)),hue=[188,196,176,280,318][Math.floor(R(0,5)*R(0,1)+.2)],n=1+Math.floor(R(0,3));for(let k=0;k<n;k++)prism(c,x+k*5*u,y+R(-3,3)*u,R(9,24)*u,R(2.2,4.4)*u,dir+R(-.5,.5),hue,78,.92);if(R()<.35)this.cr.push({x,y,hue,r:34*u})}
+      // rock in the very front, left and right, framing the view
+      c.fillStyle="#020306";c.beginPath();c.moveTo(0,h);c.lineTo(0,h*.3);c.quadraticCurveTo(w*.07,h*.5,w*.03,h*.72);c.quadraticCurveTo(w*.12,h*.9,w*.2,h);c.fill();c.beginPath();c.moveTo(w,h);c.lineTo(w,h*.36);c.quadraticCurveTo(w*.94,h*.56,w*.975,h*.76);c.quadraticCurveTo(w*.9,h*.93,w*.82,h);c.fill();
+      for(let i=0;i<Math.round(7*A)+3;i++)spike(R(0,w),h+R(0,6)*u,R(10,26)*u,R(24,90)*u,true);
     });
   },
   draw(c,t,dt,w,h){
-    const u=this.u,ly=this.ly;c.drawImage(this.L,0,0,w,h);
+    const u=this.u;c.drawImage(this.L,0,0,w,h);
     c.save();c.globalCompositeOperation="lighter";
-    // crystals breathe with light; glints run along their edges
-    for(const k of this.cr){const a=.1+.09*Math.sin(t*1.3+k.x*.01),g=c.createRadialGradient(k.x,k.y,3,k.x,k.y,k.r);g.addColorStop(0,`hsla(${k.hue},95%,70%,${a})`);g.addColorStop(1,`hsla(${k.hue},95%,70%,0)`);c.fillStyle=g;c.fillRect(k.x-k.r,k.y-k.r,2*k.r,2*k.r);
-      for(let i=0;i<4;i++){const tw=Math.max(0,Math.sin(t*2.6+i*1.9+k.x)),x=k.x+Math.cos(i*2.3+k.hue)*36*u,y=k.y+Math.sin(i*1.7+k.hue)*30*u;c.fillStyle=`rgba(255,255,255,${tw})`;c.fillRect(x-.8,y-5*tw,1.6,10*tw);c.fillRect(x-5*tw,y-.8,10*tw,1.6)}}
-    // dust in the daylight
-    for(const m of this.mo){const q=(m.y+t*.02)%1,x=w*(.13+.1*m.x)+q*w*.36+Math.sin(t*.6+m.ph)*10*u,y=q*h*.86,a=.2+.3*Math.abs(Math.sin(t*1.4+m.ph));c.fillStyle=`rgba(220,238,255,${a})`;c.beginPath();c.arc(x,y,1.3,0,7);c.fill()}
-    // the lake: coloured light wavering on the water
-    for(const k of this.cr){if(k.y>ly-120*u){for(let i=0;i<5;i++){const y=ly+6*u+i*9*u,wd=(60-i*8)*u*(.7+.3*Math.sin(t*1.8+i+k.x));c.fillStyle=`hsla(${k.hue},90%,70%,${.16-i*.025})`;c.fillRect(k.x-wd/2+Math.sin(t*1.2+i*1.4)*6*u,y,wd,2)}}}
+    // crystals breathe with light and throw it on the rock around them; glints run along their edges
+    for(const k of this.cr){const a=.08+.07*Math.sin(t*1.2+k.x*.013+k.y*.007),g=c.createRadialGradient(k.x,k.y,2,k.x,k.y,k.r*1.6);g.addColorStop(0,`hsla(${k.hue},95%,68%,${a})`);g.addColorStop(1,`hsla(${k.hue},95%,68%,0)`);c.fillStyle=g;c.fillRect(k.x-k.r*1.6,k.y-k.r*1.6,k.r*3.2,k.r*3.2);
+      if(k.r>50*u)for(let i=0;i<4;i++){const tw=Math.max(0,Math.sin(t*2.4+i*1.9+k.x)),x=k.x+Math.cos(i*2.3+k.hue)*k.r*.45,y=k.y+Math.sin(i*1.7+k.hue)*k.r*.4;c.fillStyle=`rgba(255,255,255,${tw})`;c.fillRect(x-.8,y-5*tw,1.6,10*tw);c.fillRect(x-5*tw,y-.8,10*tw,1.6)}}
+    // dust drifting in the light from the opening
+    for(const m of this.mo){const a0=m.ph,d=((m.y+t*.015)%1),x=this.ox+Math.cos(a0)*d*w*.4,y=this.oy+Math.sin(a0)*d*h*.36+Math.sin(t*.6+m.ph)*6*u,al=(.15+.3*Math.abs(Math.sin(t*1.4+m.ph)))*(1-d);c.fillStyle=`rgba(220,238,255,${al})`;c.beginPath();c.arc(x,y,1.3,0,7);c.fill()}
+    // the pool: daylight and crystal light wavering on the surface
+    c.save();this.pool(c);c.clip();for(let i=0;i<9;i++){const y=h*(.63+i*.04),wd=(30+i*16)*u*(.6+.4*Math.sin(t*1.6+i)),x=this.ox-i*10*u+Math.sin(t*.9+i*1.3)*10*u;c.fillStyle=`rgba(200,232,250,${.22-i*.02})`;c.fillRect(x-wd/2,y,wd,1.6)}
+    for(let i=0;i<6;i++){const y=h*(.86+i*.022),wd=(70-i*8)*u*(.7+.3*Math.sin(t*1.8+i)),x=w*.68+Math.sin(t*1.2+i*1.4)*8*u;c.fillStyle=`hsla(188,90%,70%,${.14-i*.02})`;c.fillRect(x-wd/2,y,wd,2)}c.restore();
     c.restore();
-    // drops and rings
-    for(const d of this.dr){d.t+=dt;const x=w*d.x;if(d.t>3.2){d.t=0;this.rp.push({x,y:ly+(h-ly)*.4,r:0})}const y=h*.1+Math.max(0,d.t-1.6)*d.t*h*.32;if(d.t>1.6&&y<ly+(h-ly)*.4){c.fillStyle="#bfe6ff";c.beginPath();c.ellipse(x,y,1.6*u,4*u,0,0,7);c.fill()}}
-    this.rp=this.rp.filter(r=>(r.r+=34*dt)<60);for(const r of this.rp){c.strokeStyle=`rgba(170,225,255,${(1-r.r/60)*.8})`;c.lineWidth=1.2;c.beginPath();c.ellipse(r.x,r.y,r.r*u,r.r*.22*u,0,0,7);c.stroke()}
-    for(const f of this.ff){const x=f.x+Math.sin(t*f.v+f.ph)*30,y=f.y+Math.cos(t*f.v*1.3+f.ph)*20,a=.4+.6*Math.abs(Math.sin(t*2+f.ph));c.fillStyle=`rgba(210,255,170,${a})`;c.beginPath();c.arc(x,y,1.7,0,7);c.fill()}
+    // drops fall from the ceiling into the pool
+    for(const d of this.dr){d.t+=dt;const x=w*d.x,py=h*.8;if(d.t>3.4){d.t=0;this.rp.push({x,y:py,r:0})}const y=h*.12+Math.max(0,d.t-1.8)*d.t*h*.28;if(d.t>1.8&&y<py){c.fillStyle="#cfeeff";c.beginPath();c.ellipse(x,y,1.6*u,4*u,0,0,7);c.fill()}}
+    this.rp=this.rp.filter(r=>(r.r+=34*dt)<60);for(const r of this.rp){c.strokeStyle=`rgba(190,230,255,${(1-r.r/60)*.8})`;c.lineWidth=1.2;c.beginPath();c.ellipse(r.x,r.y,r.r*u,r.r*.22*u,0,0,7);c.stroke()}
+    for(const f of this.ff){const x=f.x+Math.sin(t*f.v+f.ph)*30,y=f.y+Math.cos(t*f.v*1.3+f.ph)*20,a=.35+.6*Math.abs(Math.sin(t*2+f.ph));c.fillStyle=`rgba(200,250,255,${a})`;c.beginPath();c.arc(x,y,1.6,0,7);c.fill()}
   }};
 // ----- runner -----
 function stSize(){const c=ST.cv;if(!c)return;ST.dpr=Math.min(1.5,devicePixelRatio||1);ST.w=innerWidth;ST.h=innerHeight;c.width=Math.round(ST.w*ST.dpr);c.height=Math.round(ST.h*ST.dpr);ST.ctx.setTransform(ST.dpr,0,0,ST.dpr,0,0);if(ST.scene)ST.scene.init(ST.w,ST.h)}
@@ -7901,7 +7927,7 @@ $("netErr").hidden=netReady();
 renderRooms();dirStart();
 // New-version notice: every few minutes, compare our version with the one now on the site.
 // (Reloading mid-game is safe: the page rejoins the table and keeps the scores.)
-const APP_VER="2026-12-02z";
+const APP_VER="2026-12-03a";
 // version.txt (a few bytes, written on every deploy) instead of downloading the whole page
 function checkVersion(){
   if(!/^https?:$/.test(location.protocol)||document.hidden)return;
