@@ -672,14 +672,22 @@ body:has(#chatBar:not([hidden])) #frPanel{bottom:calc(122px + env(safe-area-inse
 .nk-lava::after{content:"•";position:absolute;right:-.28em;bottom:.2em;font-size:.7em;-webkit-text-fill-color:#ffb347;text-shadow:0 0 5px #ff6a1a;animation:nkEmber 1.7s ease-out infinite}
 @keyframes nkPulse{from{opacity:.45;transform:scale(.94)}to{opacity:1;transform:scale(1.06)}}
 @keyframes nkEmber{0%{transform:translate(0,0);opacity:0}15%{opacity:1}100%{transform:translate(.25em,-1.5em);opacity:0}}
-.nk-holo{position:relative;display:inline-block;isolation:isolate;padding:0 .14em;background:linear-gradient(100deg,#19c9d9,#8a6bff,#ff5fc8,#e8b800,#22c96a,#19c9d9);background-size:300% 100%;-webkit-background-clip:text;background-clip:text;color:transparent;font-weight:800;animation:nkflow 2.8s linear infinite;filter:drop-shadow(-1px 0 rgba(255,60,200,.5)) drop-shadow(1px 0 rgba(60,230,255,.5))}
-.nk-holo::before{content:"";position:absolute;inset:-4px -9px;z-index:-1;border-radius:8px;background:linear-gradient(100deg,rgba(60,230,255,.3),rgba(180,120,255,.3),rgba(255,120,210,.3),rgba(255,240,140,.3),rgba(60,230,255,.3));background-size:300% 100%;animation:nkflow 2.8s linear infinite reverse;filter:blur(3px)}
-.nk-holo::after{content:"◈";position:absolute;right:-.62em;top:-.38em;font-size:.55em;-webkit-text-fill-color:#fff;text-shadow:0 0 6px #b9a6ff,0 0 10px #6fe3ff;animation:twinkle 1.4s ease-in-out infinite}
+.nk-holo{position:relative;display:inline-block;padding:0 .4em;border-radius:4px;font-weight:800;color:transparent;
+  background:linear-gradient(105deg,#aab6c8 0%,#f6f9ff 16%,#7ef0ff 30%,#b99cff 43%,#ff9ce0 56%,#fff3a0 69%,#f6f9ff 84%,#aab6c8 100%) 0 0/220% 100%,linear-gradient(105deg,#141828,#2a1f4a 55%,#141828);
+  -webkit-background-clip:text,padding-box;background-clip:text,padding-box;box-shadow:0 0 0 1px rgba(170,225,255,.9),2px 0 0 1px rgba(255,80,200,.65),-2px 0 0 1px rgba(80,240,255,.65);animation:nkflow 2.2s linear infinite}
+.nk-holo::after{content:"";position:absolute;top:0;bottom:0;left:-12%;width:.5em;transform:skewX(-14deg);background:linear-gradient(90deg,transparent,rgba(255,255,255,.75),transparent);mix-blend-mode:screen;animation:nkGlint 2.6s ease-in-out infinite}
+@keyframes nkGlint{0%,35%{left:-12%;opacity:0}45%{opacity:1}85%,100%{left:96%;opacity:0}}
 .nk-royal{position:relative;display:inline-block;isolation:isolate;padding:0 .14em;background:linear-gradient(110deg,#8a5c0a,#d9a520 22%,#fff2b8 32%,#c8921c 48%,#8a5c0a 70%,#d9a520 88%,#8a5c0a);background-size:250% 100%;-webkit-background-clip:text;background-clip:text;color:transparent;font-weight:800;animation:nkflow 3s linear infinite;filter:drop-shadow(0 1px 0 rgba(90,60,0,.55)) drop-shadow(0 0 5px rgba(255,205,90,.7))}
 .nk-royal::before{content:"♛";display:inline-block;margin-right:.18em;font-size:.82em;-webkit-text-fill-color:#f2c744;text-shadow:0 0 6px rgba(255,205,90,.9);animation:nkBob 2.2s ease-in-out infinite}
 .nk-royal::after{content:"✦";position:absolute;right:-.6em;top:-.42em;font-size:.55em;-webkit-text-fill-color:#fff6c8;text-shadow:0 0 6px #ffd36e;animation:twinkle 1.5s ease-in-out infinite}
 @keyframes nkBob{0%,100%{transform:translateY(0) rotate(-6deg)}50%{transform:translateY(-1.5px) rotate(6deg)}}
-@media (prefers-reduced-motion:reduce){.nk-ice,.nk-candy,.nk-toxic,.nk-thunder,.nk-lava,.nk-holo,.nk-royal,.nk-lava::before,.nk-lava::after,.nk-holo::before,.ttl.ts-cyber,.ttl.ts-legend,.ttl.ts-cardking{animation:none}}
+@media (prefers-reduced-motion:reduce){.nk-ice,.nk-candy,.nk-toxic,.nk-thunder,.nk-lava,.nk-holo,.nk-royal,.nk-lava::before,.nk-lava::after,.nk-holo::after,.ttl.ts-cyber,.ttl.ts-legend,.ttl.ts-cardking{animation:none}}
+/* effects reach outside the letters: do not clip them, and leave air around them in the chats */
+.plink:has(.nk[class*="nk-"]){overflow:visible;vertical-align:baseline}
+.nk-aurora,.nk-lava,.nk-royal{margin:0 .55em 0 .2em}.nk-holo{margin:0 .3em}
+.lcmsgs{padding:12px 14px;gap:9px}.lcmsgs li{line-height:1.7}
+#chatFeed{gap:9px}.cbub b{padding:1px 10px;line-height:1.6;margin-right:8px}
+#chatHistList li{padding:10px 14px}#chatHistList .meta{gap:10px;padding:2px 0 3px}
 /* ---------- /tiers2 ---------- */
 .bgmpop{position:fixed;z-index:85;display:flex;flex-direction:column;gap:9px;padding:12px;background:var(--panel);color:var(--ink);border:1px solid var(--line2);border-radius:14px;box-shadow:0 10px 30px rgba(0,0,0,.35);font-size:13.5px}
 .bgmpop[hidden]{display:none}
@@ -1024,12 +1032,37 @@ body:has(#chatBar:not([hidden])) #frPanel{bottom:calc(122px + env(safe-area-inse
 .tlink{all:unset;cursor:pointer;font-size:12.5px;color:var(--muted);text-decoration:underline;text-underline-offset:3px}
 .tlink:hover{color:var(--ink)}
 .tlink:focus-visible{outline:2px solid var(--brass);border-radius:3px}
-.medal{display:inline-block;width:.85em;height:.85em;border-radius:50%;margin-left:.3em;vertical-align:-.06em;flex:none;
-  box-shadow:inset 0 -2px 0 rgba(0,0,0,.22),0 0 0 1.5px rgba(255,255,255,.75),0 1px 2px rgba(0,0,0,.35)}
-.medal.m1{background:radial-gradient(circle at 35% 30%,#f6d0a8,#a85f27 72%)}
-.medal.m2{background:radial-gradient(circle at 35% 30%,#ffffff,#8f9ba6 72%)}
-.medal.m3{background:radial-gradient(circle at 35% 30%,#fff3b0,#d29a00 72%)}
-.medal.m4{background:conic-gradient(from 30deg,#ff6b6b,#ffd54a,#5bc386,#6ec6ff,#b28dff,#ff6b6b);box-shadow:inset 0 -2px 0 rgba(0,0,0,.18),0 0 0 1.5px rgba(255,255,255,.8),0 0 7px rgba(150,130,255,.75)}
+/* ---------- levels: badges beside names ---------- */
+/* win medals: a ribbon and an embossed disc (bronze 1+, silver 10+, gold 30+), a cut gem for 100+ */
+.medal{display:inline-block;width:.9em;height:1.05em;margin-left:.28em;vertical-align:-.16em;flex:none;background:center/contain no-repeat;filter:drop-shadow(0 1px 1px rgba(0,0,0,.35))}
+.medal.m1{background-image:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 28'%3E%3Cdefs%3E%3ClinearGradient id='g' x1='0' y1='0' x2='1' y2='1'%3E%3Cstop offset='0' stop-color='%23f9d7b0'/%3E%3Cstop offset='.5' stop-color='%23c98445'/%3E%3Cstop offset='1' stop-color='%238a4d1f'/%3E%3C/linearGradient%3E%3C/defs%3E%3Cpath d='M5.5 0h5l3 10h-5z' fill='%232f6fd1'/%3E%3Cpath d='M18.5 0h-5l-3 10h5z' fill='%231d4fa8'/%3E%3Cpath d='M8.5 0h1.2l3 10h-1.2z' fill='%23fff' fill-opacity='.45'/%3E%3Ccircle cx='12' cy='18' r='8.5' fill='url(%23g)' stroke='%236e3d18' stroke-width='1.1'/%3E%3Ccircle cx='12' cy='18' r='6.2' fill='none' stroke='%23fff' stroke-opacity='.55' stroke-width='.7'/%3E%3Cpath d='M12 13.4l1.35 2.9l3.15 .35l-2.35 2.15l.65 3.1L12 20.35l-2.8 1.55l.65 -3.1l-2.35 -2.15l3.15 -.35z' fill='%237a431a'/%3E%3Cpath d='M6.8 14.8a6.5 6.5 0 0 1 4 -2.9' fill='none' stroke='%23fff' stroke-opacity='.8' stroke-width='1' stroke-linecap='round'/%3E%3C/svg%3E")}
+.medal.m2{background-image:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 28'%3E%3Cdefs%3E%3ClinearGradient id='g' x1='0' y1='0' x2='1' y2='1'%3E%3Cstop offset='0' stop-color='%23ffffff'/%3E%3Cstop offset='.5' stop-color='%23c3ccd5'/%3E%3Cstop offset='1' stop-color='%237f8b96'/%3E%3C/linearGradient%3E%3C/defs%3E%3Cpath d='M5.5 0h5l3 10h-5z' fill='%23d1453a'/%3E%3Cpath d='M18.5 0h-5l-3 10h5z' fill='%23a82c24'/%3E%3Cpath d='M8.5 0h1.2l3 10h-1.2z' fill='%23fff' fill-opacity='.45'/%3E%3Ccircle cx='12' cy='18' r='8.5' fill='url(%23g)' stroke='%235f6b76' stroke-width='1.1'/%3E%3Ccircle cx='12' cy='18' r='6.2' fill='none' stroke='%23fff' stroke-opacity='.55' stroke-width='.7'/%3E%3Cpath d='M12 13.4l1.35 2.9l3.15 .35l-2.35 2.15l.65 3.1L12 20.35l-2.8 1.55l.65 -3.1l-2.35 -2.15l3.15 -.35z' fill='%2356616b'/%3E%3Cpath d='M6.8 14.8a6.5 6.5 0 0 1 4 -2.9' fill='none' stroke='%23fff' stroke-opacity='.8' stroke-width='1' stroke-linecap='round'/%3E%3C/svg%3E")}
+.medal.m3{background-image:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 28'%3E%3Cdefs%3E%3ClinearGradient id='g' x1='0' y1='0' x2='1' y2='1'%3E%3Cstop offset='0' stop-color='%23fff6c0'/%3E%3Cstop offset='.5' stop-color='%23f2c230'/%3E%3Cstop offset='1' stop-color='%23b8860b'/%3E%3C/linearGradient%3E%3C/defs%3E%3Cpath d='M5.5 0h5l3 10h-5z' fill='%23d1453a'/%3E%3Cpath d='M18.5 0h-5l-3 10h5z' fill='%232f6fd1'/%3E%3Cpath d='M8.5 0h1.2l3 10h-1.2z' fill='%23fff' fill-opacity='.45'/%3E%3Ccircle cx='12' cy='18' r='8.5' fill='url(%23g)' stroke='%238a6408' stroke-width='1.1'/%3E%3Ccircle cx='12' cy='18' r='6.2' fill='none' stroke='%23fff' stroke-opacity='.55' stroke-width='.7'/%3E%3Cpath d='M12 13.4l1.35 2.9l3.15 .35l-2.35 2.15l.65 3.1L12 20.35l-2.8 1.55l.65 -3.1l-2.35 -2.15l3.15 -.35z' fill='%238a5c00'/%3E%3Cpath d='M6.8 14.8a6.5 6.5 0 0 1 4 -2.9' fill='none' stroke='%23fff' stroke-opacity='.8' stroke-width='1' stroke-linecap='round'/%3E%3C/svg%3E");filter:drop-shadow(0 1px 1px rgba(0,0,0,.35)) drop-shadow(0 0 2px rgba(255,200,60,.7))}
+.medal.m4{background-image:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 28'%3E%3Cdefs%3E%3ClinearGradient id='g' x1='0' y1='0' x2='1' y2='1'%3E%3Cstop offset='0' stop-color='%23b8f3ff'/%3E%3Cstop offset='.5' stop-color='%236a8dff'/%3E%3Cstop offset='1' stop-color='%23c07bff'/%3E%3C/linearGradient%3E%3C/defs%3E%3Cpath d='M5.5 0h5l3 10h-5z' fill='%237a3fd6'/%3E%3Cpath d='M18.5 0h-5l-3 10h5z' fill='%232f6fd1'/%3E%3Cpath d='M8.5 0h1.2l3 10h-1.2z' fill='%23fff' fill-opacity='.45'/%3E%3Cpath d='M12 9.5L20 15.5L12 27L4 15.5z' fill='url(%23g)' stroke='%233b4fb0' stroke-width='1'/%3E%3Cpath d='M4 15.5h16M8.5 12.2L12 15.5L15.5 12.2M12 15.5V27' fill='none' stroke='%23fff' stroke-opacity='.75' stroke-width='.8'/%3E%3Cpath d='M8 11.5l1.6 2.2' stroke='%23fff' stroke-width='1.2' stroke-linecap='round'/%3E%3C/svg%3E");animation:medGem 2.2s ease-in-out infinite alternate}
+@keyframes medGem{from{filter:drop-shadow(0 1px 1px rgba(0,0,0,.35)) drop-shadow(0 0 2px rgba(120,200,255,.6))}to{filter:drop-shadow(0 1px 1px rgba(0,0,0,.35)) drop-shadow(0 0 6px rgba(190,140,255,.95))}}
+/* level plate: the metal changes every ten levels */
+.lvb{display:inline-flex;align-items:center;justify-content:center;gap:.12em;min-width:2.5em;height:1.5em;padding:0 .38em;margin-left:.32em;border-radius:.45em;vertical-align:.1em;flex:none;
+  font:800 .66em/1 var(--f-num,ui-monospace,monospace);letter-spacing:0;color:#fff;text-shadow:0 1px 0 rgba(0,0,0,.35);-webkit-text-fill-color:currentColor;
+  border:1px solid rgba(0,0,0,.35);box-shadow:inset 0 1px 0 rgba(255,255,255,.55),inset 0 -1px 0 rgba(0,0,0,.25),0 1px 1px rgba(0,0,0,.25)}
+.lvb::before{content:"Lv";font-size:.82em;font-weight:700;opacity:.85}
+.lvb.l1{background:linear-gradient(180deg,#e6ad7c,#a8642e 55%,#8a4d1f);border-color:#6e3d18}
+.lvb.l2{background:linear-gradient(180deg,#fbfdff,#b9c4ce 55%,#8f9ba6);color:#27313a;text-shadow:0 1px 0 rgba(255,255,255,.6);border-color:#77838e}
+.lvb.l3{background:linear-gradient(110deg,transparent 35%,rgba(255,255,255,.8) 48%,transparent 60%) 140% 0/260% 100% no-repeat,linear-gradient(180deg,#fff0a8,#e2b02c 55%,#b8860b);color:#4a3200;text-shadow:0 1px 0 rgba(255,255,255,.5);border-color:#96700f;animation:sweep 3.4s linear infinite}
+.lvb.l4{background:linear-gradient(110deg,transparent 35%,rgba(255,255,255,.75) 48%,transparent 60%) 140% 0/260% 100% no-repeat,linear-gradient(180deg,#d5fff3,#3fc7a4 55%,#178a6e);color:#063b2e;text-shadow:0 1px 0 rgba(255,255,255,.5);border-color:#0f6b55;animation:sweep 3s linear infinite;box-shadow:inset 0 1px 0 rgba(255,255,255,.6),0 0 5px rgba(60,220,170,.6)}
+.lvb.l5{background:linear-gradient(110deg,transparent 35%,rgba(255,255,255,.85) 48%,transparent 60%) 140% 0/260% 100% no-repeat,linear-gradient(135deg,#8fe8ff,#5a8dff 50%,#b07bff);border-color:#3b4fb0;animation:sweep 2.6s linear infinite,lvGlow 1.8s ease-in-out infinite alternate}
+.lvb.l6{background:linear-gradient(110deg,transparent 35%,rgba(255,255,255,.9) 48%,transparent 60%) 140% 0/260% 100% no-repeat,linear-gradient(90deg,#ff9a3c,#ffe27a,#ff5fa8,#b07bff,#ff9a3c) 0 0/300% 100%;border-color:#b0461c;animation:lvNova 2.4s linear infinite,lvGlow2 1.4s ease-in-out infinite alternate}
+@keyframes lvGlow{from{box-shadow:inset 0 1px 0 rgba(255,255,255,.6),0 0 3px rgba(120,190,255,.5)}to{box-shadow:inset 0 1px 0 rgba(255,255,255,.6),0 0 9px rgba(170,130,255,.95)}}
+@keyframes lvGlow2{from{box-shadow:inset 0 1px 0 rgba(255,255,255,.6),0 0 4px rgba(255,180,80,.6)}to{box-shadow:inset 0 1px 0 rgba(255,255,255,.6),0 0 11px rgba(255,110,180,1)}}
+@keyframes lvNova{from{background-position:140% 0,0 0}to{background-position:-60% 0,-300% 0}}
+/* my page: the bar to the next level */
+.lvbox:empty{display:none}.lvbox{margin-top:6px}
+.lvrow{display:flex;align-items:center;gap:8px;font-size:15px}.lvrow .lvb{margin-left:0;font-size:.8em}
+.lvbar{flex:1;min-width:60px;height:9px;border-radius:999px;background:color-mix(in srgb,var(--ink) 12%,transparent);overflow:hidden}
+.lvbar i{display:block;height:100%;border-radius:999px;background:linear-gradient(90deg,#ffb23c,#ff5fa8);transition:width .6s}
+.lvnum{font:600 12.5px/1 var(--f-num,ui-monospace,monospace);white-space:nowrap;opacity:.8}
+.lvnote{margin:5px 0 0;font-size:12px;line-height:1.45;opacity:.72}
+@media (prefers-reduced-motion:reduce){.lvb,.medal.m4{animation:none}}
+/* ---------- /levels ---------- */
 #acct .field{display:flex;flex-direction:column;gap:4px;flex:none}
 .rtab{width:100%;border-collapse:collapse;font-size:14px}
 .rtab th{font-size:12px;color:var(--muted);font-weight:700;text-align:left;padding:6px 8px;border-bottom:1px solid var(--line2)}
@@ -3709,7 +3742,7 @@ function winsOf(uid){
   if(!c||Date.now()-c.t>300000){winsWant.add(uid);if(!winsT)winsT=setTimeout(fetchWins,250)}
   return c?c.w:0;
 }
-function medalOfCid(cid){return mode==="local"?"":medalHTML(winsOf(uidOf(cid)))+adminTag(uidOf(cid))}
+function medalOfCid(cid){if(mode==="local")return"";const u=uidOf(cid);return lvHTML(lvOfUid(u))+medalHTML(winsOf(u))+adminTag(u)}
 // "관리자" badge next to admin accounts, wherever names are shown
 const ADMINS=new Set();
 function adminTag(uid){return isUUID(uid)&&ADMINS.has(uid)?'<span class="adm" title="사이트 관리자">관리자</span>':""}
@@ -4125,12 +4158,13 @@ async function fetchWins(){
   const ids=[...winsWant];winsWant.clear();if(!ids.length)return;
   for(const u of ids){const c=winsCache.get(u);winsCache.set(u,Object.assign({w:0,lk:null},c,{t:Date.now()}))}
   try{
+    ACC.sb.rpc("levels_of",{ids}).then(r=>{let ch=false;for(const x of r&&r.data||[]){const c=winsCache.get(x.user_id);if(c&&c.lv!==x.lv){c.lv=x.lv;ch=true}}if(ch){render();refreshNames();if(LC){lcRenderWho();if(LC.msgs.length)lcRender()}}},()=>{});
     const {data,error}=await ACC.sb.rpc("looks_of",{ids});if(error)throw error;
     let ch=false;
     for(const r of data||[]){
       const c=winsCache.get(r.user_id),lk={nick:r.nick,title:r.title,dice:r.dice,felt:r.felt},ks=JSON.stringify(lk);
       if(!c||c.w!==r.wins||c.lks!==ks)ch=true;
-      winsCache.set(r.user_id,{w:r.wins,t:Date.now(),lk,lks:ks,lkv:c&&c.lkv});
+      winsCache.set(r.user_id,{w:r.wins,t:Date.now(),lk,lks:ks,lkv:c&&c.lkv,lv:c&&c.lv});
     }
     if(ch){render();refreshNames();if(LC){lcRenderWho();if(LC.msgs.length)lcRender()}}
   }catch(e){}
@@ -4172,7 +4206,7 @@ function acctUI(){
   if(ACC.failed)h='<span class="who note">전적 서버에 연결하지 못했어요. 게임은 그대로 할 수 있어요.</span>';
   else if(!ACC.ready)h='<span class="who note">전적 서버에 연결하는 중…</span>';
   else if(!ACC.uid)h='<span class="who note">로그인하면 전적과 순위, 메달이 남아요.</span><div class="acts"><button class="btn small" type="button" data-a="login">로그인 / 가입</button><button class="btn ghost small" type="button" data-a="ranks">순위</button></div>';
-  else{const w=winsOf(ACC.uid);h=`<span class="who"><button class="plink" type="button" data-raw="1" data-prof="${ACC.uid}" title="내 프로필 보기"><b>${esc(ACC.username)}</b></button>${medalHTML(w)} <span class="note">· 통산 ${w}승</span></span><span class="links">${ACC.admin?'<button class="tlink" type="button" data-a="admin">관리</button>':""}<button class="tlink" type="button" data-a="logout">로그아웃</button></span><div class="acts"><button class="btn small" type="button" data-prof="${ACC.uid}">마이페이지</button><button class="btn ghost small" type="button" data-a="shop">상점</button><button class="btn ghost small" type="button" data-a="ranks">순위</button></div>`}
+  else{const w=winsOf(ACC.uid);h=`<span class="who"><button class="plink" type="button" data-raw="1" data-prof="${ACC.uid}" title="내 프로필 보기"><b>${esc(ACC.username)}</b></button>${lvHTML(lvOfUid(ACC.uid))}${medalHTML(w)} <span class="note">· 통산 ${w}승</span></span><span class="links">${ACC.admin?'<button class="tlink" type="button" data-a="admin">관리</button>':""}<button class="tlink" type="button" data-a="logout">로그아웃</button></span><div class="acts"><button class="btn small" type="button" data-prof="${ACC.uid}">마이페이지</button><button class="btn ghost small" type="button" data-a="shop">상점</button><button class="btn ghost small" type="button" data-a="ranks">순위</button></div>`}
   if(h!==ACC.shown){ACC.shown=h;el.innerHTML=h}
   if(ACC.uid&&mode==="online"&&G)syncNick();
   reportTick();
@@ -4393,12 +4427,12 @@ function lcRender(stick){
   const ul=$("lcMsgs");if(!ul)return;const atEnd=ul.scrollHeight-ul.scrollTop-ul.clientHeight<40;
   if(!LC.msgs.length){ul.innerHTML='<li class="empty">아직 대화가 없어요. 먼저 인사해 보세요!</li>';return}
   ul.innerHTML=LC.msgs.map(m=>{const d=new Date(m.created_at),t=`${p2(d.getHours())}:${p2(d.getMinutes())}`;
-    return`<li class="${m.user_id===ACC.uid?"mine":""}"><span class="n">${plink(m.user_id,maskBad(m.name||"손님"))}${medalHTML(winsOf(m.user_id))}${adminTag(m.user_id)}</span>${msgHTML(maskBad(m.body))}<span class="t">${t}</span>${ACC.admin?`<button class="del" type="button" data-lcdel="${m.id}" title="지우기">✕</button>`:""}</li>`}).join("");
+    return`<li class="${m.user_id===ACC.uid?"mine":""}"><span class="n">${plink(m.user_id,maskBad(m.name||"손님"))}${lvHTML(lvOfUid(m.user_id))}${medalHTML(winsOf(m.user_id))}${adminTag(m.user_id)}</span>${msgHTML(maskBad(m.body))}<span class="t">${t}</span>${ACC.admin?`<button class="del" type="button" data-lcdel="${m.id}" title="지우기">✕</button>`:""}</li>`}).join("");
   if(stick||atEnd)ul.scrollTop=ul.scrollHeight;
 }
 function lcRenderWho(){
   $("lcCount").textContent=LC.people.length;
-  $("lcWhoList").innerHTML=LC.people.map(x=>`<li>${x.uid?plink(x.uid,x.name):esc(x.name)}${adminTag(x.uid)}${x.cid===myCid?' <span class="st">나</span>':""}${x.where&&x.where!=="로비"?` <span class="st">${esc(x.where)}</span>`:""}</li>`).join("")||'<li>아무도 없어요</li>';
+  $("lcWhoList").innerHTML=LC.people.map(x=>`<li>${x.uid?plink(x.uid,x.name):esc(x.name)}${lvHTML(lvOfUid(x.uid))}${adminTag(x.uid)}${x.cid===myCid?' <span class="st">나</span>':""}${x.where&&x.where!=="로비"?` <span class="st">${esc(x.where)}</span>`:""}</li>`).join("")||'<li>아무도 없어요</li>';
 }
 function lcInputState(){
   const on=!!(ACC.sb&&ACC.uid&&!BAN.info);$("lcInput").disabled=!on;$("lcSend").disabled=!on;
@@ -4674,7 +4708,7 @@ $("adminClose").onclick=()=>{$("admin").hidden=true};
 $("admin").addEventListener("click",e=>{if(e.target.id==="admin")$("admin").hidden=true});
 const SHOP={kind:"nick",items:null,owned:new Set(),eq:{},pts:null,busy:false};
 const SLOT_COL={nick:"eq_nick",title:"eq_title",dice:"eq_dice",felt:"eq_felt",theme:"eq_theme",bgm:"eq_bgm"};
-function ptsHTML(pt){if(!pt)return"<span>포인트를 불러오지 못했어요.</span>";const n=x=>x||0;return`<span>내 포인트</span><b>${pt.balance}P</b><span class="how">요트 대전 ${n(pt.games)}판 ${n(pt.win_pts)}P · 원카드 대전 ${n(pt.oc_games)}판 ${n(pt.oc_win_pts)}P${pt.tg_games?` · 블랙잭·홀덤 대전 ${n(pt.tg_games)}판 ${n(pt.tg_win_pts)}P`:""} · 매일 첫 판 ${n(pt.daily_pts)}P · 봇전 ${n(pt.bot_pts)+n(pt.oc_bot_pts)+n(pt.tg_bot_pts)}P${pt.ach_pts?` · 업적 ${pt.ach_pts}P`:""}${pt.att_days?` · 출석 ${pt.att_days}일 ${n(pt.att_pts)}P`:""}${pt.spent?` · 사용 ${pt.spent}P`:""}</span><span class="how">온라인 판마다 참가 3P에 1등 +15P, 2등 +7P(3명 이상), 3등 +3P(4명 이상). 하루 첫 온라인 판 +10P. 봇전 승리 쉬움 3P·보통 5P·어려움 8P(게임마다 하루 최대 40P). 업적 보상도 있어요. 누적 출석 3·7·15·30·50·100일에 보너스(30~800P), 그 뒤로 50일마다 400P. 요트 다이스와 원카드가 같은 포인트예요.</span>`}
+function ptsHTML(pt){if(!pt)return"<span>포인트를 불러오지 못했어요.</span>";const n=x=>x||0;return`<span>내 포인트</span><b>${pt.balance}P</b><span class="how">요트 대전 ${n(pt.games)}판 ${n(pt.win_pts)}P · 원카드 대전 ${n(pt.oc_games)}판 ${n(pt.oc_win_pts)}P${pt.tg_games?` · 블랙잭·홀덤 대전 ${n(pt.tg_games)}판 ${n(pt.tg_win_pts)}P`:""} · 매일 첫 판 ${n(pt.daily_pts)}P · 봇전 ${n(pt.bot_pts)+n(pt.oc_bot_pts)+n(pt.tg_bot_pts)}P${pt.ach_pts?` · 업적 ${pt.ach_pts}P`:""}${pt.att_days?` · 출석 ${pt.att_days}일 ${n(pt.att_pts)}P${pt.level?` · 레벨 ${pt.level} 달성 ${n(pt.lv_pts)}P`:""}`:""}${pt.spent?` · 사용 ${pt.spent}P`:""}</span><span class="how">온라인 판마다 참가 3P에 1등 +15P, 2등 +7P(3명 이상), 3등 +3P(4명 이상). 하루 첫 온라인 판 +10P. 봇전 승리 쉬움 3P·보통 5P·어려움 8P(게임마다 하루 최대 40P). 업적 보상도 있어요. 누적 출석 3·7·15·30·50·100일에 보너스(30~800P), 그 뒤로 50일마다 400P. 레벨이 오를 때마다 20P, 5의 배수 레벨에서는 50P를 더 받아요. 요트 다이스와 원카드가 같은 포인트예요.</span>`}
 async function openShop(){
   $("shop").hidden=false;$("shopPts").innerHTML='<span>포인트 불러오는 중…</span>';
   if(!ACC.sb||!ACC.uid){$("shopPts").innerHTML='<span>로그인하면 포인트를 모으고 꾸미기를 살 수 있어요.</span>';}
@@ -4790,7 +4824,7 @@ async function openProfile(uid){
     const tabs=[["rec","전적"],["ach","업적"]].concat(mine?[["prac","연습"],["pts","포인트"],["ttl","칭호"],["voice","목소리"]]:[]);
     body.innerHTML=`<div class="pcard" style="${fa&&fb?`--pa:${fa};--pb:${fb}`:""}">
         <span class="pav" aria-hidden="true">${esc([...(d.name||"?")][0]||"?")}</span>
-        <div class="pid"><b>${nickHTML(d.name,lk)}${medalHTML(d.wins)}${adminTag(d.id)}</b><div class="ptitle">${titleHTML(lk)}</div>
+        <div class="pid"><b>${nickHTML(d.name,lk)}${lvHTML(lvOfUid(d.id))}${medalHTML(d.wins)}${adminTag(d.id)}</b><div class="ptitle">${titleHTML(lk)}</div><div class="lvbox" data-lvbox="${d.id}"></div>
           <span class="pmeta2">@${esc(d.username)} · ${day(d.joined)} 가입${d.last_played?` · 마지막 판 ${day(d.last_played)}`:""}</span></div>
         <div class="pchips"><span><b>${d.wins}</b>승</span><span><b>${lose}</b>패</span><span><b>${rate===null?"-":rate+"%"}</b>승률</span><span><b>${best?best.score:"-"}</b>최고점</span>${mine&&pt?`<span class="pp"><b>${pt.balance}</b>P</span>`:""}</div>
       </div>
@@ -4988,6 +5022,18 @@ $("feedbackBtn").onclick=()=>openBoard("feedback");
    One line on the start screen shows the newest version ("2026.11.25 ver 1.6 업데이트 공지");
    clicking it lists what changed, newest first. Add an entry at the top for every release. */
 const CHANGELOG=[
+  {ver:"2.48",time:"20:10",date:"2026.12.02",items:[
+    "계정 레벨이 생겼어요. 게임을 하면 경험치가 쌓이고 레벨이 올라요(최고 50). 사람과 겨루면 승리 100 / 패배 50, 봇전은 승리 15(쉬움)·25(보통)·40(어려움) / 패배 10이고 봇전 경험치는 하루 300까지예요. 네 게임이 같은 레벨을 써요.",
+    "지금까지의 전적으로 경험치를 소급해서, 기존 유저는 이미 그만큼 레벨이 올라 있어요.",
+    "레벨이 오를 때마다 20P, 5의 배수 레벨에서는 50P를 더 받아요. 이미 오른 레벨만큼의 포인트도 지급됐어요.",
+    "이름 옆에 레벨 뱃지가 붙어요(대기실·게임 화면·채팅·로비·프로필). 10레벨마다 브론즈 → 실버 → 골드 → 플래티넘 → 다이아로 바뀌고, 50레벨은 초신성 뱃지예요.",
+    "승수 메달을 새로 그렸어요. 리본이 달린 동·은·금메달과, 100승부터는 빛나는 보석 메달이에요.",
+    "마이페이지에서 다음 레벨까지 남은 경험치를 막대로 볼 수 있어요.",
+    "레벨 전용 보상(포인트로는 살 수 없는 주사위·카드·테마 등)은 지금 만들고 있어요. 나오는 날, 이미 달성한 레벨의 보상을 한꺼번에 받게 돼요.",
+    "채팅창에서 닉네임 효과(오로라·용암·황금 왕관 등)가 잘려 보이던 것을 고쳤어요. 이름 주변에 여유를 두고 줄 간격도 조금 넓혔어요.",
+    "닉네임 효과 '홀로그램'을 오로라와 확실히 다르게 바꿨어요. 어두운 포일 판 위에 무지갯빛 글자가 흐르고 빛줄기가 지나가요.",
+    "태엽 공방 배경음에서 기어 걸리는 소리가 주사위 굴리는 소리처럼 들리던 것을, 짧고 맑은 금속음으로 바꾸고 줄였어요.",
+  ],shots:[{"cap": "레벨 뱃지와 새 메달", "after": "notes/level.jpg"}]},
   {ver:"2.47",time:"18:40",date:"2026.12.02",items:[
     "닉네임 효과 8종이 상점에 새로 나왔어요: 석양(60P), 얼음 결정(90P), 캔디(130P), 맹독(140P), 번개(160P), 용암(320P), 홀로그램(380P), 황금 왕관(400P).",
     "꾸미기 효과를 가격에 맞춰 차등했어요. 비쌀수록 움직임과 빛이 풍성해요. 전설 등급 닉네임(용암·홀로그램·황금 왕관)은 이름 뒤로 빛이 번지고 장식이 움직여요.",
@@ -6975,8 +7021,8 @@ function bgStep(tr,i,t,sd){
     if(b===6&&bgRand()<.3){lead(t+sd*.33,BG.mel+2,beat,.04);lead(t+sd*.66,BG.mel,beat,.045)}
   }else if(tr.style==="clock"){
     // a clock: tick on the second, tock between; gears catching now and then; a low hum of the works; a music box over it
-    if(b%2===0){bgNoise(t,.02,.1,3500,9000);bgTone(t,98,.03,"square",.03,{dry:1})}else{bgNoise(t,.022,.06,1800,5000);bgTone(t,91,.03,"square",.02,{dry:1})}
-    if((b===3||b===7)&&bgRand()<.6)for(let k=0;k<6;k++)bgNoise(t+.06+k*.045,.012,.032,5000);
+    if(b%2===0){bgNoise(t,.012,.045,5000,11000);bgTone(t,98,.03,"square",.03,{dry:1})}else{bgTone(t,91,.03,"square",.02,{dry:1})}
+    if(b===7&&bgRand()<.5)for(let k=0;k<5;k++)bgTone(t+.06+k*.05,96+k*2,.018,"square",.008,{dry:1});
     if(b===0){bgTone(t,root-24,sd*spb*1.02,"sawtooth",.028,{lp:180,a:.6,hold:1,dry:1});bgNoise(t,sd*spb,.011,200,700);if(bar%8===0)bgTone(t,root+12,2.6,"sine",.055)}
     if(b%4===0)BGV.pluck(t,tones[(b/4+bar)%tones.length],beat*2,.03);
     if(bgRand()<.45)bgMel(tr,lead,t,beat*2,tones,.045,12);
@@ -7111,6 +7157,42 @@ async function siteLoadAcct(){
     setMyTheme(data.eq_theme?String(data.eq_theme).replace(/^th_/,""):"");bgmPick(data.eq_bgm?String(data.eq_bgm).replace(/^bg_/,""):"auto")}catch(e){}
 }
 applySiteTheme(store.get("yd-site-mine")||"");
+/* ---------- account level ----------
+   Experience is worked out on the server from every recorded game (levels_of / my_level), so nothing is
+   stored here. A badge with the level sits beside names; my own page shows the bar to the next level. */
+const LVL={me:null,ph:null,busy:false};
+const LV_TIERS=[[50,"l6","초신성"],[40,"l5","다이아"],[30,"l4","플래티넘"],[20,"l3","골드"],[10,"l2","실버"],[1,"l1","브론즈"]];
+function lvHTML(lv){if(!(lv>=1))return"";const t=LV_TIERS.find(x=>lv>=x[0]);return`<span class="lvb ${t[1]}" role="img" title="레벨 ${lv} · ${t[2]} 등급" aria-label="레벨 ${lv}">${lv}</span>`}
+function lvOfCidHTML(cid){try{return lvHTML(lvOfUid(uidOf(cid)))}catch(e){return""}}
+function lvOfUid(uid){if(!isUUID(uid))return 0;winsOf(uid);const c=winsCache.get(uid);return c&&c.lv||0}
+function lvBarHTML(m){
+  const top=m.next===null||m.next===undefined,span=top?1:m.next-m.base,got=top?1:m.xp-m.base,pc=Math.max(0,Math.min(100,Math.round(got/span*100)));
+  return`<div class="lvrow">${lvHTML(m.level)}<div class="lvbar" role="progressbar" aria-valuemin="0" aria-valuemax="100" aria-valuenow="${pc}" aria-label="다음 레벨까지"><i style="width:${pc}%"></i></div><span class="lvnum">${top?"최고 레벨":`${got} / ${span} XP`}</span></div>
+    <p class="lvnote">${top?`누적 ${m.xp} XP`:`다음 레벨까지 <b>${span-got} XP</b> · 누적 ${m.xp} XP`} · 사람과 겨루면 승리 100 / 패배 50, 봇전은 승리 15~40 / 패배 10(하루 300까지)</p>`;
+}
+// fill the level boxes of profile windows as they appear
+async function lvBoxes(){
+  if(!ACC.sb)return;
+  for(const el of document.querySelectorAll("[data-lvbox]:not([data-done])")){
+    el.dataset.done="1";const uid=el.dataset.lvbox;if(!isUUID(uid))continue;
+    try{
+      if(uid===ACC.uid){const {data,error}=await ACC.sb.rpc("my_level");if(error||!data)continue;LVL.me=data;el.innerHTML=lvBarHTML(data)}
+      else{const {data}=await ACC.sb.rpc("levels_of",{ids:[uid]});const lv=data&&data[0]&&data[0].lv;if(lv)el.innerHTML=`<div class="lvrow">${lvHTML(lv)}<span class="lvnum">레벨 ${lv}</span></div>`}
+    }catch(e){}
+  }
+}
+setInterval(lvBoxes,700);
+// level-up: compare with the level this browser last saw for the account
+async function lvCheck(){
+  if(!ACC.sb||!ACC.uid||LVL.busy)return;LVL.busy=true;
+  try{
+    const {data,error}=await ACC.sb.rpc("my_level");if(error||!data)return;LVL.me=data;
+    const k="yd-lv-"+ACC.uid,old=+store.get(k)||0,c=winsCache.get(ACC.uid);if(c)c.lv=data.level;
+    if(old&&data.level>old){let p=0;for(let l=old+1;l<=data.level;l++)p+=20+(l%5===0?50:0);toast(`🎉 레벨 업! Lv ${data.level} · 포인트 +${p}P`);try{blip(784,1175,.16,.1,"sine");blip(1175,1568,.3,.1,"sine",.14)}catch(e){}}
+    if(old!==data.level){store.set(k,String(data.level));try{acctUI();render()}catch(e){}}
+  }catch(e){}finally{LVL.busy=false}
+}
+setInterval(()=>{const ph=typeof G!=="undefined"&&G?G.phase:null;if(ph==="over"&&LVL.ph!=="over")setTimeout(lvCheck,6000);LVL.ph=ph;if(ACC.uid&&LVL.uid!==ACC.uid){LVL.uid=ACC.uid;setTimeout(lvCheck,2500)}if(!ACC.uid)LVL.uid=null},1500);
 function voicePaneHTML(){
   return`<h3>내 목소리 <span class="lock">방 채팅을 읽어 줄 때 다른 사람에게 이 목소리로 들려요</span></h3>
     <ul class="vlist">${Object.entries(TTS_V).map(([k,v])=>`<li class="${k===TTS.mine?"on":""}"><label><input type="radio" name="ttsv" value="${k}" ${k===TTS.mine?"checked":""}><span>${esc(v.n)}</span></label><button class="btn ghost small" type="button" data-ttstry="${k}">들어보기</button></li>`).join("")}</ul>
@@ -7170,7 +7252,7 @@ function chatSend(){
 function chatFloat(m){
   const feed=$("chatFeed");
   const d=document.createElement("div");d.className="cbub"+(m.cid===myCid?" mine":"");
-  const b=document.createElement("b");b.dataset.pcid=m.cid;b.innerHTML=nickHTML(m.name||"손님",lookOfCid(m.cid));d.appendChild(b);if(stkOf(m.x)){d.classList.add("hasstk");d.insertAdjacentHTML("beforeend",msgHTML(m.x))}else d.appendChild(document.createTextNode(m.x));
+  const b=document.createElement("b");b.dataset.pcid=m.cid;b.innerHTML=nickHTML(m.name||"손님",lookOfCid(m.cid))+lvHTML(lvOfUid(uidOf(m.cid)));d.appendChild(b);if(stkOf(m.x)){d.classList.add("hasstk");d.insertAdjacentHTML("beforeend",msgHTML(m.x))}else d.appendChild(document.createTextNode(m.x));
   feed.appendChild(d);
   while(feed.children.length>6)feed.firstChild.remove();
   setTimeout(()=>{d.classList.add("out");setTimeout(()=>d.remove(),650)},8000);
@@ -7181,7 +7263,7 @@ function chatRenderHist(){
   for(const m of chat.log){
     const li=document.createElement("li");if(m.cid===myCid)li.className="mine";
     const meta=document.createElement("div");meta.className="meta";
-    const b=document.createElement("b");b.dataset.pcid=m.cid;b.innerHTML=nickHTML(m.name||"손님",lookOfCid(m.cid));
+    const b=document.createElement("b");b.dataset.pcid=m.cid;b.innerHTML=nickHTML(m.name||"손님",lookOfCid(m.cid))+lvHTML(lvOfUid(uidOf(m.cid)));
     const tm=document.createElement("span");const dt=new Date(m.t);tm.textContent=String(dt.getHours()).padStart(2,"0")+":"+String(dt.getMinutes()).padStart(2,"0");
     meta.append(b,tm);
     const tx=document.createElement("div");tx.className="txt";if(stkOf(m.x))tx.innerHTML=msgHTML(m.x);else tx.textContent=m.x;
@@ -7245,7 +7327,7 @@ $("netErr").hidden=netReady();
 renderRooms();dirStart();
 // New-version notice: every few minutes, compare our version with the one now on the site.
 // (Reloading mid-game is safe: the page rejoins the table and keeps the scores.)
-const APP_VER="2026-12-02p";
+const APP_VER="2026-12-02q";
 // version.txt (a few bytes, written on every deploy) instead of downloading the whole page
 function checkVersion(){
   if(!/^https?:$/.test(location.protocol)||document.hidden)return;
