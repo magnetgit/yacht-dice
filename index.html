@@ -572,6 +572,13 @@ button.chip:hover{border-color:var(--accent)}
 @media (prefers-reduced-motion:reduce){.ttl[class*="ts-"],.ttl[class*="ts-"]::before,.ttl[class*="ts-"]::after{animation:none!important}}
 /* 마이페이지: my titles */
 /* 출석 */
+.stkbtn{min-width:38px;padding-left:8px;padding-right:8px;font-size:17px;line-height:1}
+.stkpop{position:fixed;z-index:80;display:grid;grid-template-columns:repeat(4,1fr);gap:4px;max-height:min(330px,60vh);overflow:auto;padding:8px;background:var(--panel);border:1px solid var(--line2);border-radius:14px;box-shadow:0 10px 30px rgba(0,0,0,.35)}
+.stkpop button{all:unset;cursor:pointer;border-radius:10px;padding:2px;display:grid;place-items:center}
+.stkpop button:hover,.stkpop button:focus-visible{background:color-mix(in srgb,var(--brass) 18%,transparent)}
+.stkpop svg.stk{width:100%;height:auto}
+.stkw{display:block}.stkw svg.stk{width:96px;height:auto;display:block}
+.cbub.hasstk .stkw svg.stk{width:78px}
 .attbox{margin-top:14px;display:flex;flex-direction:column;gap:10px}
 .atthead{display:flex;align-items:baseline;gap:10px;flex-wrap:wrap}
 .atthead b{font-size:17px}.atthead small{font-size:12.5px;color:var(--brass);font-weight:700}
@@ -2063,10 +2070,11 @@ function maybeFinish(){
   commitG(Object.assign(clone(G),{phase:"over",final}));
 }
 
+let seenV=0;
 function commitG(ng){
   // room settings ride along on every version unless explicitly changed
   if(G)for(const k of ["title","lock","pub","banned","lid","owner"])if(ng[k]===undefined&&G[k]!==undefined)ng[k]=G[k];
-  ng.v=(G?G.v:0)+1;ng.w=mePeer||"local";diag("commit",[ng.phase,ng.gid,ng.v,(ng.players||[]).length]);G=ng;
+  ng.v=Math.max(G?G.v:0,mode==="online"?seenV:0)+1;seenV=ng.v;ng.w=mePeer||"local";diag("commit",[ng.phase,ng.gid,ng.v,(ng.players||[]).length]);G=ng;
   if(mode==="online"&&T)T.presence({game:G}).catch(()=>{});
   syncMyBoard();render();
 }
@@ -2173,6 +2181,7 @@ async function enterTable(c,isCreate,pwIn,restoreG,quick,spec){
   store.set("yd-last-"+myCid,JSON.stringify({code:c,at:Date.now()}));
   mySpec=!fresh&&!!spec;store.set("yd-spec-"+c,mySpec?"1":"");
   diag("enter",{c,cr:!!isCreate,rs:restoreG?[restoreG.gid,restoreG.phase,restoreG.v]:null});seenCids=null;
+  seenV=restoreG&&+restoreG.v||0;
   mode="online";code=c;creating=fresh;G=restoreG||null;mePeer=null;peers=[];myReady=false;myBoard=null;
   boards.clear();lastK.clear();resetViews();chatReset(c);
   if(G)restoreBoards();
@@ -2229,6 +2238,8 @@ function onPeers(ch){
   let adopted=false;
   for(const p of peers){
     const pr=p.presence||{};
+    if(pr.game&&validG(pr.game))seenV=Math.max(seenV,+pr.game.v||0);
+    if(typeof pr.gv==="number"&&pr.gv>0&&pr.gv<1e9)seenV=Math.max(seenV,pr.gv);   // the version each one holds now
     if(pr.game&&validG(pr.game)&&better(pr.game,G)){if(G&&pr.game.gid!==G.gid){const sw=G.phase==="play"&&pr.game.phase==="play";diag(sw?"gidswap":"newgame",{from:[G.gid,G.phase,G.v,G.w],to:[pr.game.gid,pr.game.phase,pr.game.v,pr.game.w],by:peerCid(p)});if(sw)setTimeout(()=>diagSend("gidswap"),1500)}G=pr.game;adopted=true}
     const c=peerCid(p);
     // never let a fresh/older copy of the same game replace a more complete one we already saw
@@ -2237,8 +2248,10 @@ function onPeers(ch){
     if(pr.keep&&typeof pr.keep==="object")for(const k in pr.keep){const kb=pr.keep[k];if(k!==myCid&&validBoard(kb)){const o=boards.get(k);if(!o||(o.gid===kb.gid&&filled(kb)>filled(o)))boards.set(k,kb)}}
   }
   if(adopted)restoreBoards();
+  if(adopted&&T)T.presence({gv:G.v}).catch(()=>{});
   if(adopted&&T)T.presence({game:G}).catch(()=>{});
   chatIngest();peopleSfx();
+  if(typeof afterPeers==="function")afterPeers();
   if(creating&&!G&&mePeer){creating=false;commitG(Object.assign({phase:"lobby",players:[{cid:myCid,name:myName,ready:true}],banned:[]},newRoom));return}
   if(G)creating=false;
   const banned=new Set(G&&G.banned||[]);
@@ -4134,7 +4147,7 @@ function lcRender(stick){
   const ul=$("lcMsgs");if(!ul)return;const atEnd=ul.scrollHeight-ul.scrollTop-ul.clientHeight<40;
   if(!LC.msgs.length){ul.innerHTML='<li class="empty">아직 대화가 없어요. 먼저 인사해 보세요!</li>';return}
   ul.innerHTML=LC.msgs.map(m=>{const d=new Date(m.created_at),t=`${p2(d.getHours())}:${p2(d.getMinutes())}`;
-    return`<li class="${m.user_id===ACC.uid?"mine":""}"><span class="n">${plink(m.user_id,maskBad(m.name||"손님"))}${medalHTML(winsOf(m.user_id))}${adminTag(m.user_id)}</span>${esc(maskBad(m.body))}<span class="t">${t}</span>${ACC.admin?`<button class="del" type="button" data-lcdel="${m.id}" title="지우기">✕</button>`:""}</li>`}).join("");
+    return`<li class="${m.user_id===ACC.uid?"mine":""}"><span class="n">${plink(m.user_id,maskBad(m.name||"손님"))}${medalHTML(winsOf(m.user_id))}${adminTag(m.user_id)}</span>${msgHTML(maskBad(m.body))}<span class="t">${t}</span>${ACC.admin?`<button class="del" type="button" data-lcdel="${m.id}" title="지우기">✕</button>`:""}</li>`}).join("");
   if(stick||atEnd)ul.scrollTop=ul.scrollHeight;
 }
 function lcRenderWho(){
@@ -4715,6 +4728,10 @@ $("feedbackBtn").onclick=()=>openBoard("feedback");
    One line on the start screen shows the newest version ("2026.11.25 ver 1.6 업데이트 공지");
    clicking it lists what changed, newest first. Add an entry at the top for every release. */
 const CHANGELOG=[
+  {ver:"2.33",time:"09:58",date:"2026.12.02",items:[
+    "채팅에 이모티콘이 생겼어요. 입력창 옆 😊을 누르면 동글동글한 몽이가 말풍선으로 인사하고, 응원하고, 도발해요. (라운지 채팅에서도 돼요)",
+    "방장이 새로고침한 뒤 방 상태가 엇갈려 게임이 멈출 수 있던 문제를 고쳤어요.",
+  ]},
   {ver:"2.32",time:"17:56",date:"2026.12.01",items:[
     "얻기 힘든 업적 8개가 생겼어요. 판수가 아니라 실력과 운으로 받는 업적이에요: 3연승·5연승, 어려움 요트봇을 250점 이상으로 이기기, 첫 굴림 L. Straight, 그리고 숨은 업적 몇 개.",
     "이미 조건을 채운 기록(연승, 어려움 봇 250점)이 있으면 다음 접속 때 바로 받아요.",
@@ -5352,6 +5369,86 @@ async function loadAttPane(body){
       <div class="attms">${ms}</div><p class="note">로그인하고 들어오면 하루 한 번 자동으로 출석돼요. 연속이 아니라 누적이라 빠진 날이 있어도 괜찮아요. 100일 뒤로는 50일마다 +400P예요.</p>`;
   }catch(e){box.innerHTML='<p class="note">출석 기록을 불러오지 못했어요.</p>'}
 }
+// 채팅 이모티콘: a round mochi character "몽이" with a speech bubble. A sticker travels in chat as the
+// text "[s:id]" (so the lounge, the room chat and the filters need nothing new); pages that know it draw
+// the picture, older pages just show the text.
+const STK=[
+  {id:"hi",t:"안녕하세요",e:"happy",m:"smile",p:"wave",c:"#ffe9c7"},
+  {id:"can",t:"할 수 있다! 나라면!",e:"spark",m:"open",p:"fist",c:"#ffd6c2"},
+  {id:"did",t:"내가 해냄!",e:"happy",m:"grin",p:"crown",c:"#fff0b8"},
+  {id:"tease",t:"너 못하잖아~",e:"smug",m:"cat",p:"cover",c:"#e6dcff"},
+  {id:"night",t:"굿밤",e:"sleep",m:"small",p:"moon",c:"#d6e4ff"},
+  {id:"gg",t:"GG! 잘했어",e:"happy",m:"smile",p:"thumb",c:"#d7f5dc"},
+  {id:"wow",t:"대박!",e:"star",m:"o",p:"spark",c:"#fff0b8"},
+  {id:"lol",t:"ㅋㅋㅋㅋ",e:"laugh",m:"grin",p:"tears",c:"#ffe9c7"},
+  {id:"sorry",t:"미안해…",e:"sad",m:"wobble",p:"sweat",c:"#dcecff"},
+  {id:"angry",t:"두고 보자!",e:"angry",m:"pout",p:"steam",c:"#ffd0d0"},
+  {id:"thx",t:"고마워!",e:"happy",m:"smile",p:"heart",c:"#ffdbe8"},
+  {id:"wait",t:"잠깐만!",e:"dot",m:"o",p:"stop",c:"#e8f1ff"},
+  {id:"ready",t:"준비 완료!",e:"spark",m:"grin",p:"flag",c:"#d7f5dc"},
+  {id:"luck",t:"행운을 빌어!",e:"happy",m:"smile",p:"clover",c:"#e2f7d2"}];
+const STK_MAP=new Map(STK.map(s=>[s.id,s]));
+const stkOf=x=>{const m=/^\[s:([a-z]{2,8})\]$/.exec(String(x||"").trim());return m&&STK_MAP.get(m[1])||null};
+function stkSVG(s){
+  const L="#5b3d2a",B=s.c;
+  const eyes={
+    happy:`<path d="M45 76q4-5 8 0M67 76q4-5 8 0" stroke="${L}" stroke-width="2.6" fill="none" stroke-linecap="round"/>`,
+    spark:`<circle cx="49" cy="75" r="4.2" fill="${L}"/><circle cx="71" cy="75" r="4.2" fill="${L}"/><circle cx="50.5" cy="73.5" r="1.6" fill="#fff"/><circle cx="72.5" cy="73.5" r="1.6" fill="#fff"/>`,
+    smug:`<path d="M44 76h9M66 76h9" stroke="${L}" stroke-width="2.6" stroke-linecap="round"/><path d="M44 73q4-2 9 0M66 73q4-2 9 0" stroke="${L}" stroke-width="1.6" fill="none"/>`,
+    sleep:`<path d="M44 77q4.5 3 9 0M66 77q4.5 3 9 0" stroke="${L}" stroke-width="2.4" fill="none" stroke-linecap="round"/>`,
+    star:`<path d="M49 69l1.9 4 4.3.5-3.2 3 .9 4.3L49 78.6l-3.9 2.2.9-4.3-3.2-3 4.3-.5zM71 69l1.9 4 4.3.5-3.2 3 .9 4.3L71 78.6l-3.9 2.2.9-4.3-3.2-3 4.3-.5z" fill="#ffb72c" stroke="${L}" stroke-width="1"/>`,
+    laugh:`<path d="M44 73l7 3-7 3M76 73l-7 3 7 3" stroke="${L}" stroke-width="2.4" fill="none" stroke-linecap="round" stroke-linejoin="round"/>`,
+    sad:`<circle cx="49" cy="76" r="3.6" fill="${L}"/><circle cx="71" cy="76" r="3.6" fill="${L}"/><path d="M43 71l8-3M77 71l-8-3" stroke="${L}" stroke-width="2" stroke-linecap="round"/>`,
+    angry:`<circle cx="49" cy="77" r="3.4" fill="${L}"/><circle cx="71" cy="77" r="3.4" fill="${L}"/><path d="M43 70l9 4M77 70l-9 4" stroke="${L}" stroke-width="2.4" stroke-linecap="round"/>`,
+    dot:`<circle cx="49" cy="76" r="3.8" fill="${L}"/><circle cx="71" cy="76" r="3.8" fill="${L}"/><circle cx="50.3" cy="74.8" r="1.3" fill="#fff"/><circle cx="72.3" cy="74.8" r="1.3" fill="#fff"/>`}[s.e];
+  const mouth={
+    smile:`<path d="M55 84q5 5 10 0" stroke="${L}" stroke-width="2.4" fill="none" stroke-linecap="round"/>`,
+    open:`<path d="M53 83q7 10 14 0z" fill="#e8636f" stroke="${L}" stroke-width="2"/>`,
+    grin:`<path d="M52 82q8 11 16 0z" fill="#e8636f" stroke="${L}" stroke-width="2"/><path d="M54 83h12" stroke="#fff" stroke-width="2"/>`,
+    cat:`<path d="M54 84q3 3 6 0q3 3 6 0" stroke="${L}" stroke-width="2.2" fill="none" stroke-linecap="round"/>`,
+    small:`<ellipse cx="60" cy="85" rx="2.4" ry="1.8" fill="${L}"/>`,
+    o:`<ellipse cx="60" cy="86" rx="4" ry="5" fill="#e8636f" stroke="${L}" stroke-width="2"/>`,
+    wobble:`<path d="M53 87q2.3-3 4.6 0t4.6 0 4.6 0" stroke="${L}" stroke-width="2.2" fill="none" stroke-linecap="round"/>`,
+    pout:`<path d="M55 87q5-5 10 0" stroke="${L}" stroke-width="2.4" fill="none" stroke-linecap="round"/>`}[s.m];
+  const arm=(x,y,r)=>`<ellipse cx="${x}" cy="${y}" rx="7" ry="6" fill="${B}" stroke="${L}" stroke-width="2.4" transform="rotate(${r} ${x} ${y})"/>`;
+  const prop={
+    wave:arm(96,70,-30)+`<path d="M103 58q4 3 3 8M107 55q5 4 4 10" stroke="${L}" stroke-width="1.8" fill="none" stroke-linecap="round" opacity=".7"/>`,
+    fist:arm(98,74,0)+`<path d="M90 50q8-12 18-4q-6 0-6 8q-6-6-12-4z" fill="#ff7a3d" opacity=".85"/>`,
+    crown:`<path d="M44 52l6 10 10-12 10 12 6-10v14H44z" fill="#ffc83d" stroke="${L}" stroke-width="2" stroke-linejoin="round"/><circle cx="60" cy="58" r="2" fill="#e8636f"/>`,
+    cover:`<ellipse cx="69" cy="88" rx="8" ry="6" fill="${B}" stroke="${L}" stroke-width="2.4"/>`,
+    moon:`<path d="M95 52a10 10 0 1 0 8 15a8 8 0 0 1-8-15z" fill="#ffd95a" stroke="${L}" stroke-width="1.6"/><text x="84" y="62" font-size="9" font-weight="700" fill="${L}">z</text><text x="90" y="54" font-size="7" font-weight="700" fill="${L}">z</text>`,
+    thumb:arm(98,76,0)+`<rect x="95" y="62" width="6" height="10" rx="3" fill="${B}" stroke="${L}" stroke-width="2.2"/>`,
+    spark:`<path d="M24 58l2 5 5 2-5 2-2 5-2-5-5-2 5-2zM98 54l1.5 3.5 3.5 1.5-3.5 1.5L98 64l-1.5-3.5L93 59l3.5-1.5z" fill="#ffc83d"/>`,
+    tears:`<path d="M41 80q-5 6-1 9q4-3 1-9zM79 80q5 6 1 9q-4-3-1-9z" fill="#7cc4ff"/>`,
+    sweat:`<path d="M84 62q-4 6-1 8q4-2 1-8z" fill="#7cc4ff" stroke="${L}" stroke-width="1"/>`,
+    steam:`<path d="M90 52q4-4 0-8q4-4 0-8M98 54q4-4 0-8q4-4 0-8" stroke="#ff6b6b" stroke-width="2.4" fill="none" stroke-linecap="round"/><path d="M40 82h6M74 82h6" stroke="#ff6b6b" stroke-width="2" opacity=".6"/>`,
+    heart:`<path d="M96 66c-6-5-10 2-5 6l5 5 5-5c5-4 1-11-5-6z" fill="#ff5d8f" stroke="${L}" stroke-width="1.6"/>`,
+    stop:arm(98,68,0)+`<path d="M93 60v-6M97 59v-7M101 60v-6" stroke="${L}" stroke-width="2.2" stroke-linecap="round"/>`,
+    flag:`<path d="M96 46v36" stroke="${L}" stroke-width="2.4" stroke-linecap="round"/><path d="M96 47h16l-4 5 4 5H96z" fill="#5cc87a" stroke="${L}" stroke-width="1.6"/>`+arm(94,76,0),
+    clover:`<g transform="translate(97 62)" stroke="${L}" stroke-width="1.4" fill="#5cc87a"><circle cx="-4" cy="-4" r="4.5"/><circle cx="4" cy="-4" r="4.5"/><circle cx="-4" cy="4" r="4.5"/><circle cx="4" cy="4" r="4.5"/><path d="M0 4l3 12" fill="none" stroke-width="2"/></g>`}[s.p]||"";
+  // bubble width from the text (Korean ~ 11px a letter at this size)
+  const n=[...s.t].reduce((a,ch)=>a+(/[가-힣ㄱ-ㅎ]/.test(ch)?1:.6),0),w=Math.min(116,Math.max(44,n*11+18)),x=60-w/2;
+  return`<svg class="stk" viewBox="0 0 120 112" role="img" aria-label="${esc(s.t)}"><rect x="${x}" y="3" width="${w}" height="26" rx="13" fill="#fff" stroke="${L}" stroke-width="2"/><path d="M54 28l6 8 4-8" fill="#fff" stroke="${L}" stroke-width="2" stroke-linejoin="round"/><path d="M55 27h8" stroke="#fff" stroke-width="3"/><text x="60" y="21" text-anchor="middle" font-size="${n>9?11:12.5}" font-weight="800" fill="${L}" font-family="var(--f-body,sans-serif)">${esc(s.t)}</text>
+<ellipse cx="60" cy="106" rx="30" ry="4" fill="#000" opacity=".12"/><path d="M40 52q-6-12 4-12q6 2 8 9M80 52q6-12-4-12q-6 2-8 9" fill="${B}" stroke="${L}" stroke-width="2.4"/><path d="M26 82q0-34 34-34t34 34q0 22-34 22T26 82z" fill="${B}" stroke="${L}" stroke-width="2.6"/><ellipse cx="41" cy="84" rx="6" ry="3.6" fill="#ff9bb0" opacity=".6"/><ellipse cx="79" cy="84" rx="6" ry="3.6" fill="#ff9bb0" opacity=".6"/>${eyes}${mouth}${prop}</svg>`;
+}
+// text for a chat line: a sticker picture, or the plain (escaped) text
+function msgHTML(x){const s=stkOf(x);return s?`<span class="stkw">${stkSVG(s)}</span>`:esc(x)}
+// what the voice reads for a sticker
+function stkSay(x){const s=stkOf(x);return s?s.t:x}
+// the picker: a 😊 button beside a chat input; picking one sends "[s:id]" through that input's send
+function stkPicker(inputId,send){
+  const inp=$(inputId);if(!inp||inp.dataset.stk)return;inp.dataset.stk="1";
+  const b=document.createElement("button");b.type="button";b.className="btn ghost small stkbtn";b.setAttribute("aria-label","이모티콘");b.textContent="😊";
+  const pop=document.createElement("div");pop.className="stkpop";pop.hidden=true;pop.setAttribute("role","dialog");pop.setAttribute("aria-label","이모티콘 고르기");
+  pop.innerHTML=STK.map(s=>`<button type="button" data-stk="${s.id}" title="${esc(s.t)}">${stkSVG(s)}</button>`).join("");
+  inp.insertAdjacentElement("beforebegin",b);document.body.appendChild(pop);
+  const place=()=>{const r=b.getBoundingClientRect(),w=Math.min(360,innerWidth-16);pop.style.width=w+"px";pop.style.left=Math.max(8,Math.min(innerWidth-w-8,r.left))+"px";pop.style.bottom=(innerHeight-r.top+8)+"px"};
+  b.onclick=e=>{e.preventDefault();if(b.disabled||inp.disabled)return;pop.hidden=!pop.hidden;if(!pop.hidden)place()};
+  pop.addEventListener("click",e=>{const k=e.target.closest("[data-stk]");if(!k)return;pop.hidden=true;const old=inp.value,code=`[s:${k.dataset.stk}]`;inp.value=code;send();setTimeout(()=>{if(inp.value===code)inp.value=old},60)});
+  document.addEventListener("pointerdown",e=>{if(!pop.hidden&&!pop.contains(e.target)&&e.target!==b)pop.hidden=true},true);
+  addEventListener("resize",()=>{if(!pop.hidden)place()});
+  new MutationObserver(()=>{b.disabled=inp.disabled}).observe(inp,{attributes:true,attributeFilter:["disabled"]});b.disabled=inp.disabled;
+}
 function voicePaneHTML(){
   return`<h3>내 목소리 <span class="lock">방 채팅을 읽어 줄 때 다른 사람에게 이 목소리로 들려요</span></h3>
     <ul class="vlist">${Object.entries(TTS_V).map(([k,v])=>`<li class="${k===TTS.mine?"on":""}"><label><input type="radio" name="ttsv" value="${k}" ${k===TTS.mine?"checked":""}><span>${esc(v.n)}</span></label><button class="btn ghost small" type="button" data-ttstry="${k}">들어보기</button></li>`).join("")}</ul>
@@ -5388,7 +5485,7 @@ function chatIngest(){
       // float only fresh messages, and not the backlog we receive right after joining
       chatAdd({id:m.id,cid:c,name:peerName(p),t:m.t,x:m.x},chat.ready&&Date.now()-m.t<20000);
       if(chat.ready&&ready())blip(880,1320,.06,.07);
-      if(chat.ready&&Date.now()-m.t<20000)ttsSay(maskBad(m.x),p.presence.tv);   // read it out in the sender's voice
+      if(chat.ready&&Date.now()-m.t<20000)ttsSay(stkSay(maskBad(m.x)),p.presence.tv);   // read it out in the sender's voice
     }
   }
   chat.ready=true;
@@ -5411,7 +5508,7 @@ function chatSend(){
 function chatFloat(m){
   const feed=$("chatFeed");
   const d=document.createElement("div");d.className="cbub"+(m.cid===myCid?" mine":"");
-  const b=document.createElement("b");b.innerHTML=nickHTML(m.name||"손님",lookOfCid(m.cid));d.appendChild(b);d.appendChild(document.createTextNode(m.x));
+  const b=document.createElement("b");b.innerHTML=nickHTML(m.name||"손님",lookOfCid(m.cid));d.appendChild(b);if(stkOf(m.x)){d.classList.add("hasstk");d.insertAdjacentHTML("beforeend",msgHTML(m.x))}else d.appendChild(document.createTextNode(m.x));
   feed.appendChild(d);
   while(feed.children.length>6)feed.firstChild.remove();
   setTimeout(()=>{d.classList.add("out");setTimeout(()=>d.remove(),650)},8000);
@@ -5425,7 +5522,7 @@ function chatRenderHist(){
     const b=document.createElement("b");b.innerHTML=nickHTML(m.name||"손님",lookOfCid(m.cid));
     const tm=document.createElement("span");const dt=new Date(m.t);tm.textContent=String(dt.getHours()).padStart(2,"0")+":"+String(dt.getMinutes()).padStart(2,"0");
     meta.append(b,tm);
-    const tx=document.createElement("div");tx.className="txt";tx.textContent=m.x;
+    const tx=document.createElement("div");tx.className="txt";if(stkOf(m.x))tx.innerHTML=msgHTML(m.x);else tx.textContent=m.x;
     li.append(meta,tx);ul.appendChild(li);
   }
   ul.scrollTop=ul.scrollHeight;
@@ -5456,6 +5553,7 @@ addEventListener("resize",chatPlace);try{landPhone.addEventListener("change",cha
 // resting 3D dice are a picture of the tray, so redraw them once the size settles
 let rzT=0;addEventListener("resize",()=>{clearTimeout(rzT);rzT=setTimeout(()=>{if(views.size)render()},200)});
 $("chatBar").addEventListener("submit",e=>{e.preventDefault();chatSend()});
+stkPicker("chatInput",chatSend);stkPicker("lcInput",lcSend);
 // open first, then fill: a hidden list can't be scrolled, so it used to open at the oldest message
 $("chatHistBtn").onclick=()=>{chat.unread=false;chatBadge();$("chatHist").hidden=false;chatRenderHist()};
 // a chat list that comes back into view (opened, or back from a game to the lobby) shows the newest message
@@ -5485,7 +5583,7 @@ $("netErr").hidden=netReady();
 renderRooms();dirStart();
 // New-version notice: every few minutes, compare our version with the one now on the site.
 // (Reloading mid-game is safe: the page rejoins the table and keeps the scores.)
-const APP_VER="2026-12-01k";
+const APP_VER="2026-12-02a";
 // version.txt (a few bytes, written on every deploy) instead of downloading the whole page
 function checkVersion(){
   if(!/^https?:$/.test(location.protocol)||document.hidden)return;
