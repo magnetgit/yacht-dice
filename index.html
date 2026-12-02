@@ -632,6 +632,55 @@ body:has(#chatBar:not([hidden])) #frPanel{bottom:calc(122px + env(safe-area-inse
 #frPop{position:fixed;left:50%;top:calc(14px + env(safe-area-inset-top));transform:translateX(-50%);z-index:90;display:flex;align-items:center;gap:8px;flex-wrap:wrap;justify-content:center;max-width:calc(100vw - 24px);padding:10px 14px;border-radius:14px;background:var(--panel);border:1px solid var(--brass);box-shadow:0 10px 30px rgba(0,0,0,.35);animation:frIn .3s ease-out}
 #frPop.out{opacity:0;transition:opacity .45s}
 @keyframes frIn{from{transform:translate(-50%,-20px);opacity:0}}
+/* ---------- tiers2: the dearer the item, the richer its effect ---------- */
+/* gold titles (150~160P): a soft golden rim light */
+.ttl.ts-yacht,.ttl.ts-comeback,.ttl.ts-jewel{box-shadow:0 0 0 1px rgba(255,224,140,.4),0 0 7px rgba(255,200,90,.45)}
+/* legend titles (320P): a size up, a sheen crossing, a breathing halo */
+.ttl.ts-legend,.ttl.ts-cardking{font-size:12px;line-height:1.6}
+.ttl.ts-legend{background:linear-gradient(110deg,transparent 38%,rgba(255,240,180,.6) 50%,transparent 62%) 140% 0/260% 100% no-repeat,radial-gradient(120% 140% at 50% 30%,#2a8a6a,#0c3a2e);animation:sweep 3.2s linear infinite,ttHaloG 2s ease-in-out infinite alternate}
+.ttl.ts-cardking{background:linear-gradient(110deg,transparent 38%,rgba(255,214,130,.55) 50%,transparent 62%) 140% 0/260% 100% no-repeat,linear-gradient(135deg,#120606,#5a0f14 55%,#120606);animation:sweep 3.2s linear infinite,ttHaloR 2s ease-in-out infinite alternate}
+@keyframes ttHaloG{from{box-shadow:0 0 4px rgba(255,214,110,.4),0 0 0 rgba(60,220,160,0)}to{box-shadow:0 0 9px rgba(255,214,110,.9),0 0 18px rgba(60,220,160,.55)}}
+@keyframes ttHaloR{from{box-shadow:0 0 4px rgba(255,200,90,.4),0 0 0 rgba(255,60,60,0)}to{box-shadow:0 0 9px rgba(255,200,90,.9),0 0 18px rgba(255,60,60,.55)}}
+/* god titles (450~500P): the largest and the liveliest */
+.ttl.t-god{font-size:12.5px;line-height:1.7}
+/* 사이버 펑크 (500P): a neon frame that pulses, a scan beam, scan lines, glitch slices and a blinking cursor */
+.ttl.ts-cyber{clip-path:none;border:2px solid transparent;--tpl:7px;--tpr:17px;
+  background:linear-gradient(100deg,transparent 42%,rgba(120,250,255,.6) 50%,transparent 58%) 140% 0/260% 100% no-repeat,repeating-linear-gradient(0deg,rgba(57,243,255,.14) 0 1px,transparent 1px 3px) padding-box,linear-gradient(#0a0a12,#0a0a12) padding-box,linear-gradient(90deg,#39f3ff,#ff2bd6,#fff36b,#39f3ff) border-box;
+  animation:ttGlitch 3.6s steps(1) infinite,ttScan 2.6s linear infinite,ttNeon 1.5s ease-in-out infinite alternate}
+.ttl.ts-cyber::before{content:"▮";inset:auto;right:6px;top:50%;margin-top:-.78em;background:none;color:#fff36b;text-shadow:0 0 6px #fff36b;animation:ttBlink 1s steps(1) infinite}
+@keyframes ttScan{from{background-position:140% 0,0 0,0 0,0 0}to{background-position:-60% 0,0 0,0 0,0 0}}
+@keyframes ttNeon{from{box-shadow:0 0 4px #39f3ff,0 0 9px rgba(255,43,214,.4),inset 0 0 5px rgba(57,243,255,.25)}to{box-shadow:0 0 9px #39f3ff,0 0 20px rgba(255,43,214,.8),inset 0 0 9px rgba(255,43,214,.35)}}
+@keyframes ttBlink{50%{opacity:0}}
+/* ---- nickname effects, by grade ---- */
+/* 고급 (50~100P): a gradient, at most a slow drift */
+.nk-sunset{background:linear-gradient(90deg,#ff7a59,#ffb04f 50%,#c2478f);-webkit-background-clip:text;background-clip:text;color:transparent}
+.nk-ice{background:linear-gradient(100deg,#4aa8e8,#bfeeff 35%,#4aa8e8 55%,#9fe2ff 80%,#4aa8e8);background-size:200% 100%;-webkit-background-clip:text;background-clip:text;color:transparent;animation:nkflow 5s linear infinite;filter:drop-shadow(0 0 3px rgba(120,210,255,.55))}
+.nk-ice::after{content:"❄";display:inline-block;font-size:.7em;margin-left:.2em;-webkit-text-fill-color:#6cc6f5;animation:nkSpin 7s linear infinite}
+@keyframes nkSpin{to{transform:rotate(360deg)}}
+/* 희귀 (110~240P): motion and light */
+.nk-candy{background:repeating-linear-gradient(115deg,#ff4f93 0 .42em,#ffb3d1 .42em .84em);background-size:200% 100%;-webkit-background-clip:text;background-clip:text;color:transparent;font-weight:800;animation:nkflow 7s linear infinite;filter:drop-shadow(0 1px 0 rgba(160,30,90,.45))}
+.nk-candy::after{content:"🍭";font-size:.75em;margin-left:.15em;-webkit-text-fill-color:initial}
+.nk-toxic{color:#56d81e;text-shadow:0 0 5px rgba(120,255,60,.8),0 1px 0 #17480a;animation:nkToxic 2.2s ease-in-out infinite}
+.nk-toxic::after{content:"☣";font-size:.8em;margin-left:.15em;color:#8fe83a}
+@keyframes nkToxic{50%{text-shadow:0 0 10px rgba(160,255,80,1),0 2px 0 #17480a,0 5px 5px rgba(120,255,60,.4)}}
+.nk-thunder{color:#f2b705;text-shadow:0 0 4px rgba(255,220,80,.8),1px 1px 0 #6a4a00;animation:nkBolt 3.2s steps(1) infinite}
+.nk-thunder::after{content:"⚡";font-size:.8em;margin-left:.1em}
+@keyframes nkBolt{0%,84%,100%{color:#f2b705;text-shadow:0 0 4px rgba(255,220,80,.8),1px 1px 0 #6a4a00}86%,90%{color:#fff8c8;text-shadow:0 0 12px #fff,0 0 24px #9fd0ff}88%{color:#f2b705;text-shadow:0 0 4px rgba(255,220,80,.8)}}
+/* 전설 (250P~): flowing color, an aura behind the name, and a moving ornament */
+.nk-lava{position:relative;display:inline-block;isolation:isolate;padding:0 .14em;background:linear-gradient(90deg,#ffd24a,#ff7a1a,#c21807,#ff9d2e,#ffd24a);background-size:300% 100%;-webkit-background-clip:text;background-clip:text;color:transparent;font-weight:800;animation:nkflow 3.5s linear infinite;filter:drop-shadow(0 0 4px rgba(255,90,20,.8))}
+.nk-lava::before{content:"";position:absolute;inset:-5px -9px;z-index:-1;border-radius:999px;background:radial-gradient(60% 75% at 50% 62%,rgba(255,80,10,.5),transparent 75%);animation:nkPulse 1.5s ease-in-out infinite alternate}
+.nk-lava::after{content:"•";position:absolute;right:-.28em;bottom:.2em;font-size:.7em;-webkit-text-fill-color:#ffb347;text-shadow:0 0 5px #ff6a1a;animation:nkEmber 1.7s ease-out infinite}
+@keyframes nkPulse{from{opacity:.45;transform:scale(.94)}to{opacity:1;transform:scale(1.06)}}
+@keyframes nkEmber{0%{transform:translate(0,0);opacity:0}15%{opacity:1}100%{transform:translate(.25em,-1.5em);opacity:0}}
+.nk-holo{position:relative;display:inline-block;isolation:isolate;padding:0 .14em;background:linear-gradient(100deg,#19c9d9,#8a6bff,#ff5fc8,#e8b800,#22c96a,#19c9d9);background-size:300% 100%;-webkit-background-clip:text;background-clip:text;color:transparent;font-weight:800;animation:nkflow 2.8s linear infinite;filter:drop-shadow(-1px 0 rgba(255,60,200,.5)) drop-shadow(1px 0 rgba(60,230,255,.5))}
+.nk-holo::before{content:"";position:absolute;inset:-4px -9px;z-index:-1;border-radius:8px;background:linear-gradient(100deg,rgba(60,230,255,.3),rgba(180,120,255,.3),rgba(255,120,210,.3),rgba(255,240,140,.3),rgba(60,230,255,.3));background-size:300% 100%;animation:nkflow 2.8s linear infinite reverse;filter:blur(3px)}
+.nk-holo::after{content:"◈";position:absolute;right:-.62em;top:-.38em;font-size:.55em;-webkit-text-fill-color:#fff;text-shadow:0 0 6px #b9a6ff,0 0 10px #6fe3ff;animation:twinkle 1.4s ease-in-out infinite}
+.nk-royal{position:relative;display:inline-block;isolation:isolate;padding:0 .14em;background:linear-gradient(110deg,#8a5c0a,#d9a520 22%,#fff2b8 32%,#c8921c 48%,#8a5c0a 70%,#d9a520 88%,#8a5c0a);background-size:250% 100%;-webkit-background-clip:text;background-clip:text;color:transparent;font-weight:800;animation:nkflow 3s linear infinite;filter:drop-shadow(0 1px 0 rgba(90,60,0,.55)) drop-shadow(0 0 5px rgba(255,205,90,.7))}
+.nk-royal::before{content:"♛";display:inline-block;margin-right:.18em;font-size:.82em;-webkit-text-fill-color:#f2c744;text-shadow:0 0 6px rgba(255,205,90,.9);animation:nkBob 2.2s ease-in-out infinite}
+.nk-royal::after{content:"✦";position:absolute;right:-.6em;top:-.42em;font-size:.55em;-webkit-text-fill-color:#fff6c8;text-shadow:0 0 6px #ffd36e;animation:twinkle 1.5s ease-in-out infinite}
+@keyframes nkBob{0%,100%{transform:translateY(0) rotate(-6deg)}50%{transform:translateY(-1.5px) rotate(6deg)}}
+@media (prefers-reduced-motion:reduce){.nk-ice,.nk-candy,.nk-toxic,.nk-thunder,.nk-lava,.nk-holo,.nk-royal,.nk-lava::before,.nk-lava::after,.nk-holo::before,.ttl.ts-cyber,.ttl.ts-legend,.ttl.ts-cardking{animation:none}}
+/* ---------- /tiers2 ---------- */
 .bgmpop{position:fixed;z-index:85;display:flex;flex-direction:column;gap:9px;padding:12px;background:var(--panel);color:var(--ink);border:1px solid var(--line2);border-radius:14px;box-shadow:0 10px 30px rgba(0,0,0,.35);font-size:13.5px}
 .bgmpop[hidden]{display:none}
 .bgmrow{display:flex;align-items:center;justify-content:space-between;gap:10px}
@@ -3677,7 +3726,7 @@ function lookOfCid(cid){
   return lookOfUid(uid);
 }
 const HEX=/^#[0-9a-f]{6}$/i,hex=(x,d)=>typeof x==="string"&&HEX.test(x)?x:d;
-const NICK_FX=new Set(["gold","neon","rainbow","aurora","sakura","ocean","pumpkin","xmas","cyber","fire"]),TIERS=new Set(["plain","silver","gold","legend","god"]);
+const NICK_FX=new Set(["gold","neon","rainbow","aurora","sakura","ocean","pumpkin","xmas","cyber","fire","sunset","ice","candy","toxic","thunder","lava","holo","royal"]),TIERS=new Set(["plain","silver","gold","legend","god"]);
 function nickHTML(name,lk){
   const n=lk&&lk.nick;if(!n)return esc(name);
   if(NICK_FX.has(n.fx))return`<span class="nk nk-${n.fx}">${esc(name)}</span>`;
@@ -4939,6 +4988,11 @@ $("feedbackBtn").onclick=()=>openBoard("feedback");
    One line on the start screen shows the newest version ("2026.11.25 ver 1.6 업데이트 공지");
    clicking it lists what changed, newest first. Add an entry at the top for every release. */
 const CHANGELOG=[
+  {ver:"2.47",time:"18:40",date:"2026.12.02",items:[
+    "닉네임 효과 8종이 상점에 새로 나왔어요: 석양(60P), 얼음 결정(90P), 캔디(130P), 맹독(140P), 번개(160P), 용암(320P), 홀로그램(380P), 황금 왕관(400P).",
+    "꾸미기 효과를 가격에 맞춰 차등했어요. 비쌀수록 움직임과 빛이 풍성해요. 전설 등급 닉네임(용암·홀로그램·황금 왕관)은 이름 뒤로 빛이 번지고 장식이 움직여요.",
+    "칭호도 가격대에 맞춰 보강했어요. 150P대는 금빛 테두리, 320P(펠트 위의 전설·카드의 제왕)는 더 크게·빛줄기·숨 쉬는 후광, 500P 사이버 펑크는 네온 테두리가 맥동하고 스캔 빔과 깜빡이는 커서가 생겼어요. 이미 가진 분도 그대로 적용돼요.",
+  ],shots:[{"cap": "새 닉네임 효과 8종", "after": "notes/nick2.jpg"}, {"cap": "가격대별 칭호", "after": "notes/title2.jpg"}]},
   {ver:"2.46",time:"17:30",date:"2026.12.02",items:[
     "새 테마 '태엽 공방'(스팀펑크)이 상점에 나왔어요. 서로 맞물려 도는 황동·구리 기어, 실제 시각을 가리키는 스켈레톤 시계, 오토매틱 시계처럼 뛰는 밸런스 휠, 배관과 증기, 전구가 있는 작업실이에요. (전설 등급 · 520P)",
     "태엽 공방 테마에서는 전용 배경음 '태엽 소리'가 나와요. 초침의 똑딱 소리, 기어가 걸리는 소리, 낮은 기계 울림에 오르골 가락이 얹혀요. (♪에서 BGM을 켜면 들려요)",
@@ -7191,7 +7245,7 @@ $("netErr").hidden=netReady();
 renderRooms();dirStart();
 // New-version notice: every few minutes, compare our version with the one now on the site.
 // (Reloading mid-game is safe: the page rejoins the table and keeps the scores.)
-const APP_VER="2026-12-02o";
+const APP_VER="2026-12-02p";
 // version.txt (a few bytes, written on every deploy) instead of downloading the whole page
 function checkVersion(){
   if(!/^https?:$/.test(location.protocol)||document.hidden)return;
