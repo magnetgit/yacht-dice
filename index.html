@@ -4939,6 +4939,10 @@ $("feedbackBtn").onclick=()=>openBoard("feedback");
    One line on the start screen shows the newest version ("2026.11.25 ver 1.6 업데이트 공지");
    clicking it lists what changed, newest first. Add an entry at the top for every release. */
 const CHANGELOG=[
+  {ver:"2.46",time:"17:30",date:"2026.12.02",items:[
+    "새 테마 '태엽 공방'(스팀펑크)이 상점에 나왔어요. 서로 맞물려 도는 황동·구리 기어, 실제 시각을 가리키는 스켈레톤 시계, 오토매틱 시계처럼 뛰는 밸런스 휠, 배관과 증기, 전구가 있는 작업실이에요. (전설 등급 · 520P)",
+    "태엽 공방 테마에서는 전용 배경음 '태엽 소리'가 나와요. 초침의 똑딱 소리, 기어가 걸리는 소리, 낮은 기계 울림에 오르골 가락이 얹혀요. (♪에서 BGM을 켜면 들려요)",
+  ],shots:[{"cap": "테마 · 태엽 공방", "after": "notes/th2-steam.jpg"}]},
   {ver:"2.45",time:"16:25",date:"2026.12.02",items:[
     "화면 테마 7종의 그림을 크게 보강했어요. 로열 카지노(슬롯머신·룰렛 테이블·샹들리에), 할로윈 밤(유령의 집·해골·유령·허수아비·빗자루 탄 마녀·제각각인 호박), 가을 단풍(진짜 단풍잎·은행잎 모양, 낙엽 더미, 숲), 겨울 눈밤(산타와 루돌프 썰매, 눈밭을 걷는 사슴·여우·토끼, 오두막), 파도치는 바다(뾰족한 파도 마루와 거품, 바위 물보라, 등대), 햇살 비치는 바닷속(침몰선, 거북·해파리·가오리·상어·물고기 떼), 벚꽃 바람(크게 퍼진 벚나무).",
     "그림을 많이 보강한 가을 단풍·겨울 눈밤·할로윈 밤·파도치는 바다 테마는 상점 등급이 전설로 올랐어요. 가격은 그대로예요.",
@@ -5947,7 +5951,7 @@ const SITE_TH={
   halloween:{n:"할로윈 밤",scene:"halloween",bgm:"spooky"},ocean:{n:"파도치는 바다",scene:"ocean",bgm:"ocean"},
   cave:{n:"수정 동굴",scene:"cave",bgm:"cave"},casino:{n:"로열 카지노",scene:"casino",bgm:"casino"},
   deep:{n:"햇살 비치는 바닷속",scene:"deep",bgm:"ocean"},sakura:{n:"벚꽃 바람",scene:"sakura",bgm:"sakura"},
-  resort:{n:"열대 휴양지",scene:"resort",bgm:"bossa"}};
+  resort:{n:"열대 휴양지",scene:"resort",bgm:"bossa"},steam:{n:"태엽 공방",scene:"steam",bgm:"steam"}};
 const ST={key:"",scene:null,cv:null,ctx:null,raf:0,last:0,w:0,h:0,dpr:1,t:0};
 const rr=(a,b)=>a+Math.random()*(b-a);
 // ----- scenes: each has init(w,h) and draw(c,t,dt,w,h) -----
@@ -6680,6 +6684,122 @@ SCENES.sakura={
     if(this.p.length<40)for(let i=0;i<5;i++)this.p.push(this.np(w,h,false));
     c.drawImage(this.F,-sw*1.4,Math.sin(t*.9)*1.5*u,w,h);
   }};
+/* ===== 태엽 공방 (steampunk): meshing brass gear trains, a skeleton clock that shows the real time,
+   the beating balance wheel of an automatic watch, pipes, gauges and steam ===== */
+function stGear(c,x,y,r,n,rot,o){
+  // r is the pitch radius; teeth stand out by `th` and sink in by the same
+  const th=o.th||Math.max(3,r*.11),ro=r+th*.55,ri=r-th*.6,st=Math.PI*2/n;
+  c.save();c.translate(x,y);c.rotate(rot);c.globalAlpha=o.a===undefined?1:o.a;
+  c.beginPath();for(let i=0;i<n;i++){const a=i*st;c.lineTo(Math.cos(a-st*.3)*ri,Math.sin(a-st*.3)*ri);c.lineTo(Math.cos(a-st*.16)*ro,Math.sin(a-st*.16)*ro);c.lineTo(Math.cos(a+st*.16)*ro,Math.sin(a+st*.16)*ro);c.lineTo(Math.cos(a+st*.3)*ri,Math.sin(a+st*.3)*ri)}c.closePath();
+  // cut-outs between the spokes
+  const sp=o.sp||5,rin=ri-r*.14,hub=Math.max(r*.2,5);
+  if(r>16)for(let i=0;i<sp;i++){const a0=i*Math.PI*2/sp+.22,a1=(i+1)*Math.PI*2/sp-.22;c.moveTo(Math.cos(a0)*rin,Math.sin(a0)*rin);c.arc(0,0,rin,a0,a1);c.lineTo(Math.cos(a1-.1)*(hub+r*.1),Math.sin(a1-.1)*(hub+r*.1));c.arc(0,0,hub+r*.1,a1-.1,a0+.1,true);c.closePath()}
+  const g=c.createRadialGradient(-r*.3,-r*.3,r*.1,0,0,ro);g.addColorStop(0,o.c0);g.addColorStop(.6,o.c1);g.addColorStop(1,o.c2);c.fillStyle=g;c.fill("evenodd");
+  c.strokeStyle=o.edge||"rgba(40,22,8,.7)";c.lineWidth=Math.max(1,r*.025);c.stroke();
+  c.beginPath();c.arc(0,0,ri-r*.05,0,7);c.strokeStyle="rgba(255,235,170,.28)";c.lineWidth=Math.max(.8,r*.02);c.stroke();
+  c.fillStyle=o.c2;c.beginPath();c.arc(0,0,hub,0,7);c.fill();c.stroke();c.fillStyle="#1a0f08";c.beginPath();c.arc(0,0,hub*.42,0,7);c.fill();
+  if(r>30){c.fillStyle="rgba(255,240,190,.5)";for(let i=0;i<sp;i++){const a=i*Math.PI*2/sp;c.beginPath();c.arc(Math.cos(a)*hub*.72,Math.sin(a)*hub*.72,Math.max(1,r*.025),0,7);c.fill()}}
+  c.restore();
+}
+const ST_MET={brass:{c0:"#f6dc8c",c1:"#c9973a",c2:"#7a5416"},copper:{c0:"#f0b08a",c1:"#b5653a",c2:"#6a3216"},steel:{c0:"#d9dee6",c1:"#8a909a",c2:"#4a4f58"},bronze:{c0:"#c9a06a",c1:"#8a6230",c2:"#4a3010"},gold:{c0:"#fff0b0",c1:"#e0b04a",c2:"#96701c"}};
+SCENES.steam={
+  // a train of gears that really mesh: each one is placed against the last and turns at the right speed
+  train(x,y,list,u,sp0){
+    const out=[];let px=x,py=y,pr=0,pn=0,prot0=0,pw=sp0;
+    list.forEach((g,i)=>{const r=g.r*u,n=Math.max(8,Math.round(g.r/4.2));
+      if(i===0)out.push({x:px,y:py,r,n,w:pw,rot0:0,m:g.m,sp:g.sp});
+      else{const cx=px+Math.cos(g.a)*(pr+r),cy=py+Math.sin(g.a)*(pr+r),w=-pw*pn/n,rot0=-prot0*pn/n+g.a*(1+pn/n)+Math.PI/n;out.push({x:cx,y:cy,r,n,w,rot0,m:g.m,sp:g.sp});px=cx;py=cy;pw=w;prot0=rot0}
+      pr=r;pn=n;if(i===0){prot0=0}});
+    return out;
+  },
+  init(w,h){
+    const u=this.u=uOf(h),R=stRand(141),sm=w<700;
+    // gear trains
+    this.gears=[].concat(
+      this.train(w*(sm?.16:.13),h*.78,[{r:118,m:"brass",sp:6},{r:52,a:-.5,m:"copper"},{r:84,a:-1.15,m:"bronze",sp:5},{r:34,a:-.2,m:"steel"},{r:60,a:.75,m:"brass"}],u,.22),
+      this.train(w*(sm?.9:.9),h*.2,[{r:96,m:"bronze",sp:6},{r:44,a:2.3,m:"brass"},{r:70,a:1.5,m:"copper",sp:5},{r:30,a:2.9,m:"steel"}],u,-.3),
+      sm?[]:this.train(w*.5,h*.94,[{r:72,m:"copper",sp:5},{r:40,a:-.35,m:"steel"},{r:92,a:.25,m:"brass",sp:6}],u,.34));
+    this.back=[{x:w*.3,y:h*.2,r:210*u,n:46,w:.05,m:"bronze"},{x:w*.74,y:h*.74,r:250*u,n:54,w:-.04,m:"bronze"}];
+    this.clock={x:w*(sm?.5:.36),y:h*(sm?.26:.3),r:(sm?92:118)*u};
+    this.bal={x:w*(sm?.52:.67),y:h*(sm?.6:.52),r:(sm?64:84)*u};
+    this.vents=[{x:w*.04,y:h*.36},{x:w*(sm?.96:.57),y:h*.1}];this.puffs=[];
+    this.gauges=[{x:Math.max(w*.04,30*u),y:h*.2,r:24*u,ph:1},{x:Math.min(w*.955,w-30*u),y:h*.8,r:24*u,ph:4}];
+    this.bulbs=(sm?[.2,.8]:[.2,.5,.8]).map((f,i)=>({x:w*f,y:h*.02,len:(50+i%2*26)*u,ph:i*2.1}));
+    this.L=stLayer(w,h,c=>{
+      c.fillStyle=skyGrad(c,h,[[0,"#1c120b"],[.5,"#2e1d10"],[1,"#150c07"]]);c.fillRect(0,0,w,h);
+      // riveted iron plates
+      const pw=170*u,ph=120*u;for(let y=0,row=0;y<h;y+=ph,row++)for(let x=-(row%2)*pw/2;x<w;x+=pw){const g=c.createLinearGradient(x,y,x+pw,y+ph);g.addColorStop(0,"rgba(120,82,44,.16)");g.addColorStop(1,"rgba(20,10,4,.2)");c.fillStyle=g;c.fillRect(x+1.5,y+1.5,pw-3,ph-3);
+        c.strokeStyle="rgba(0,0,0,.5)";c.lineWidth=2;c.strokeRect(x+1,y+1,pw-2,ph-2);c.fillStyle="rgba(190,140,80,.45)";for(const [dx,dy] of [[10,10],[pw-10,10],[10,ph-10],[pw-10,ph-10],[pw/2,10],[pw/2,ph-10]]){c.beginPath();c.arc(x+dx*1,y+dy*1,2.6*u,0,7);c.fill()}}
+      for(let i=0;i<26;i++){c.fillStyle=`rgba(${R(60,110)},${R(30,50)},10,.08)`;c.beginPath();c.ellipse(R(0,w),R(0,h),R(20,90)*u,R(10,40)*u,R(0,3),0,7);c.fill()}
+      // pipes with flanges and valve wheels
+      const pipe=(pts,wd)=>{c.lineCap="round";c.lineJoin="round";c.strokeStyle="#3a2010";c.lineWidth=wd+4*u;c.beginPath();pts.forEach((p,i)=>i?c.lineTo(p[0],p[1]):c.moveTo(p[0],p[1]));c.stroke();
+        c.strokeStyle="#a8683a";c.lineWidth=wd;c.stroke();c.strokeStyle="rgba(255,210,160,.4)";c.lineWidth=wd*.22;c.beginPath();pts.forEach((p,i)=>i?c.lineTo(p[0]-wd*.18,p[1]-wd*.18):c.moveTo(p[0]-wd*.18,p[1]-wd*.18));c.stroke();
+        for(let i=0;i<pts.length-1;i++){const a=pts[i],b=pts[i+1],mx=(a[0]+b[0])/2,my=(a[1]+b[1])/2,ang=Math.atan2(b[1]-a[1],b[0]-a[0]);c.save();c.translate(mx,my);c.rotate(ang);c.fillStyle="#7a4a22";c.fillRect(-5*u,-wd*.75,10*u,wd*1.5);c.strokeStyle="#2a1608";c.lineWidth=1.2;c.strokeRect(-5*u,-wd*.75,10*u,wd*1.5);c.restore()}};
+      pipe([[0,h*.36],[w*.04,h*.36],[w*.04,h*.06],[w*.6,h*.06]],16*u);pipe([[w,h*.62],[w*.955,h*.62],[w*.955,h*.98]],13*u);if(!sm)pipe([[w*.57,h*.06],[w*.57,h*.1]],11*u);
+      for(const v of this.vents){c.fillStyle="#5a3418";c.beginPath();c.arc(v.x,v.y,11*u,0,7);c.fill();c.strokeStyle="#c9973a";c.lineWidth=3*u;c.beginPath();c.arc(v.x,v.y,9*u,0,7);c.stroke();for(let k=0;k<4;k++){c.beginPath();c.moveTo(v.x,v.y);c.lineTo(v.x+Math.cos(k*1.571+.4)*9*u,v.y+Math.sin(k*1.571+.4)*9*u);c.stroke()}}
+      // gauge bodies
+      for(const gg of this.gauges){c.fillStyle="#3a2010";c.beginPath();c.arc(gg.x,gg.y,gg.r*1.18,0,7);c.fill();const g=c.createRadialGradient(gg.x-gg.r*.3,gg.y-gg.r*.3,2,gg.x,gg.y,gg.r*1.15);g.addColorStop(0,"#f6dc8c");g.addColorStop(1,"#8a5a1c");c.fillStyle=g;c.beginPath();c.arc(gg.x,gg.y,gg.r*1.1,0,7);c.fill();
+        c.fillStyle="#f3ead2";c.beginPath();c.arc(gg.x,gg.y,gg.r*.88,0,7);c.fill();c.strokeStyle="#3a2414";c.lineWidth=1.2;for(let k=0;k<=10;k++){const a=Math.PI*.8+k*Math.PI*1.4/10;c.beginPath();c.moveTo(gg.x+Math.cos(a)*gg.r*.7,gg.y+Math.sin(a)*gg.r*.7);c.lineTo(gg.x+Math.cos(a)*gg.r*.84,gg.y+Math.sin(a)*gg.r*.84);c.stroke()}
+        c.strokeStyle="#c8322a";c.lineWidth=3*u;c.beginPath();c.arc(gg.x,gg.y,gg.r*.78,Math.PI*1.95,Math.PI*2.2);c.stroke()}
+      // lamp cords
+      for(const b of this.bulbs){c.strokeStyle="#1a0f08";c.lineWidth=2*u;c.beginPath();c.moveTo(b.x,0);c.lineTo(b.x,b.y+b.len);c.stroke();c.fillStyle="#7a5416";c.fillRect(b.x-5*u,b.y+b.len-2*u,10*u,9*u)}
+    });
+  },
+  draw(c,t,dt,w,h){
+    const u=this.u;c.drawImage(this.L,0,0,w,h);
+    // great dim wheels far behind
+    for(const g of this.back)stGear(c,g.x,g.y,g.r,g.n,t*g.w,Object.assign({a:.2,sp:8},ST_MET[g.m]));
+    // the working trains
+    for(const g of this.gears)stGear(c,g.x,g.y,g.r,g.n,g.rot0+t*g.w,Object.assign({sp:g.sp||4},ST_MET[g.m]));
+    // the skeleton clock: its own wheels show through the dial, and the hands tell the real time
+    {const k=this.clock,x=k.x,y=k.y,r=k.r,d=new Date(),sec=d.getSeconds()+d.getMilliseconds()/1000,mn=d.getMinutes()+sec/60,hr=(d.getHours()%12)+mn/60;
+      c.fillStyle="rgba(10,6,3,.55)";c.beginPath();c.arc(x+5*u,y+7*u,r*1.12,0,7);c.fill();
+      c.fillStyle="#1d130b";c.beginPath();c.arc(x,y,r*1.02,0,7);c.fill();
+      stGear(c,x-r*.34,y+r*.26,r*.36,22,t*.5,Object.assign({sp:5},ST_MET.brass));stGear(c,x+r*.3,y+r*.2,r*.28,18,-t*.5*22/18+.3,Object.assign({sp:4},ST_MET.copper));stGear(c,x+r*.02,y-r*.36,r*.3,20,t*.3,Object.assign({sp:5},ST_MET.steel));
+      const g=c.createLinearGradient(x-r,y-r,x+r,y+r);g.addColorStop(0,"#fff0b0");g.addColorStop(.5,"#c9973a");g.addColorStop(1,"#7a5416");c.strokeStyle=g;c.lineWidth=r*.13;c.beginPath();c.arc(x,y,r*1.04,0,7);c.stroke();c.strokeStyle="rgba(40,22,8,.8)";c.lineWidth=1.4;c.beginPath();c.arc(x,y,r*1.105,0,7);c.stroke();c.beginPath();c.arc(x,y,r*.975,0,7);c.stroke();
+      c.strokeStyle="rgba(255,236,170,.9)";c.lineWidth=r*.035;c.beginPath();c.arc(x,y,r*.8,0,7);c.stroke();
+      const RN=["XII","I","II","III","IV","V","VI","VII","VIII","IX","X","XI"];c.fillStyle="#fff0c4";c.font=`700 ${r*.15}px Georgia,serif`;c.textAlign="center";c.textBaseline="middle";
+      for(let i=0;i<12;i++){const a=i*Math.PI/6-Math.PI/2;c.save();c.translate(x+Math.cos(a)*r*.88,y+Math.sin(a)*r*.88);c.rotate(a+Math.PI/2);c.fillText(RN[i],0,0);c.restore()}
+      c.strokeStyle="rgba(255,236,170,.8)";c.lineWidth=1;for(let i=0;i<60;i++){const a=i*Math.PI/30;c.beginPath();c.moveTo(x+Math.cos(a)*r*.77,y+Math.sin(a)*r*.77);c.lineTo(x+Math.cos(a)*r*(i%5?.74:.7),y+Math.sin(a)*r*(i%5?.74:.7));c.stroke()}
+      const hand=(a,len,wd,col,tail)=>{c.save();c.translate(x,y);c.rotate(a);c.fillStyle=col;c.strokeStyle="rgba(20,10,4,.7)";c.lineWidth=1;c.beginPath();c.moveTo(-wd,tail);c.lineTo(-wd*1.6,-len*.55);c.lineTo(0,-len);c.lineTo(wd*1.6,-len*.55);c.lineTo(wd,tail);c.closePath();c.fill();c.stroke();c.restore()};
+      hand(hr*Math.PI/6,r*.5,r*.03,"#f6dc8c",r*.1);hand(mn*Math.PI/30,r*.72,r*.022,"#f6dc8c",r*.12);
+      c.save();c.translate(x,y);c.rotate(Math.floor(sec)*Math.PI/30+Math.min(1,(sec%1)*8)*Math.PI/30-Math.PI/30);c.strokeStyle="#e0483a";c.lineWidth=1.6*u;c.beginPath();c.moveTo(0,r*.16);c.lineTo(0,-r*.76);c.stroke();c.fillStyle="#e0483a";c.beginPath();c.arc(0,r*.1,r*.03,0,7);c.fill();c.restore();
+      c.fillStyle="#7a5416";c.beginPath();c.arc(x,y,r*.05,0,7);c.fill();c.fillStyle="#fff0b0";c.beginPath();c.arc(x,y,r*.022,0,7);c.fill();c.textBaseline="alphabetic"}
+    // the balance of an automatic movement: the wheel swings, the hairspring breathes, the escape wheel ticks
+    {const b=this.bal,x=b.x,y=b.y,r=b.r,beat=t*Math.PI*2*2.5,sw=Math.sin(beat)*1.25;
+      c.fillStyle="rgba(10,6,3,.5)";c.beginPath();c.arc(x+4*u,y+6*u,r*1.5,0,7);c.fill();
+      const pg=c.createRadialGradient(x-r*.5,y-r*.5,r*.1,x,y,r*1.5);pg.addColorStop(0,"#e9ecf2");pg.addColorStop(1,"#7f858f");c.fillStyle=pg;c.beginPath();c.arc(x,y,r*1.45,0,7);c.fill();
+      // Geneva stripes on the plate
+      c.save();c.beginPath();c.arc(x,y,r*1.45,0,7);c.clip();c.strokeStyle="rgba(255,255,255,.16)";c.lineWidth=7*u;for(let k=-8;k<=8;k++){c.beginPath();c.moveTo(x+k*16*u-r*1.5,y+r*1.5);c.lineTo(x+k*16*u+r*1.5,y-r*1.5);c.stroke()}c.restore();
+      c.strokeStyle="#c9973a";c.lineWidth=3*u;c.beginPath();c.arc(x,y,r*1.45,0,7);c.stroke();
+      // escape wheel and pallet fork
+      const tick=Math.floor(t*5)*(Math.PI*2/15);c.save();c.translate(x+r*.95,y+r*.7);c.rotate(tick);c.fillStyle="#e0b04a";c.strokeStyle="rgba(40,22,8,.8)";c.lineWidth=1;c.beginPath();for(let i=0;i<15;i++){const a=i*Math.PI*2/15;c.lineTo(Math.cos(a)*r*.2,Math.sin(a)*r*.2);c.lineTo(Math.cos(a+.12)*r*.34,Math.sin(a+.12)*r*.34);c.lineTo(Math.cos(a+.3)*r*.2,Math.sin(a+.3)*r*.2)}c.closePath();c.fill();c.stroke();c.fillStyle="#1a0f08";c.beginPath();c.arc(0,0,r*.05,0,7);c.fill();c.restore();
+      c.save();c.translate(x+r*.52,y+r*.4);c.rotate(.6+Math.sin(beat)*.16);c.strokeStyle="#5d6470";c.lineWidth=3*u;c.lineCap="round";c.beginPath();c.moveTo(-r*.3,0);c.lineTo(r*.34,0);c.moveTo(r*.34,-r*.12);c.lineTo(r*.34,r*.12);c.stroke();c.restore();
+      // rubies
+      for(const [dx,dy] of [[0,0],[.95,.7],[.52,.4],[-1.05,-.6],[-.7,.95]]){c.fillStyle="#c9973a";c.beginPath();c.arc(x+dx*r,y+dy*r,r*.075,0,7);c.fill();c.fillStyle="#d81f4a";c.beginPath();c.arc(x+dx*r,y+dy*r,r*.048,0,7);c.fill();c.fillStyle="rgba(255,255,255,.7)";c.beginPath();c.arc(x+dx*r-r*.015,y+dy*r-r*.015,r*.014,0,7);c.fill()}
+      // hairspring
+      c.strokeStyle="rgba(60,90,160,.9)";c.lineWidth=1.3*u;c.beginPath();const turns=5.5,br=1+Math.sin(beat)*.06;for(let a=0;a<turns*Math.PI*2;a+=.2){const rr2=r*.09+a/(turns*Math.PI*2)*r*.5*br;c.lineTo(x+Math.cos(a+sw)*rr2,y+Math.sin(a+sw)*rr2)}c.stroke();
+      // balance wheel
+      c.save();c.translate(x,y);c.rotate(sw);c.strokeStyle="#e0b04a";c.lineWidth=r*.09;c.beginPath();c.arc(0,0,r*.78,0,7);c.stroke();c.strokeStyle="rgba(40,22,8,.75)";c.lineWidth=1;c.beginPath();c.arc(0,0,r*.825,0,7);c.stroke();c.beginPath();c.arc(0,0,r*.735,0,7);c.stroke();
+      c.strokeStyle="#e0b04a";c.lineWidth=r*.07;c.beginPath();c.moveTo(-r*.76,0);c.lineTo(r*.76,0);c.stroke();c.fillStyle="#fff0b0";for(let i=0;i<8;i++){const a=i*Math.PI/4+.39;c.beginPath();c.arc(Math.cos(a)*r*.78,Math.sin(a)*r*.78,r*.045,0,7);c.fill()}c.restore();
+      // the bridge over the balance, with its screw
+      c.strokeStyle="#c9ced6";c.lineWidth=r*.2;c.lineCap="round";c.beginPath();c.moveTo(x-r*1.05,y-r*.6);c.quadraticCurveTo(x-r*.5,y-r*.5,x,y);c.stroke();c.strokeStyle="rgba(30,34,40,.6)";c.lineWidth=1;c.beginPath();c.moveTo(x-r*1.05,y-r*.6);c.quadraticCurveTo(x-r*.5,y-r*.5,x,y);c.stroke();
+      c.fillStyle="#3d5fb0";c.beginPath();c.arc(x-r*.82,y-r*.56,r*.06,0,7);c.fill();c.strokeStyle="#16254a";c.lineWidth=1.2;c.beginPath();c.moveTo(x-r*.87,y-r*.56);c.lineTo(x-r*.77,y-r*.56);c.stroke();
+      c.fillStyle="#c9973a";c.beginPath();c.arc(x,y,r*.075,0,7);c.fill();c.fillStyle="#d81f4a";c.beginPath();c.arc(x,y,r*.048,0,7);c.fill()}
+    // gauge needles tremble
+    for(const g of this.gauges){const a=Math.PI*.8+(.55+.18*Math.sin(t*.7+g.ph)+.03*Math.sin(t*19+g.ph))*Math.PI*1.4;c.strokeStyle="#1a0f08";c.lineWidth=2*u;c.lineCap="round";c.beginPath();c.moveTo(g.x-Math.cos(a)*g.r*.16,g.y-Math.sin(a)*g.r*.16);c.lineTo(g.x+Math.cos(a)*g.r*.72,g.y+Math.sin(a)*g.r*.72);c.stroke();c.fillStyle="#7a5416";c.beginPath();c.arc(g.x,g.y,g.r*.1,0,7);c.fill();
+      c.fillStyle="rgba(255,255,255,.18)";c.beginPath();c.ellipse(g.x-g.r*.25,g.y-g.r*.35,g.r*.42,g.r*.2,-.6,0,7);c.fill()}
+    // lamps with glowing filaments
+    for(const b of this.bulbs){const sway=Math.sin(t*.9+b.ph)*.05,gl=.82+.12*Math.sin(t*7+b.ph)+.06*Math.sin(t*23+b.ph),bx=b.x+Math.sin(sway)*b.len,by=b.y+b.len+20*u;
+      const g=c.createRadialGradient(bx,by,2,bx,by,150*u);g.addColorStop(0,`rgba(255,190,90,${.36*gl})`);g.addColorStop(1,"rgba(255,190,90,0)");c.fillStyle=g;c.fillRect(bx-150*u,by-150*u,300*u,300*u);
+      c.fillStyle=`rgba(255,226,150,${.28*gl})`;c.strokeStyle="rgba(255,236,190,.55)";c.lineWidth=1.2;c.beginPath();c.moveTo(bx-5*u,by-14*u);c.bezierCurveTo(bx-18*u,by-4*u,bx-15*u,by+18*u,bx,by+19*u);c.bezierCurveTo(bx+15*u,by+18*u,bx+18*u,by-4*u,bx+5*u,by-14*u);c.closePath();c.fill();c.stroke();
+      c.strokeStyle=`rgba(255,${Math.round(190+50*gl)},110,${gl})`;c.lineWidth=1.8*u;c.beginPath();c.moveTo(bx-4*u,by-10*u);for(let k=0;k<=6;k++)c.lineTo(bx-5*u+k*1.7*u,by+(k%2?8:-2)*u);c.lineTo(bx+4*u,by-10*u);c.stroke()}
+    // steam from the valves
+    for(const v of this.vents){const on=Math.sin(t*.6+v.x)>.2;if(on&&this.puffs.length<46&&Math.random()<.5)this.puffs.push({x:v.x,y:v.y,vx:rr(18,46)*u,vy:rr(-34,-12)*u,r:rr(5,9)*u,l:1})}
+    this.puffs=this.puffs.filter(p=>(p.l-=dt*.5)>0);for(const p of this.puffs){p.x+=p.vx*dt;p.y+=p.vy*dt;p.r+=16*u*dt;c.fillStyle=`rgba(235,225,210,${p.l*.26})`;c.beginPath();c.arc(p.x,p.y,p.r,0,7);c.fill()}
+    // dust in the lamplight
+    for(let i=0;i<16;i++){const x=(i*197+t*7)%w,y=(i*131+t*4+Math.sin(t+i)*8)%h,a=.2+.2*Math.sin(t*1.3+i);c.fillStyle=`rgba(255,220,160,${a})`;c.beginPath();c.arc(x,y,1.3,0,7);c.fill()}
+  }};
 // ----- runner -----
 function stSize(){const c=ST.cv;if(!c)return;ST.dpr=Math.min(1.5,devicePixelRatio||1);ST.w=innerWidth;ST.h=innerHeight;c.width=Math.round(ST.w*ST.dpr);c.height=Math.round(ST.h*ST.dpr);ST.ctx.setTransform(ST.dpr,0,0,ST.dpr,0,0);if(ST.scene)ST.scene.init(ST.w,ST.h)}
 function stLoop(now){
@@ -6724,7 +6844,8 @@ const BG_TR={
   spooky:{n:"으스스한 왈츠",bpm:118,sw:.5,spb:6,ch:[[50,"m"],[50,"m"],[55,"m"],[57,"7"],[50,"m"],[58,"M"],[55,"m"],[57,"7"]],style:"waltz",lead:"ther",scale:[0,2,3,5,7,8,11],root:62},
   ocean:{n:"잔잔한 바다",bpm:62,sw:.5,spb:8,ch:[[53,"M7"],[57,"m7"],[50,"m7"],[48,"M7"]],style:"pad",lead:"bell",waves:1,scale:[0,2,4,7,9],root:60},
   cave:{n:"동굴의 울림",bpm:52,sw:.5,spb:8,ch:[[45,"m"],[45,"m"],[41,"M"],[43,"M"]],style:"drone",lead:"pluck",echo:1,scale:[0,3,5,7,10],root:57},
-  sakura:{n:"벚꽃 가락",bpm:78,sw:.5,spb:8,ch:[[50,"5"],[50,"5"],[57,"5"],[50,"5"]],style:"koto",lead:"koto",scale:[0,2,4,7,9],root:62}};
+  sakura:{n:"벚꽃 가락",bpm:78,sw:.5,spb:8,ch:[[50,"5"],[50,"5"],[57,"5"],[50,"5"]],style:"koto",lead:"koto",scale:[0,2,4,7,9],root:62},
+  steam:{n:"태엽 소리",bpm:60,sw:.5,spb:8,ch:[[50,"m"],[58,"M"],[53,"M"],[57,"7"]],style:"clock",lead:"bell",scale:[0,2,3,5,7,8,10],root:62}};
 const CHT={M:[0,4,7],m:[0,3,7],"7":[0,4,7,10],M7:[0,4,7,11],m7:[0,3,7,10],m6:[0,3,7,9],m7b5:[0,3,6,10],"5":[0,7,12]};
 const mtof=m=>440*Math.pow(2,(m-69)/12);
 function bgRand(){BG.seed=(BG.seed*1664525+1013904223)>>>0;return BG.seed/4294967296}
@@ -6798,6 +6919,13 @@ function bgStep(tr,i,t,sd){
     if(b===0)bgTone(t,root-12,sd*spb,"sine",.05,{a:.3,hold:1,dry:1});
     const pat=[1,0,1,1,0,1,0,1][b];if(pat&&bgRand()<.8)bgMel(tr,lead,t,beat*1.5,tones,.07,0);
     if(b===6&&bgRand()<.3){lead(t+sd*.33,BG.mel+2,beat,.04);lead(t+sd*.66,BG.mel,beat,.045)}
+  }else if(tr.style==="clock"){
+    // a clock: tick on the second, tock between; gears catching now and then; a low hum of the works; a music box over it
+    if(b%2===0){bgNoise(t,.02,.1,3500,9000);bgTone(t,98,.03,"square",.03,{dry:1})}else{bgNoise(t,.022,.06,1800,5000);bgTone(t,91,.03,"square",.02,{dry:1})}
+    if((b===3||b===7)&&bgRand()<.6)for(let k=0;k<6;k++)bgNoise(t+.06+k*.045,.012,.032,5000);
+    if(b===0){bgTone(t,root-24,sd*spb*1.02,"sawtooth",.028,{lp:180,a:.6,hold:1,dry:1});bgNoise(t,sd*spb,.011,200,700);if(bar%8===0)bgTone(t,root+12,2.6,"sine",.055)}
+    if(b%4===0)BGV.pluck(t,tones[(b/4+bar)%tones.length],beat*2,.03);
+    if(bgRand()<.45)bgMel(tr,lead,t,beat*2,tones,.045,12);
   }
 }
 // the melody wanders by steps along the track's scale, pulled back toward the middle and the chord
@@ -7063,7 +7191,7 @@ $("netErr").hidden=netReady();
 renderRooms();dirStart();
 // New-version notice: every few minutes, compare our version with the one now on the site.
 // (Reloading mid-game is safe: the page rejoins the table and keeps the scores.)
-const APP_VER="2026-12-02n";
+const APP_VER="2026-12-02o";
 // version.txt (a few bytes, written on every deploy) instead of downloading the whole page
 function checkVersion(){
   if(!/^https?:$/.test(location.protocol)||document.hidden)return;
