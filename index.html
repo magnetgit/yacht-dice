@@ -580,6 +580,10 @@ button.chip:hover{border-color:var(--accent)}
 .clba img{display:block;width:100%;height:auto}
 .clba .bal{position:absolute;left:6px;top:6px;font-size:11px;font-weight:800;padding:2px 8px;border-radius:999px;background:rgba(0,0,0,.6);color:#fff}
 .clba .bal.aft{background:#2f9e5b}
+[data-pcid]{cursor:pointer}[data-pcid]:hover{text-decoration:underline;text-underline-offset:3px}
+.botnote{margin:10px 0 0;padding:10px 12px;border:1px dashed var(--line2);border-radius:12px;background:var(--panel2);font-size:13px;display:flex;flex-wrap:wrap;align-items:center;gap:6px}
+.botnote span{padding:1px 8px;border-radius:999px;background:color-mix(in srgb,var(--brass) 18%,transparent);font-weight:700;font-size:12px}
+.botnote small{flex-basis:100%;color:var(--muted);font-size:12px;line-height:1.5}
 .botlv{font:inherit;font-size:13px;padding:5px 8px;border-radius:10px;border:1px solid var(--line2);background:var(--panel);color:inherit;cursor:pointer}
 #frBtn{position:fixed;right:14px;bottom:calc(14px + env(safe-area-inset-bottom));z-index:60;display:flex;align-items:center;gap:6px;border-radius:999px;padding:9px 14px;box-shadow:0 6px 18px rgba(0,0,0,.28)}
 #frBtn svg{width:18px;height:18px}
@@ -1210,6 +1214,8 @@ body:has(#chatBar:not([hidden])) #frPanel{bottom:calc(122px + env(safe-area-inse
       </div>
       <p id="lobbyMsg" class="note status" role="status"></p>
       <ul class="plist" id="plist"></ul>
+      <p class="botnote"><b>🤖 봇전 포인트</b> 혼자 봇과 해서 이기면 <span>쉬움 2P</span><span>보통 3P</span><span>어려움 5P</span>
+        <small>봇이 여럿이면 가장 센 봇 기준이고, 모든 봇을 이겨야 승리예요. 봇전 포인트는 하루 최대 20P(어려움이면 하루 4판)까지 쌓여요. 사람이 2명 이상이면 일반 대전 포인트가 쌓여요.</small></p>
       <div class="speclist" id="specList" hidden></div>
       <div class="actions">
         <button id="readyBtn" class="btn" type="button" hidden>준비</button>
@@ -1630,10 +1636,24 @@ ICE_SERVERS.push({urls:["turn:free.expressturn.com:3478","turn:free.expressturn.
 {const q=new URLSearchParams(location.search).get("turnonly");if(q==="xt"||q==="mt"){const keep=ICE_SERVERS.filter(x=>!x.username||(q==="xt")===/expressturn/.test(String(x.urls)));ICE_SERVERS.length=0;ICE_SERVERS.push(...keep)}}
 const PEER_OPTS={debug:0,config:Object.assign({iceServers:ICE_SERVERS},
   new URLSearchParams(location.search).has("relay")?{iceTransportPolicy:"relay"}:{})};
-const myCid=(()=>{
+/* Who I am at a table. A guest is this browser's own random id. Once logged in it is the account's
+   id instead, so the same account in another browser or phone (KakaoTalk's, Samsung Internet...) is the
+   same player: it takes over the seat and carries on, and the older screen steps out. */
+let myCid=(()=>{
   const q=new URLSearchParams(location.search).get("cid"); // test hook: two tabs in one browser
   if(q&&/^[a-z0-9]{8,40}$/.test(q))return q;
+  const ac=store.get("yd-acid");if(ac&&/^u[0-9a-f]{32}$/.test(ac))return ac;
   let c=store.get("yd-cid");if(!c||!/^[a-z0-9]{8,40}$/.test(c)){c=Array.from(crypto.getRandomValues(new Uint8Array(12)),b=>(b%36).toString(36)).join("");store.set("yd-cid",c)}return c})();
+let myJt=0,cidLater=false;
+function acctCidSync(){
+  if(new URLSearchParams(location.search).get("cid"))return;
+  const want=ACC.uid?"u"+String(ACC.uid).replace(/-/g,"").toLowerCase():store.get("yd-cid");
+  store.set("yd-acid",ACC.uid?want:"");
+  if(!want||want===myCid||!/^[a-z0-9]{8,40}$/.test(want))return;
+  if(mode){cidLater=true;return}   // at a table: switch once I leave it
+  cidLater=false;myCid=want;
+  if(typeof LC!=="undefined"&&LC.ch&&ACC.sb){try{ACC.sb.removeChannel(LC.ch)}catch(e){}LC.ch=null;LC.last="";lcStart()}
+}
 function netReady(){return typeof window.Peer==="function"}
 function openTable(c,asHost,pw,hostWait){
   pw=pw||"";
@@ -2151,6 +2171,8 @@ function syncMyBoard(){
   if(myBoard&&myBoard.gid===G.gid)cands.push(myBoard);
   try{const b=JSON.parse(store.get("yd-board-"+myCid)||"null");if(validBoard(b)&&b.gid===G.gid)cands.push(b)}catch(e){}
   for(const p of peers){const k=!p.sameTab&&p.presence&&p.presence.keep&&p.presence.keep[myCid];if(validBoard(k)&&k.gid===G.gid)cands.push(k)}
+  // my own account on the other device I just came from
+  for(const p of peers){const pr=!p.sameTab&&p.presence;if(pr&&pr.cid===myCid&&validBoard(pr.board)&&pr.board.gid===G.gid)cands.push(pr.board)}
   let best=null;for(const b of cands)if(!best||filled(b)>filled(best))best=b;
   if(best&&best===myBoard)return;
   if(!best){if(G.phase==="over")return;best=freshBoard(G.gid);diag("fresh",{gid:G.gid,had:myBoard?[myBoard.gid,filled(myBoard)]:null})}
@@ -2185,6 +2207,7 @@ function attach(t){
   T=t;
   T.onPeers(onPeers,onLost);
   T.presence({name:myName,ready:myReady,game:G,cid:myCid,board:myBoard,chat:chat.mine,spec:mySpec,uid:ACC.uid}).catch(()=>{});
+  T.presence({jt:myJt}).catch(()=>{});
   ttsAnnounce();
 }
 let tablePw="",newRoom=null,joining=false;
@@ -2237,7 +2260,7 @@ async function enterTable(c,isCreate,pwIn,restoreG,quick,spec){
   tablePw=pw;if(pw)store.set("yd-pw-"+c,pw);
   store.set("yd-last-"+myCid,JSON.stringify({code:c,at:Date.now()}));
   mySpec=!fresh&&!!spec;store.set("yd-spec-"+c,mySpec?"1":"");
-  diag("enter",{c,cr:!!isCreate,rs:restoreG?[restoreG.gid,restoreG.phase,restoreG.v]:null});seenCids=null;
+  diag("enter",{c,cr:!!isCreate,rs:restoreG?[restoreG.gid,restoreG.phase,restoreG.v]:null});seenCids=null;myJt=Date.now();
   seenV=restoreG&&+restoreG.v||0;
   mode="online";code=c;creating=fresh;G=restoreG||null;mePeer=null;peers=[];myReady=false;myBoard=null;
   boards.clear();lastK.clear();resetViews();chatReset(c);
@@ -2291,6 +2314,10 @@ async function onLost(err){
 }
 function onPeers(ch){
   peers=ch.peers.slice();
+  // my account came into this table from another browser/phone after me: that one carries on, I step out
+  if(myJt&&/^u[0-9a-f]{32}$/.test(myCid)&&peers.some(p=>!p.sameTab&&p.presence&&p.presence.cid===myCid&&typeof p.presence.jt==="number"&&p.presence.jt>myJt)){
+    diag("handover");leave();const m="같은 계정으로 다른 기기(브라우저)에서 이 방에 들어와서, 이 화면은 방에서 나왔어요.";$("homeMsg").textContent=m;toast(m);return;
+  }
   const mine=peers.find(p=>p.sameTab);if(mine)mePeer=mine.peer;
   let adopted=false;
   for(const p of peers){
@@ -2445,6 +2472,7 @@ function leave(){
   mode=null;G=null;code=null;mePeer=null;peers=[];myBoard=null;mySpec=false;boards.clear();lastK.clear();busy.clear();resetViews();
   try{history.replaceState(null,"",location.pathname+location.search)}catch(e){}
   render();
+  if(cidLater)acctCidSync();
 }
 
 /* ---------- board actions (each player only touches their own board) ---------- */
@@ -3297,7 +3325,7 @@ function paintView(v,p){
   v.el.classList.toggle("away",away);
   const lk=lookOfCid(p.cid);applyLook(v,lk);if(v.gx||v.el.classList.contains("ft-stars"))syncGalaxy(v);
   const isLead=leaders().has(p.cid);
-  const nameH=(isLead?FLAME:"")+nickHTML(p.name,lk)+medalOfCid(p.cid)+(isLead?FLAME:"");if(v.nameH!==nameH){v.nameH=nameH;v.name.innerHTML=nameH}
+  const nameH=(isLead?FLAME:"")+nickHTML(p.name,lk)+medalOfCid(p.cid)+(isLead?FLAME:"");if(v.name.dataset.pcid!==p.cid)v.name.dataset.pcid=p.cid;if(v.nameH!==nameH){v.nameH=nameH;v.name.innerHTML=nameH}
   const fin=done(b);
   const tagsH=(isLead?'<span class="tag lead1">현재 1등</span> ':"")+(meMode()&&p.cid===myCid?'<span class="tag">나</span> ':"")+(away?'<span class="tag bad">연결 끊김</span>':fin?'<span class="tag ok">완료</span>':"");if(v.tagsH!==tagsH){v.tagsH=tagsH;v.tags.innerHTML=tagsH}
   const filled=b?b.scores.filter(x=>x!==null).length:0;
@@ -3359,7 +3387,7 @@ function renderLobby(){
       li.innerHTML=`<span class="av" aria-hidden="true">🤖</span><b>${esc(p.name)}</b><span class="sp"></span>${amHost?`<select class="botlv" data-botlv="${p.cid}" aria-label="봇 난이도">${Object.entries(BOT_LV).map(([k,v])=>`<option value="${k}"${(p.lv||"normal")===k?" selected":""}>${v}</option>`).join("")}</select><button class="btn ghost small" type="button" data-botdel="${p.cid}">빼기</button>`:`<span class="tag ok">준비 완료</span>`}`;
       ul.appendChild(li);return;
     }
-    li.innerHTML=`<span class="av" aria-hidden="true">${esc([...p.name][0]||"?")}</span><b>${nickHTML(p.name,lookOfCid(p.cid))}${medalOfCid(p.cid)}</b>${titleHTML(lookOfCid(p.cid))}${p.cid===myCid?' <span class="tag">나</span>':""}<span class="sp"></span>${away?'<span class="tag bad">자리 비움</span> ':""}${p.cid===host?'<span class="tag host">방장</span>':(p.ready?'<span class="tag ok">준비 완료</span>':'<span class="tag">대기 중</span>')}`;
+    li.innerHTML=`<span class="av" aria-hidden="true">${esc([...p.name][0]||"?")}</span><b data-pcid="${esc(p.cid)}">${nickHTML(p.name,lookOfCid(p.cid))}${medalOfCid(p.cid)}</b>${titleHTML(lookOfCid(p.cid))}${p.cid===myCid?' <span class="tag">나</span>':""}<span class="sp"></span>${away?'<span class="tag bad">자리 비움</span> ':""}${p.cid===host?'<span class="tag host">방장</span>':(p.ready?'<span class="tag ok">준비 완료</span>':'<span class="tag">대기 중</span>')}`;
     if(amHost&&p.cid!==myCid){
       if(!away){const g=document.createElement("button");g.type="button";g.className="btn ghost small";g.textContent="방장 넘기기";g.onclick=()=>giveOwner(p.cid);li.appendChild(g)}
       const k=document.createElement("button");k.type="button";k.className="btn ghost small";k.textContent="내보내기";k.onclick=()=>kick(p.cid);li.appendChild(k);
@@ -3966,7 +3994,7 @@ function setAcct(sess){
   const su=sess&&sess.user,u=su&&!su.is_anonymous?su:null,uid=u?u.id:null;   // an anonymous session is only for voting
   ACC.username=u?((u.user_metadata&&u.user_metadata.username)||(u.email||"").split("@")[0]):null;
   if(uid===ACC.uid)return;
-  ACC.uid=uid;ACC.nickSent=null;setTimeout(checkAdmin,0);if(ACC.ready){setTimeout(checkBan,0);if(uid){setTimeout(()=>claimAch([]),1500);setTimeout(attendTick,1200)}}setTimeout(frLoad,uid?1600:0);
+  ACC.uid=uid;ACC.nickSent=null;acctCidSync();setTimeout(checkAdmin,0);if(ACC.ready){setTimeout(checkBan,0);if(uid){setTimeout(()=>claimAch([]),1500);setTimeout(attendTick,1200)}}setTimeout(frLoad,uid?1600:0);
   if(T)T.presence({uid}).catch(()=>{});
   try{render()}catch(e){}
 }
@@ -4801,6 +4829,11 @@ $("feedbackBtn").onclick=()=>openBoard("feedback");
    One line on the start screen shows the newest version ("2026.11.25 ver 1.6 업데이트 공지");
    clicking it lists what changed, newest first. Add an entry at the top for every release. */
 const CHANGELOG=[
+  {ver:"2.36",time:"10:38",date:"2026.12.02",items:[
+    "게임 중에도 대기실·게임판·채팅의 닉네임을 누르면 그 사람 프로필이 열려요. 거기서 바로 친구 추가를 할 수 있어요.",
+    "같은 계정이면 다른 브라우저나 폰(카카오톡 안, 삼성 인터넷 등)으로 들어와도 같은 사람으로 봐요. 하던 방에 들어오면 내 자리와 점수·손패를 그대로 이어받고, 먼저 있던 화면은 방에서 나가요. (로그인했을 때)",
+    "대기실에 봇전 포인트(이기면 쉬움 2P·보통 3P·어려움 5P, 하루 최대 20P)를 항상 보여 줘요.",
+  ]},
   {ver:"2.35",time:"10:12",date:"2026.12.02",items:[
     "봇전이 방 안으로 들어왔어요. 방을 만든 뒤 대기실에서 [🤖 봇 추가]를 누를 때마다 봇이 한 명씩 들어와요(8명까지). 봇마다 쉬움·보통·어려움을 고를 수 있어요.",
     "친구와 봇이 섞인 판도 할 수 있어요. 혼자 봇만 넣고 하면 봇전으로 마이페이지에 기록되고, 사람이 2명 이상이면 사람끼리의 순위만 전적에 남아요.",
@@ -5123,6 +5156,13 @@ $("joinCode").addEventListener("keydown",e=>{if(e.key==="Enter")$("joinBtn").cli
 $("nick").addEventListener("keydown",e=>{if(e.key==="Enter")$("createBtn").click()});
 $("readyBtn").onclick=()=>{myReady=!myReady;if(T)T.presence({ready:myReady}).catch(()=>{});renderLobby()};
 $("addBotBtn").onclick=addBot;
+// a player's name in a room (waiting room, table, chat): open their profile, where 친구 추가 is
+document.addEventListener("click",e=>{
+  const el=e.target.closest("[data-pcid]");if(!el||e.target.closest("button,a,select,input"))return;
+  const cid=el.dataset.pcid;if(!cid||botSeat(cid))return;
+  const u=cid===myCid?ACC.uid:uidOf(cid);
+  if(isUUID(u))openProfile(u);else toast(cid===myCid?"로그인하면 마이페이지가 생겨요.":"로그인하지 않은 손님이라 프로필이 없어요.");
+});
 $("plist").addEventListener("change",e=>{const s=e.target.closest("[data-botlv]");if(s)setBotLv(s.dataset.botlv,s.value)});
 $("plist").addEventListener("click",e=>{const b=e.target.closest("[data-botdel]");if(b)removeBot(b.dataset.botdel)});
 $("startBtn").onclick=()=>{
@@ -5186,7 +5226,7 @@ function renderPeople(players,specs){
     if(isPlayer&&p.away)tags+='<span class="tag bad">연결 끊김</span>';
     else if(isPlayer&&lobby&&p.cid!==own){const gp=G.players.find(x=>x.cid===p.cid);tags+=gp&&gp.ready?'<span class="tag ok">준비 완료</span>':'<span class="tag">대기 중</span>'}
     const kb=(p.cid!==myCid?`<button class="btn ghost small repb" type="button" data-rep="${esc(p.cid)}">신고</button>`:"")+(canKick&&p.cid!==myCid?`<button class="btn ghost small" type="button" data-kick="${esc(p.cid)}">내보내기</button>`:"");
-    return `<li class="${isPlayer&&p.away?"away":""}"><span class="av" aria-hidden="true">${esc([...p.name][0]||"?")}</span><b>${nickHTML(p.name,lookOfCid(p.cid))}${medalOfCid(p.cid)}</b>${titleHTML(lookOfCid(p.cid))}${tags}<span class="sp" style="flex:1"></span>${kb}</li>`;
+    return `<li class="${isPlayer&&p.away?"away":""}"><span class="av" aria-hidden="true">${esc([...p.name][0]||"?")}</span><b data-pcid="${esc(p.cid)}">${nickHTML(p.name,lookOfCid(p.cid))}${medalOfCid(p.cid)}</b>${titleHTML(lookOfCid(p.cid))}${tags}<span class="sp" style="flex:1"></span>${kb}</li>`;
   };
   const html=`<h3>플레이어 ${players.length}명</h3><ul class="pplist">${players.map(p=>item(p,true)).join("")}</ul>`
     +`<h3>관전 ${specs.length}명</h3><ul class="pplist">${specs.length?specs.map(p=>item(p,false)).join(""):'<li class="empty">관전하는 사람이 없어요.</li>'}</ul>`;
@@ -5772,7 +5812,7 @@ function chatSend(){
 function chatFloat(m){
   const feed=$("chatFeed");
   const d=document.createElement("div");d.className="cbub"+(m.cid===myCid?" mine":"");
-  const b=document.createElement("b");b.innerHTML=nickHTML(m.name||"손님",lookOfCid(m.cid));d.appendChild(b);if(stkOf(m.x)){d.classList.add("hasstk");d.insertAdjacentHTML("beforeend",msgHTML(m.x))}else d.appendChild(document.createTextNode(m.x));
+  const b=document.createElement("b");b.dataset.pcid=m.cid;b.innerHTML=nickHTML(m.name||"손님",lookOfCid(m.cid));d.appendChild(b);if(stkOf(m.x)){d.classList.add("hasstk");d.insertAdjacentHTML("beforeend",msgHTML(m.x))}else d.appendChild(document.createTextNode(m.x));
   feed.appendChild(d);
   while(feed.children.length>6)feed.firstChild.remove();
   setTimeout(()=>{d.classList.add("out");setTimeout(()=>d.remove(),650)},8000);
@@ -5783,7 +5823,7 @@ function chatRenderHist(){
   for(const m of chat.log){
     const li=document.createElement("li");if(m.cid===myCid)li.className="mine";
     const meta=document.createElement("div");meta.className="meta";
-    const b=document.createElement("b");b.innerHTML=nickHTML(m.name||"손님",lookOfCid(m.cid));
+    const b=document.createElement("b");b.dataset.pcid=m.cid;b.innerHTML=nickHTML(m.name||"손님",lookOfCid(m.cid));
     const tm=document.createElement("span");const dt=new Date(m.t);tm.textContent=String(dt.getHours()).padStart(2,"0")+":"+String(dt.getMinutes()).padStart(2,"0");
     meta.append(b,tm);
     const tx=document.createElement("div");tx.className="txt";if(stkOf(m.x))tx.innerHTML=msgHTML(m.x);else tx.textContent=m.x;
@@ -5847,7 +5887,7 @@ $("netErr").hidden=netReady();
 renderRooms();dirStart();
 // New-version notice: every few minutes, compare our version with the one now on the site.
 // (Reloading mid-game is safe: the page rejoins the table and keeps the scores.)
-const APP_VER="2026-12-02c";
+const APP_VER="2026-12-02d";
 // version.txt (a few bytes, written on every deploy) instead of downloading the whole page
 function checkVersion(){
   if(!/^https?:$/.test(location.protocol)||document.hidden)return;
