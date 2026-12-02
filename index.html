@@ -309,7 +309,9 @@ details.rules-d[open] summary::before{transform:rotate(45deg)}
   .pboard.me,.pboard.big{--d:clamp(28px,9.5cqi,50px)}
 }
 .phead{display:flex;align-items:center;gap:8px;flex-wrap:wrap;padding:0 2px}
-.pfoot{display:flex;align-items:center;justify-content:center;gap:8px;flex-wrap:wrap;text-align:center;padding-top:8px;border-top:1px solid var(--line)}
+.pboard,.tray,.die,.dslot,.hold,.card,.hand,canvas,.sheet,.pot,.seat,.opp,.chip,.btn{-webkit-user-drag:none;user-select:none;-webkit-user-select:none}
+.pfoot{display:flex;flex-direction:column;align-items:center;justify-content:center;gap:4px;text-align:center;padding-top:8px;border-top:1px solid var(--line)}
+.ptags{display:flex;flex-wrap:wrap;gap:4px;justify-content:center;align-items:center;min-height:22px}
 .pname{font-family:var(--f-display);font-size:17px;line-height:1.2;overflow-wrap:anywhere}
 .pboard.me .pname,.pboard.big .pname{font-size:24px}
 .ptot{margin-left:auto;font-family:var(--f-num);font-weight:600;font-size:15px;padding:1px 9px;border-radius:999px;background:var(--panel2);border:1px solid var(--line)}
@@ -372,8 +374,10 @@ details.rules-d[open] summary::before{transform:rotate(45deg)}
 table.sheet{width:100%;table-layout:fixed;border-collapse:separate;border-spacing:0;font-size:14px;font-variant-numeric:tabular-nums}
 .sheet thead th:first-child{width:8.4em}
 /* names are never cut to "…": they wrap, and name effects give up their side room here */
-.sheet thead th{max-width:none;overflow:visible;text-overflow:clip;white-space:normal;overflow-wrap:anywhere;line-height:1.3;padding-left:2px;padding-right:2px}
-.sheet thead th .nk{margin:0!important;padding:0 .1em!important}.sheet thead th .nk::before,.sheet thead th .nk::after{display:none}.sheet thead th .tag{white-space:nowrap}
+table.sheet thead th{max-width:none;overflow:visible;text-overflow:clip;white-space:normal;overflow-wrap:anywhere;line-height:1.3;padding-left:2px;padding-right:2px;vertical-align:bottom}
+table.sheet thead th .nk{margin:0!important;padding:0 .1em!important}table.sheet thead th .nk::before,table.sheet thead th .nk::after{display:none}table.sheet thead th .tag{white-space:nowrap;padding:0 5px;font-size:11px;margin:0}table.sheet thead th .tag.hold{visibility:hidden}
+/* rows keep one height whether or not a cell shows a button or a preview number (they used to grow and shrink as others rolled) */
+table.sheet tbody tr:not(.sub):not(.total) td{height:30px}
 /* the category column must not spill over the first player's cells (its text used to cover them and take their clicks) */
 .sheet td:first-child,.sheet th:first-child{overflow:hidden}.sheet .cat,.sheet .cat small{overflow:hidden;text-overflow:ellipsis;white-space:nowrap;max-width:100%}
 .sheet th,.sheet td{padding:5px 6px;border-bottom:1px solid var(--line);text-align:center;white-space:nowrap}
@@ -1203,6 +1207,7 @@ body:has(#chatBar:not([hidden])) #frPanel{bottom:calc(122px + env(safe-area-inse
   .sheet .cat small{display:none}
   .sheet th,.sheet td{padding:2px 5px;font-size:13px}
   .sheet .pot{padding:0 7px;line-height:1.45;min-width:40px}
+  table.sheet tbody tr:not(.sub):not(.total) td{height:26px}
   .sheet tr.total td{font-size:15px;padding-top:6px}
   .standings{margin-top:6px;padding-top:6px;font-size:12px}
   .banner{padding:8px 12px}
@@ -3541,9 +3546,9 @@ function paintView(v,p){
   v.el.classList.toggle("away",away);
   const lk=lookOfCid(p.cid);applyLook(v,lk);if(v.gx||v.el.classList.contains("ft-stars"))syncGalaxy(v);
   const isLead=leaders().has(p.cid);
-  const nameH=(isLead?FLAME:"")+nickHTML(p.name,lk)+medalOfCid(p.cid)+(isLead?FLAME:"");if(v.name.dataset.pcid!==p.cid)v.name.dataset.pcid=p.cid;if(v.nameH!==nameH){v.nameH=nameH;v.name.innerHTML=nameH}
+  const nameH=nickHTML(p.name,lk)+medalOfCid(p.cid);if(v.name.dataset.pcid!==p.cid)v.name.dataset.pcid=p.cid;if(v.nameH!==nameH){v.nameH=nameH;v.name.innerHTML=nameH}
   const fin=done(b);
-  const tagsH=(isLead?'<span class="tag lead1">현재 1등</span> ':"")+(meMode()&&p.cid===myCid?'<span class="tag">나</span> ':"")+(away?'<span class="tag bad">연결 끊김</span>':fin?'<span class="tag ok">완료</span>':"");if(v.tagsH!==tagsH){v.tagsH=tagsH;v.tags.innerHTML=tagsH}
+  const tagsH=(isLead?'<span class="tag lead1">'+FLAME+'1등</span> ':"")+(meMode()&&p.cid===myCid?'<span class="tag">나</span> ':"")+(away?'<span class="tag bad">연결 끊김</span>':fin?'<span class="tag ok">완료</span>':"");if(v.tagsH!==tagsH){v.tagsH=tagsH;v.tags.innerHTML=tagsH}
   const filled=b?b.scores.filter(x=>x!==null).length:0;
   v.round.textContent=fin?"":`${Math.min(filled+1,12)}/12`;
   v.tot.textContent=b?totals(b.scores).total:0;
@@ -3680,7 +3685,7 @@ function renderSheet(){
   const ps=meMode()&&G.players.some(p=>p.cid===myCid)?[G.players.find(p=>p.cid===myCid)].concat(G.players.filter(p=>p.cid!==myCid)):G.players,lead=leaders();
   let h="<thead><tr><th>항목</th>";
   const goneSet=new Set(isOver()?G.final.filter(f=>f.away).map(f=>f.cid):[]);
-  ps.forEach(p=>h+=`<th class="${meMode()&&p.cid===myCid?"mine":""}" title="${esc(p.name)}">${nickHTML(p.name,lookOfCid(p.cid))}${lead.has(p.cid)?'<br><span class="tag lead1">'+FLAME+'1등</span>':""}${goneSet.has(p.cid)?'<br><span class="tag bad">접속 끊김</span>':""}</th>`);
+  ps.forEach(p=>h+=`<th class="${meMode()&&p.cid===myCid?"mine":""}" title="${esc(p.name)}">${nickHTML(p.name,lookOfCid(p.cid))}<br>${goneSet.has(p.cid)?'<span class="tag bad">끊김</span>':lead.has(p.cid)?'<span class="tag lead1">'+FLAME+'1등</span>':'<span class="tag hold" aria-hidden="true">&nbsp;</span>'}</th>`);
   h+="</tr></thead><tbody>";
   const bs=ps.map(p=>boardOf(p.cid));
   const row=c=>{
@@ -5088,6 +5093,12 @@ $("feedbackBtn").onclick=()=>openBoard("feedback");
    One line on the start screen shows the newest version ("2026.11.25 ver 1.6 업데이트 공지");
    clicking it lists what changed, newest first. Add an entry at the top for every release. */
 const CHANGELOG=[
+  {ver:"2.55",time:"01:10",date:"2026.12.03",items:[
+    "PC에서 주사위나 카드를 누르다가 끌려서 브라우저 검색창으로 넘어가던 것을 막았어요. 게임 화면의 그림은 끌어다 놓기와 글자 선택이 되지 않아요.",
+    "게임 중에는 '새 버전이 있어요' 알림을 미뤘다가 판이 끝나면 보여줘요. 알림이 뜨면서 화면이 밀리던 것을 막기 위해서예요.",
+    "휴대폰에서 점수표가 움직이던 문제를 고쳤어요. 다른 사람이 굴릴 때 줄 높이가 바뀌던 것, 1등 표시가 붙으면 머리줄이 커지던 것, 1등인 사람의 판이 커지며 아래를 밀던 것을 모두 고정했어요.",
+    "1등 표시는 이름 아래 '🔥1등' 자리에 나오고, 그 자리는 항상 비워 둬서 순위가 바뀌어도 판 크기가 그대로예요.",
+  ]},
   {ver:"2.54",time:"00:10",date:"2026.12.03",items:[
     "이모티콘 2개가 늘었어요: 신고합니다!, 너 수상해…",
   ]},
@@ -7648,7 +7659,7 @@ $("netErr").hidden=netReady();
 renderRooms();dirStart();
 // New-version notice: every few minutes, compare our version with the one now on the site.
 // (Reloading mid-game is safe: the page rejoins the table and keeps the scores.)
-const APP_VER="2026-12-02w";
+const APP_VER="2026-12-02x";
 // version.txt (a few bytes, written on every deploy) instead of downloading the whole page
 function checkVersion(){
   if(!/^https?:$/.test(location.protocol)||document.hidden)return;
@@ -7657,8 +7668,12 @@ function checkVersion(){
   }).catch(()=>{});
 }
 document.addEventListener("visibilitychange",()=>{if(!document.hidden)checkVersion()});
+document.addEventListener("dragstart",e=>{const t=e.target;if(!(t&&t.closest&&t.closest("input,textarea,[contenteditable]")))e.preventDefault()});
+let updWait=0;
 function showUpdate(){
   if($("updBar"))return;
+  // not in the middle of a game: the strip pushes the whole page down, and the table under the finger with it
+  if(typeof G!=="undefined"&&G&&G.phase==="play"&&mode){clearTimeout(updWait);updWait=setTimeout(showUpdate,8000);return}
   const d=document.createElement("div");d.id="updBar";d.className="updbar";d.setAttribute("role","status");
   d.innerHTML='<span>새 버전이 있어요</span><button class="btn small" type="button">새로고침</button>';
   d.querySelector("button").onclick=()=>location.reload();$("app").prepend(d);
