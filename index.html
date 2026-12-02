@@ -629,6 +629,13 @@ body:has(#chatBar:not([hidden])) #frPanel{bottom:calc(122px + env(safe-area-inse
 #frPop{position:fixed;left:50%;top:calc(14px + env(safe-area-inset-top));transform:translateX(-50%);z-index:90;display:flex;align-items:center;gap:8px;flex-wrap:wrap;justify-content:center;max-width:calc(100vw - 24px);padding:10px 14px;border-radius:14px;background:var(--panel);border:1px solid var(--brass);box-shadow:0 10px 30px rgba(0,0,0,.35);animation:frIn .3s ease-out}
 #frPop.out{opacity:0;transition:opacity .45s}
 @keyframes frIn{from{transform:translate(-50%,-20px);opacity:0}}
+.bgmpop{position:fixed;z-index:85;display:flex;flex-direction:column;gap:9px;padding:12px;background:var(--panel);color:var(--ink);border:1px solid var(--line2);border-radius:14px;box-shadow:0 10px 30px rgba(0,0,0,.35);font-size:13.5px}
+.bgmpop[hidden]{display:none}
+.bgmrow{display:flex;align-items:center;justify-content:space-between;gap:10px}
+.bgmrow.pick #bgmName{flex:1;min-width:0;text-align:center;font-weight:700;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+.bgmrow .vol,.bgmrow .vol:is(*){display:block;width:130px;flex:none}
+.bgmnote{margin:0;font-size:12px;line-height:1.45;opacity:.75}
+.bgmpop button:disabled{opacity:.35;cursor:not-allowed}
 .stkbtn{min-width:38px;padding-left:8px;padding-right:8px;font-size:17px;line-height:1}
 .stkpop{position:fixed;z-index:80;display:grid;grid-template-columns:repeat(4,1fr);gap:4px;max-height:min(330px,60vh);overflow:auto;padding:8px;background:var(--panel);border:1px solid var(--line2);border-radius:14px;box-shadow:0 10px 30px rgba(0,0,0,.35)}
 .stkpop button{all:unset;cursor:pointer;border-radius:10px;padding:2px;display:grid;place-items:center}
@@ -2096,6 +2103,7 @@ function validG(g){
     if(g.lock!==undefined&&typeof g.lock!=="boolean")return false;
     if(g.pub!==undefined&&typeof g.pub!=="boolean")return false;
     if(g.owner!==undefined&&(typeof g.owner!=="string"||g.owner.length>40))return false;
+    if(g.bgm!==undefined&&(typeof g.bgm!=="string"||g.bgm.length>12))return false;
     if(g.closed!==undefined&&typeof g.closed!=="boolean")return false;
     if(g.lid!==undefined&&(typeof g.lid!=="string"||!/^[a-z0-9]{6,20}$/.test(g.lid)))return false;
     if(g.banned!==undefined&&(!Array.isArray(g.banned)||g.banned.length>50||!g.banned.every(c=>typeof c==="string"&&c.length<=40)))return false;
@@ -2215,7 +2223,7 @@ function maybeFinish(){
 let seenV=0;
 function commitG(ng){
   // room settings ride along on every version unless explicitly changed
-  if(G)for(const k of ["title","lock","pub","banned","lid","owner"])if(ng[k]===undefined&&G[k]!==undefined)ng[k]=G[k];
+  if(G)for(const k of ["title","lock","pub","banned","lid","owner","bgm"])if(ng[k]===undefined&&G[k]!==undefined)ng[k]=G[k];
   ng.v=Math.max(G?G.v:0,mode==="online"?seenV:0)+1;seenV=ng.v;ng.w=mePeer||"local";diag("commit",[ng.phase,ng.gid,ng.v,(ng.players||[]).length]);G=ng;
   if(mode==="online"&&T)T.presence({game:G}).catch(()=>{});
   syncMyBoard();render();
@@ -4927,6 +4935,10 @@ $("feedbackBtn").onclick=()=>openBoard("feedback");
    One line on the start screen shows the newest version ("2026.11.25 ver 1.6 업데이트 공지");
    clicking it lists what changed, newest first. Add an entry at the top for every release. */
 const CHANGELOG=[
+  {ver:"2.44",time:"14:40",date:"2026.12.02",items:[
+    "위쪽 ♪ 버튼을 누르면 배경 음악 창이 열려요. 켜기/끄기, 곡 넘김(◀ ▶), BGM 음량과 효과음 음량을 따로 조절할 수 있어요. 음량은 각자 자기 화면에만 적용돼요.",
+    "방에서는 방장이 고른 곡이 모두에게 나와요. 방장이 가진 곡 중에서 ◀ ▶로 고르고, 다른 사람 화면에서는 곡 넘김 버튼이 꺼져 있어요. 방장이 곡을 정하지 않으면 각자 고른 곡이 나와요.",
+  ]},
   {ver:"2.43",time:"14:05",date:"2026.12.02",items:[
     "방에 들어갔는데 '테이블에 연결됐지만 게임 정보를 아직 받지 못했어요'만 뜨고 멈추던 문제를 고쳤어요. 방장의 인터넷이 잠깐 끊겼다 다시 붙으면 방 정보가 비워진 채로 전달되던 것이 원인이었어요. (방장 화면이 새 버전이어야 해요. 방장이 새로고침하면 바로 적용돼요.)",
     "게임 시작·다시 하기 버튼이 엉뚱한 상태에서 눌려 진행 중인 판을 덮어쓰지 않도록 안전장치를 넣었어요.",
@@ -6116,9 +6128,9 @@ try{matchMedia("(prefers-color-scheme: dark)").addEventListener("change",()=>{if
 /* ---------- BGM ----------
    Every tune is played live by the browser (WebAudio): a small sequencer with a few synth voices, and
    each track is a chord loop plus rules for bass, comping, drums and a wandering melody. Nothing is
-   recorded or sampled, so there is nothing to license. It goes through the game's own volume, stops
+   recorded or sampled, so there is nothing to license. It has its own volume (apart from effects), stops
    while the tab is hidden, and only starts after the first tap (browsers require that). */
-const BG={on:store.get("yd-bgm")==="on",pick:store.get("yd-bgmpick")||"auto",key:"",tr:null,timer:0,next:0,step:0,out:null,dly:null,seed:1,mel:60,owned:new Set()};
+const BG={vol:(()=>{const v=store.get("yd-bgmvol"),n=v===null?70:+v;return Math.min(100,Math.max(0,isFinite(n)?n:70))/100})(),on:store.get("yd-bgm")==="on",pick:store.get("yd-bgmpick")||"auto",key:"",tr:null,timer:0,next:0,step:0,out:null,dly:null,seed:1,mel:60,owned:new Set()};
 const BG_TR={
   jazz:{n:"라운지 재즈",bpm:116,sw:.64,spb:8,ch:[[50,"m7"],[55,"7"],[48,"M7"],[57,"7"],[50,"m7"],[55,"7"],[52,"m7"],[57,"7"]],style:"swing",lead:"vibe",scale:[0,2,4,5,7,9,11],root:48},
   casino:{n:"카지노 스윙",bpm:138,sw:.66,spb:8,ch:[[48,"m6"],[48,"m6"],[53,"m7"],[55,"7"],[48,"m6"],[56,"M7"],[50,"m7b5"],[55,"7"]],style:"swing",lead:"vibe",busy:1,scale:[0,2,3,5,7,8,10],root:48},
@@ -6224,7 +6236,7 @@ function bgTick(){
 function bgStop(){clearInterval(BG.timer);BG.timer=0;if(BG.out&&S.ctx){try{BG.out.gain.cancelScheduledValues(S.ctx.currentTime);BG.out.gain.setTargetAtTime(.0001,S.ctx.currentTime,.15)}catch(e){}}}
 function bgStart(key){
   const tr=BG_TR[key];if(!tr||!S.ctx||S.ctx.state!=="running")return;
-  if(!BG.out){const c=S.ctx;BG.out=c.createGain();BG.out.gain.value=.0001;BG.out.connect(S.master);
+  if(!BG.out){const c=S.ctx;BG.out=c.createGain();BG.out.gain.value=.0001;BG.bus=c.createGain();BG.bus.gain.value=BG.vol;BG.bus.connect(c.destination);BG.out.connect(BG.bus);
     BG.send=c.createGain();BG.send.gain.value=.35;const d=c.createDelay(1);d.delayTime.value=.33;const fb=c.createGain();fb.gain.value=.38;const lp=c.createBiquadFilter();lp.type="lowpass";lp.frequency.value=2200;
     BG.send.connect(d);d.connect(lp);lp.connect(fb);fb.connect(d);lp.connect(BG.out);BG.fb=fb}
   BG.fb.gain.value=tr.echo?.6:.32;
@@ -6232,19 +6244,78 @@ function bgStart(key){
   BG.out.gain.cancelScheduledValues(S.ctx.currentTime);BG.out.gain.setTargetAtTime(.9,S.ctx.currentTime,.4);
   clearInterval(BG.timer);BG.timer=setInterval(bgTick,110);bgTick();
 }
-// which track should be playing now
+// which track should be playing now: in a room the one its 방장 chose (for everyone), otherwise my own choice
+function bgRoom(){return typeof mode!=="undefined"&&mode==="online"&&typeof G!=="undefined"&&G?G:null}
 function bgWant(){
+  const g=bgRoom();if(g&&typeof g.bgm==="string"&&BG_TR[g.bgm])return g.bgm;
   if(BG.pick!=="auto"&&BG_TR[BG.pick])return BG.pick;
   const th=typeof SITE_TH!=="undefined"&&typeof ST!=="undefined"&&SITE_TH[ST.key];return th&&th.bgm&&BG_TR[th.bgm]?th.bgm:"jazz";
 }
 function bgmRefresh(){
   const b=$("bgmBtn");if(b){b.setAttribute("aria-pressed",BG.on?"true":"false");b.title=BG.on?`배경 음악 켜짐 · ${BG_TR[bgWant()].n}`:"배경 음악 꺼짐";b.classList.toggle("off",!BG.on)}
+  bgmPopPaint();
   const can=BG.on&&S.on&&S.ctx&&S.ctx.state==="running"&&!document.hidden,want=bgWant();
   if(!can){if(BG.timer)bgStop();return}
   if(!BG.timer||BG.key!==want)bgStart(want);
 }
 function bgmToggle(){BG.on=!BG.on;store.set("yd-bgm",BG.on?"on":"off");if(BG.on)unlock();bgmRefresh();toast(BG.on?`♪ ${BG_TR[bgWant()].n}`:"배경 음악을 껐어요.")}
 function bgmPick(k){BG.pick=k&&BG_TR[k]?k:"auto";store.set("yd-bgmpick",BG.pick);bgmRefresh()}
+// the music has its own volume (each person's own; the sound slider is for effects and voices)
+function bgmVol(v){BG.vol=Math.min(1,Math.max(0,v));store.set("yd-bgmvol",String(Math.round(BG.vol*100)));if(BG.bus&&S.ctx)try{BG.bus.gain.setTargetAtTime(BG.vol,S.ctx.currentTime,.03)}catch(e){}}
+// the tracks I may choose from: the free one and those I bought
+async function bgmLoadOwned(){
+  if(typeof ACC==="undefined"||!ACC.sb||!ACC.uid){BG.owned=new Set();BG.ownedFor="";return}
+  if(BG.ownedFor===ACC.uid&&Date.now()-(BG.ownedAt||0)<60000)return;
+  try{const {data,error}=await ACC.sb.from("owned").select("item_id");if(error)return;
+    BG.owned=new Set((data||[]).map(r=>String(r.item_id)).filter(x=>/^bg_/.test(x)).map(x=>x.slice(3)).filter(k=>BG_TR[k]));BG.ownedFor=ACC.uid;BG.ownedAt=Date.now()}catch(e){}
+}
+function bgmList(){return[""].concat(Object.keys(BG_TR).filter(k=>k==="jazz"||BG.owned.has(k)))}
+// ◀ ▶ : in a room only its 방장 changes the track (for everyone); outside a room it is my own track
+function bgmStep(d){
+  const g=bgRoom(),list=bgmList();
+  if(g){
+    if(!isOwner()){toast("방에서는 방장만 곡을 바꿀 수 있어요.");return}
+    const cur=typeof g.bgm==="string"&&BG_TR[g.bgm]?g.bgm:"",i=Math.max(0,list.indexOf(cur)),k=list[(i+d+list.length)%list.length];
+    const ng=clone(G);ng.bgm=k;commitG(ng);
+    toast(k?`♪ 방 BGM: ${BG_TR[k].n}`:"방 BGM을 풀었어요. 각자 고른 곡이 나와요.");
+  }else{
+    const cur=BG.pick!=="auto"&&BG_TR[BG.pick]?BG.pick:"",i=Math.max(0,list.indexOf(cur)),k=list[(i+d+list.length)%list.length];
+    bgmPick(k||"auto");
+  }
+  if(!BG.on)bgmToggle();else bgmRefresh();
+}
+function bgmPopPaint(){
+  const p=$("bgmPop");if(!p||p.hidden)return;
+  const g=bgRoom(),own=!g||isOwner(),roomOn=!!(g&&typeof g.bgm==="string"&&BG_TR[g.bgm]),mineAuto=!g&&(BG.pick==="auto"||!BG_TR[BG.pick]);
+  $("bgmOn").textContent=BG.on?"♪ 켜짐":"꺼짐";$("bgmOn").setAttribute("aria-pressed",BG.on?"true":"false");$("bgmOn").classList.toggle("ghost",!BG.on);
+  $("bgmName").textContent=BG_TR[bgWant()].n+(g&&!roomOn?" (각자 설정)":mineAuto?" (테마에 맞춤)":"");
+  $("bgmPrev").disabled=$("bgmNext").disabled=!own;
+  $("bgmNote").textContent=g?(own?"방장이 고른 곡이 방의 모두에게 나와요. 내가 가진 곡 중에서 고를 수 있어요.":roomOn?"이 방의 곡은 방장이 골랐어요. 음량은 각자 조절해요.":"방장이 곡을 정하지 않아서 각자 고른 곡이 나와요."):"내가 가진 곡 중에서 골라요. 상점에서 곡을 더 살 수 있어요.";
+  const bv=$("bgmVolR"),sv=$("sfxVolR");if(document.activeElement!==bv){bv.value=Math.round(BG.vol*100);bv.style.setProperty("--p",bv.value+"%")}
+  if(document.activeElement!==sv){sv.value=Math.round(S.vol*100);sv.style.setProperty("--p",sv.value+"%")}
+}
+function bgmPopOpen(){
+  let p=$("bgmPop");
+  if(!p){
+    p=document.createElement("div");p.id="bgmPop";p.className="bgmpop";p.hidden=true;p.setAttribute("role","dialog");p.setAttribute("aria-label","배경 음악");
+    p.innerHTML=`<div class="bgmrow"><b>배경 음악</b><button id="bgmOn" class="btn small" type="button"></button></div>
+      <div class="bgmrow pick"><button id="bgmPrev" class="btn ghost small" type="button" aria-label="이전 곡">◀</button><span id="bgmName" aria-live="polite"></span><button id="bgmNext" class="btn ghost small" type="button" aria-label="다음 곡">▶</button></div>
+      <p id="bgmNote" class="bgmnote"></p>
+      <label class="bgmrow"><span>BGM 음량</span><input id="bgmVolR" class="vol" type="range" min="0" max="100" step="5" aria-label="BGM 음량"></label>
+      <label class="bgmrow"><span>효과음 음량</span><input id="sfxVolR" class="vol" type="range" min="0" max="100" step="5" aria-label="효과음 음량"></label>`;
+    document.body.appendChild(p);
+    $("bgmOn").onclick=bgmToggle;$("bgmPrev").onclick=()=>bgmStep(-1);$("bgmNext").onclick=()=>bgmStep(1);
+    $("bgmVolR").oninput=e=>{bgmVol(e.target.value/100);e.target.style.setProperty("--p",e.target.value+"%")};
+    $("sfxVolR").oninput=e=>{setVol(e.target.value/100);e.target.style.setProperty("--p",e.target.value+"%")};
+    document.addEventListener("pointerdown",e=>{if(!p.hidden&&!p.contains(e.target)&&!e.target.closest("#bgmBtn"))p.hidden=true},true);
+    document.addEventListener("keydown",e=>{if(e.key==="Escape")p.hidden=true});
+    window.addEventListener("resize",()=>{p.hidden=true});
+  }
+  if(!p.hidden){p.hidden=true;return}
+  const r=$("bgmBtn").getBoundingClientRect(),w=Math.min(270,innerWidth-16);
+  p.style.width=w+"px";p.style.left=Math.max(8,Math.min(innerWidth-w-8,r.right-w))+"px";p.style.top=(r.bottom+8)+"px";
+  p.hidden=false;bgmPopPaint();bgmLoadOwned().then(bgmPopPaint);
+}
 document.addEventListener("visibilitychange",bgmRefresh);
 for(const ev of ["pointerdown","keydown"])document.addEventListener(ev,()=>setTimeout(bgmRefresh,250),true);
 setInterval(bgmRefresh,4000);   // follows the sound switch and the theme
@@ -6252,7 +6323,7 @@ setInterval(bgmRefresh,4000);   // follows the sound switch and the theme
   const bar=document.querySelector(".soundbar");if(!bar)return;
   const b=document.createElement("button");b.id="bgmBtn";b.type="button";b.className="btn ghost small vbtn";b.setAttribute("aria-label","배경 음악");
   b.innerHTML='<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M9 18V6l10-2v12"/><circle cx="6.5" cy="18" r="2.5"/><circle cx="16.5" cy="16" r="2.5"/></svg>';
-  b.onclick=bgmToggle;bar.insertBefore(b,$("themeBtn")||null);bgmRefresh();
+  b.onclick=bgmPopOpen;b.setAttribute("aria-haspopup","dialog");bar.insertBefore(b,$("themeBtn")||null);bgmRefresh();
 })();
 
 // ----- theme + BGM: shop previews, my saved choice -----
@@ -6409,7 +6480,7 @@ $("netErr").hidden=netReady();
 renderRooms();dirStart();
 // New-version notice: every few minutes, compare our version with the one now on the site.
 // (Reloading mid-game is safe: the page rejoins the table and keeps the scores.)
-const APP_VER="2026-12-02l";
+const APP_VER="2026-12-02m";
 // version.txt (a few bytes, written on every deploy) instead of downloading the whole page
 function checkVersion(){
   if(!/^https?:$/.test(location.protocol)||document.hidden)return;
