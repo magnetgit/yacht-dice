@@ -1318,6 +1318,227 @@ body:has(#chatBar:not([hidden])) #frPanel{bottom:calc(122px + env(safe-area-inse
 .nk-fire{position:relative;display:inline-block;background:linear-gradient(0deg,#ff3b1f,#ff8a1f 45%,#ffd84a 80%,#fff3b0);background-size:100% 200%;-webkit-background-clip:text;background-clip:text;color:transparent;animation:nkfire 1.2s ease-in-out infinite alternate;filter:drop-shadow(0 0 4px rgba(255,110,30,.75))}
 @keyframes nkfire{from{background-position:0 0;filter:drop-shadow(0 0 3px rgba(255,110,30,.6))}to{background-position:0 100%;filter:drop-shadow(0 -2px 7px rgba(255,150,30,.95))}}
 @media (prefers-reduced-motion:reduce){.nk-sakura,.nk-ocean,.nk-cyber,.nk-fire{animation:none}}
+/*RG-CSS-BEGIN*/
+/* 요트 로그라이크 (혼자 하는 항해 모드) */
+.a-rogue{grid-area:rogue;background:linear-gradient(160deg,color-mix(in srgb,#2f7fb8 10%,var(--panel)),var(--panel) 70%)}
+.a-rogue h2 .nw{font-family:var(--f-body);font-size:10px;font-weight:800;padding:1px 6px;border-radius:999px;background:#f2c94c;color:#3a2a00;vertical-align:3px;margin-left:4px}
+.home-grid{grid-template-areas:"me rooms" "rogue rooms" "join rooms" "create rooms" "create lchat";grid-template-rows:auto auto auto auto 1fr}
+.rg-homebtns{display:flex;gap:8px;flex-wrap:wrap}.rg-homebtns .btn:first-child{flex:1 1 150px}
+.rg-best{font-weight:700;color:var(--ink2)}
+@media (max-width:860px){.home-grid{grid-template-areas:"me" "rogue" "join" "create" "ai" "rooms" "lchat";grid-template-rows:none}}
+/* ---- 도트(픽셀아트) 스킨: 이 모드 안에서만. 규칙은 픽셀아트-조사.md — 1도트 = 2px, 크기는 전부 2px의 배수, 글자는 16/32/48px만,
+   번지는 그림자·둥근 모서리·부드러운 움직임 없음, 색은 24색 "항해" 팔레트만. body.rgpx 는 이 모드가 열려 있는 동안만 붙는다. ---- */
+body.rgpx{--k:#0f1626;--n1:#1b2a44;--n2:#27466b;--n3:#2f6f8f;--t4:#4fa3a5;--t5:#9fd6c2;--w1:#2b1a1a;--w2:#4a2c22;--w3:#7a4a2a;--w4:#b0733a;--w5:#d9a05a;
+  --g1:#8a5a12;--g2:#d29a1e;--g3:#f4cf4a;--g4:#fff3b0;--c1:#5a1626;--c2:#a52a35;--c3:#e0533d;--c4:#f59a6a;--s1:#6f6a78;--s2:#b9b3a6;--s3:#efe6cf;--s4:#fffaf0;--gr1:#1f6b4a;--gr2:#59b86a;
+  --rgf:'NeoDunggeunmo','DungGeunMo','Galmuri11',monospace;background:#0f1626!important}
+body.rgpx #app>header{display:none}
+body.rgpx #app{padding-block:8px 16px;gap:8px}
+.rgpx{image-rendering:pixelated;image-rendering:crisp-edges}
+img.rgpx{display:inline-block;vertical-align:middle;flex:none;-webkit-user-drag:none;user-select:none}
+#rogue{position:relative;display:flex;flex-direction:column;gap:8px;font-family:var(--rgf);font-size:16px;line-height:20px;font-weight:400;letter-spacing:0;color:var(--s3);-webkit-font-smoothing:none;text-rendering:optimizeSpeed}
+#rogue [hidden]{display:none!important}
+#rogue *{box-sizing:border-box}
+#rogue button{font:inherit;letter-spacing:0;color:inherit}
+#rogue h2,#rogue h3,#rogue p{margin:0;font-weight:400}
+#rogue h2{font-size:32px;line-height:32px;color:var(--s4)}
+#rogue h3{font-size:16px;line-height:20px;color:var(--t5)}#rogue h3 small{font-size:16px;color:var(--s1)}
+#rogue b{font-weight:400}
+#rogue .sp{flex:1}
+#rogue .bs{color:var(--t5)}#rogue .ml{color:var(--c4)}#rogue .gd{color:var(--g3)}#rogue .dm{color:var(--s1)}#rogue .cr{color:var(--s4)}
+#rgSea{position:fixed;left:0;top:0;z-index:0;pointer-events:none}
+#rogue>*:not(#rgSea){position:relative;z-index:1}
+/* panel: 2px outline with the corner dot cut, hard shadow below */
+.rg-p{background:var(--n1);margin:2px 2px 6px;padding:8px;min-width:0;
+  box-shadow:0 -2px 0 0 var(--k),-2px 0 0 0 var(--k),2px 0 0 0 var(--k),0 2px 0 0 var(--k),0 6px 0 0 #080c16,inset 0 2px 0 0 var(--n2)}
+/* button: light line on top, dark line below, goes down 2px when pressed */
+.rg-b{background:var(--n3);color:var(--s4)!important;border:0;border-radius:0;padding:6px 10px;margin:2px 2px 6px;min-height:32px;cursor:pointer;white-space:nowrap;display:inline-flex;align-items:center;justify-content:center;gap:4px;
+  box-shadow:0 -2px 0 0 var(--k),-2px 0 0 0 var(--k),2px 0 0 0 var(--k),0 2px 0 0 var(--k),0 6px 0 0 var(--k),inset 0 2px 0 0 var(--t4),inset 0 -2px 0 0 var(--n2)}
+.rg-b:active:not(:disabled){transform:translateY(2px)}
+.rg-b:focus-visible{outline:2px solid var(--g3);outline-offset:2px}
+.rg-b.go{background:var(--c3);box-shadow:0 -2px 0 0 var(--k),-2px 0 0 0 var(--k),2px 0 0 0 var(--k),0 2px 0 0 var(--k),0 6px 0 0 var(--k),inset 0 2px 0 0 var(--c4),inset 0 -2px 0 0 var(--c2)}
+.rg-b.buy{background:var(--g2);color:var(--w1)!important;box-shadow:0 -2px 0 0 var(--k),-2px 0 0 0 var(--k),2px 0 0 0 var(--k),0 2px 0 0 var(--k),0 6px 0 0 var(--k),inset 0 2px 0 0 var(--g3),inset 0 -2px 0 0 var(--g1)}
+.rg-b:disabled{background:var(--n1);color:var(--s1)!important;cursor:default;box-shadow:0 -2px 0 0 var(--k),-2px 0 0 0 var(--k),2px 0 0 0 var(--k),0 2px 0 0 var(--k),0 6px 0 0 var(--k)}
+.rg-b:disabled img{opacity:.45}
+#rogue .rg-b.lg{font-size:32px;line-height:32px;padding:10px 20px;display:flex;width:calc(100% - 4px)}
+.rg-b.ic{padding:6px;min-width:32px}
+.rg-b .i{display:inline-flex}.rg-b .i:empty{display:none}
+.rg-row{display:flex;gap:4px;flex-wrap:wrap;align-items:center}
+.rg-note{color:var(--s2)}
+/* HUD */
+.rg-hud{display:flex;align-items:center;gap:4px 8px;flex-wrap:wrap}
+.rg-hud .rg-b{margin-block:2px 6px}
+.rg-st{display:flex;align-items:center;gap:6px;min-width:0}
+.rg-st .who{color:var(--s4);white-space:nowrap}.rg-st .who b{font-size:32px;line-height:32px;vertical-align:-4px;margin-left:4px}
+.rg-gold{display:inline-flex;align-items:center;gap:4px;color:var(--g3);white-space:nowrap;font-size:32px;line-height:32px}
+/* goal */
+.rg-goal{display:flex;flex-direction:column;gap:6px}
+.rg-goalrow{display:flex;align-items:flex-end;gap:8px;flex-wrap:wrap}
+.rg-goalrow .lb{color:var(--s1)}
+#rogue .rg-goalrow b{font-size:32px;line-height:32px;color:var(--s4)}
+.rg-turns{display:inline-flex;align-items:center;gap:4px;color:var(--s1);align-self:center}
+.rg-turns i{width:12px;height:12px;background:var(--k);box-shadow:inset 0 0 0 2px var(--n2)}
+.rg-turns i.on{background:var(--gr2);box-shadow:inset 2px 2px 0 0 var(--t5),inset -2px -2px 0 0 var(--gr1)}
+.rg-bar{height:12px;background:var(--k);padding:2px;display:flex;gap:2px}
+.rg-bar i{flex:1;background:var(--n2)}.rg-bar i.on{background:var(--gr2)}.rg-bar i.on.hi{background:var(--g3)}
+.rg-storm,.rg-next{display:flex;align-items:center;gap:6px;flex-wrap:wrap}
+.rg-storm{color:var(--c4)}.rg-next{color:var(--s2)}
+.rg-storm b,.rg-next b{color:var(--s4)}
+/* arena */
+.rg-arena{display:grid;grid-template-columns:minmax(0,564px) minmax(0,1fr);grid-template-areas:"board rel" "board sheet";grid-template-rows:auto 1fr;gap:8px;align-items:start}
+#rgBoard{grid-area:board;min-width:0}.rg-rel{grid-area:rel}.rg-sheetwrap{grid-area:sheet}
+/* what I carry: a row of slots, the picked one explained below */
+.rg-rel{display:flex;flex-direction:column;gap:6px}
+.rg-slots{display:flex;gap:6px;align-items:center;flex-wrap:wrap}
+.rg-slot{position:relative;width:40px;height:40px;padding:0;border:0;border-radius:0;background:var(--k);display:grid;place-items:center;box-shadow:inset 0 0 0 2px var(--n2);flex:none}
+button.rg-slot{cursor:pointer}
+.rg-slot.r1{box-shadow:inset 0 0 0 2px var(--t4)}.rg-slot.r2{box-shadow:inset 0 0 0 2px var(--g3)}
+.rg-slot.sel{background:var(--n2)}
+.rg-slot.empty img{opacity:.5}
+.rg-slot .bd{position:absolute;right:0;bottom:-2px;font-style:normal;color:var(--g3);text-shadow:2px 0 0 var(--k),-2px 0 0 var(--k),0 2px 0 var(--k),0 -2px 0 var(--k)}
+.rg-slots .gap{width:2px;height:32px;background:var(--n2);margin:0 2px}
+.rg-info{color:var(--s3);min-height:20px}.rg-info .n{color:var(--s4)}.rg-info .n.r1{color:var(--t5)}.rg-info .n.r2{color:var(--g3)}
+/* the board (the classic board element, redrawn as dots) */
+.pboard.rgb{background:var(--w3);border:0;border-radius:0;padding:8px;gap:6px;margin:2px 2px 6px;--d:48px;container-type:normal;font:inherit;color:var(--s4);
+  box-shadow:0 -2px 0 0 var(--k),-2px 0 0 0 var(--k),2px 0 0 0 var(--k),0 2px 0 0 var(--k),0 6px 0 0 #080c16,inset 0 2px 0 0 var(--w4),inset 0 -2px 0 0 var(--w2)}
+.pboard.rgb .phead{flex-direction:row;align-items:center;gap:8px;padding:0;min-height:0}
+.pboard.rgb .ptot,.pboard.rgb .pfoot{display:none}
+.pboard.rgb .pround{font:inherit;color:var(--s4)}
+.pboard.rgb .pips3{gap:4px}
+.pboard.rgb .pips3 span{width:8px;height:8px;border-radius:0;border:0;background:var(--w1)}
+.pboard.rgb .pips3 span.on{background:var(--c3);box-shadow:inset 2px 2px 0 0 var(--c4)}
+.pboard.rgb .tray{--td:48px;aspect-ratio:16/10;height:auto;border:0;border-radius:0;background:var(--w3);box-shadow:none;filter:none}
+.pboard.rgb .tray::before,.pboard.rgb .tray .felt,.pboard.rgb .tray .cup,.pboard.rgb canvas.d3,.pboard.rgb canvas.fxc,.pboard.rgb .celebrate canvas{display:none!important}
+.pboard.rgb .tray canvas.rgtray{position:absolute;left:0;top:0;z-index:1;pointer-events:none}
+/* the dice in the tray are drawn on that canvas; the classic dice stay on top, unseen, for clicks */
+.pboard.rgb .tray .die{opacity:0!important;border-radius:0;box-shadow:none!important;outline:none!important;animation:none!important}
+.pboard.rgb .tray .die.can:focus-visible{opacity:1!important;background:transparent;outline:2px solid var(--g3)!important}
+.pboard.rgb .tray .die i{display:none}
+.pboard.rgb .tray .hint{font:inherit;font-size:16px;bottom:6px;color:var(--s4);text-shadow:2px 0 0 var(--k),-2px 0 0 var(--k),0 2px 0 var(--k),0 -2px 0 var(--k);z-index:4}
+.pboard.rgb .slots{gap:8px;padding:0;border:0;border-radius:0;background:transparent}
+.pboard.rgb .slot{width:calc(var(--d) + 4px);height:calc(var(--d) + 4px);border:0;border-radius:0;background:var(--w1);box-shadow:inset 0 0 0 2px var(--w2)}
+.pboard.rgb .slot:has(.die){background:var(--w1);box-shadow:inset 0 0 0 2px var(--g3)}
+.pboard.rgb .slot .die{width:var(--d);height:var(--d);padding:0;border-radius:0;box-shadow:none;background-color:transparent;background-size:100% 100%;background-repeat:no-repeat;image-rendering:pixelated;transition:none}
+.pboard.rgb .slot .die i{display:none}
+.pboard.rgb .controls{flex-direction:row;flex-wrap:wrap;gap:4px 8px}
+.pboard.rgb .controls .btn{font:inherit;letter-spacing:0;border:0;border-radius:0;min-width:0;margin:2px 2px 6px;color:var(--s4);background:var(--n3);padding:6px 10px;transition:none;filter:none;
+  box-shadow:0 -2px 0 0 var(--k),-2px 0 0 0 var(--k),2px 0 0 0 var(--k),0 2px 0 0 var(--k),0 6px 0 0 var(--k),inset 0 2px 0 0 var(--t4),inset 0 -2px 0 0 var(--n2)}
+#rogue .pboard.rgb .controls .btn.rollb{font-size:32px;line-height:32px;padding:10px 20px;background:var(--c3);
+  box-shadow:0 -2px 0 0 var(--k),-2px 0 0 0 var(--k),2px 0 0 0 var(--k),0 2px 0 0 var(--k),0 6px 0 0 var(--k),inset 0 2px 0 0 var(--c4),inset 0 -2px 0 0 var(--c2)}
+.pboard.rgb .controls .btn:active:not(:disabled){transform:translateY(2px)}
+.pboard.rgb .controls .btn:disabled{background:var(--w2);color:var(--w4);opacity:1;box-shadow:0 -2px 0 0 var(--k),-2px 0 0 0 var(--k),2px 0 0 0 var(--k),0 2px 0 0 var(--k),0 6px 0 0 var(--k)}
+.pboard.rgb .controls .note{font:inherit;color:var(--w5);flex:1 1 100%;min-height:20px;margin:0}
+.pboard.rgb .celebrate{border-radius:0}
+.pboard.rgb .yachtTxt{font-family:var(--rgf);font-size:32px!important;line-height:32px;-webkit-text-stroke:0;color:var(--g3)!important;animation-timing-function:steps(5)!important;
+  text-shadow:2px 0 0 var(--k),-2px 0 0 var(--k),0 2px 0 var(--k),0 -2px 0 var(--k),2px 2px 0 var(--k),-2px -2px 0 var(--k),2px -2px 0 var(--k),-2px 2px 0 var(--k),0 4px 0 var(--k)!important}
+.pboard.rgb .yachtTxt .ysub{font-size:16px;line-height:20px;color:var(--s4)}
+.rg-pop{position:absolute;left:0;right:0;top:40%;z-index:6;pointer-events:none;display:flex;flex-direction:column;align-items:center;color:var(--s4);animation:rgPop 1.5s steps(12) forwards;
+  text-shadow:2px 0 0 var(--k),-2px 0 0 var(--k),0 2px 0 var(--k),0 -2px 0 var(--k),2px 2px 0 var(--k),-2px -2px 0 var(--k),2px -2px 0 var(--k),-2px 2px 0 var(--k)}
+#rogue .rg-pop b{font-size:48px;line-height:48px;color:var(--g3)}
+.rg-pop.zero b{color:var(--s2)}
+@keyframes rgPop{0%{opacity:0;transform:translateY(16px)}10%{opacity:1;transform:translateY(-8px)}20%{transform:translateY(-16px)}80%{opacity:1;transform:translateY(-16px)}100%{opacity:0;transform:translateY(-48px)}}
+/* score sheet */
+.rg-sheetwrap{display:flex;flex-direction:column;gap:6px}
+.rg-sheet{display:grid;grid-template-columns:1fr 1fr;gap:6px;padding:2px}
+.rg-c{display:flex;flex-direction:column;justify-content:center;gap:0;min-height:48px;padding:4px 6px;border:0;border-radius:0;background:var(--n1);color:var(--s2);text-align:left;min-width:0;box-shadow:0 0 0 2px var(--k)}
+button.rg-c{cursor:pointer;background:var(--n2);box-shadow:0 0 0 2px var(--k),inset 0 2px 0 0 var(--n3)}
+button.rg-c:active{transform:translateY(2px)}
+button.rg-c.zero{background:var(--n1);box-shadow:0 0 0 2px var(--k)}
+button.rg-c.best{box-shadow:0 0 0 2px var(--g3),inset 0 2px 0 0 var(--n3)}
+button.rg-c:focus-visible{outline:2px solid var(--s4);outline-offset:2px}
+.rg-c *{pointer-events:none}
+.rg-c .nm{white-space:nowrap;overflow:hidden;color:var(--s2)}button.rg-c:not(.zero) .nm{color:var(--s4)}
+.rg-c .nm em{font-style:normal;color:var(--g3);margin-left:4px}.rg-c .nm em.off{color:var(--s1);text-decoration:line-through}
+.rg-c .pv{display:flex;justify-content:space-between;align-items:baseline;gap:4px;white-space:nowrap;overflow:hidden}
+.rg-c .pv b{color:var(--g3)}.rg-c .pv small{font-size:16px;color:var(--s1)}
+.rg-c.zero .pv b{color:var(--s1)}
+.rg-c.used{background:var(--k);box-shadow:0 0 0 2px var(--n1)}.rg-c.used .nm,.rg-c.used .pv b,.rg-c.used .pv small{color:var(--s1)}
+/* overlays */
+.rg-ov{position:fixed!important;inset:0;z-index:20!important;display:grid;place-items:center;padding:8px;background:rgba(8,12,22,.82)}
+.rg-dlg{width:min(460px,calc(100% - 4px));max-height:calc(100vh - 24px);max-height:calc(100dvh - 24px);overflow:auto;display:flex;flex-direction:column;gap:10px;padding:12px;scrollbar-color:var(--n3) var(--k)}
+.rg-dlg.wide{width:min(760px,calc(100% - 4px))}
+.rg-ships{display:flex;flex-direction:column;gap:8px;padding:2px}
+.rg-card{display:grid;grid-template-columns:44px minmax(0,1fr);gap:2px 8px;align-items:center;text-align:left;padding:8px;border:0;border-radius:0;background:var(--n2);color:var(--s3);cursor:pointer;box-shadow:0 0 0 2px var(--k),inset 0 2px 0 0 var(--n3)}
+.rg-card:hover,.rg-card:focus-visible{box-shadow:0 0 0 2px var(--g3),inset 0 2px 0 0 var(--n3);outline:0}
+.rg-card:active{transform:translateY(2px)}
+.rg-card .rg-slot{grid-row:1/span 2}
+.rg-card b{color:var(--s4)}.rg-card span{color:var(--s3)}.rg-card *{pointer-events:none}
+#rogue .rg-big{font-size:32px;line-height:36px;color:var(--s4)}#rogue .rg-big small{font-size:16px;color:var(--s2)}
+.rg-rw{list-style:none;margin:0;padding:0;display:flex;flex-direction:column}
+.rg-rw li{display:flex;justify-content:space-between;gap:10px;padding:6px 2px;border-bottom:2px solid var(--n2)}
+.rg-rw li b{text-align:right;color:var(--s4)}.rg-rw li.sum{border-bottom:0;color:var(--g3)}.rg-rw li.sum b{color:var(--g3)}
+#rgClearBody,#rgOverBody,#rgShopBody{display:flex;flex-direction:column;gap:8px}
+.rg-shophead{display:flex;align-items:center;gap:8px;position:sticky;top:-12px;background:var(--n1);z-index:2;padding:4px 0;margin:-4px 0}
+.rg-offers{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:8px;padding:2px}.rg-offers.two{grid-template-columns:repeat(2,minmax(0,1fr))}
+.rg-off{display:grid;grid-template-columns:44px minmax(0,1fr);gap:4px 8px;align-items:start;align-content:start;padding:6px;background:var(--n2);min-width:0;box-shadow:0 0 0 2px var(--k),inset 0 2px 0 0 var(--n3)}
+.rg-off.noic{grid-template-columns:minmax(0,1fr)}
+.rg-off.wide{grid-column:1/-1}
+.rg-off.sold{display:grid;grid-template-columns:1fr;place-items:center;color:var(--s1);min-height:48px;background:var(--n1);box-shadow:0 0 0 2px var(--k)}
+.rg-off .tx{min-width:0}
+.rg-off .nm{color:var(--s4)}.rg-off .nm.r1{color:var(--t5)}.rg-off .nm.r2{color:var(--g3)}
+.rg-off .tg{color:var(--s1);margin-left:4px}
+.rg-off .ds{color:var(--s3)}
+.rg-off>.rg-b,.rg-off>.rg-pick{grid-column:1/-1}
+.rg-pick{display:flex;gap:4px;flex-wrap:wrap;align-items:center}
+.rg-pick .rg-b{flex-direction:column;gap:0;padding:4px 6px}
+.rg-rl{list-style:none;margin:0;padding:2px;display:flex;flex-direction:column;gap:6px}
+.rg-rl li{display:grid;grid-template-columns:44px minmax(0,1fr) auto;gap:2px 8px;align-items:center;padding:6px;background:var(--n2);box-shadow:0 0 0 2px var(--k)}
+.rg-rn{color:var(--s4)}.rg-rn.r1{color:var(--t5)}.rg-rn.r2{color:var(--g3)}
+.rg-rd{color:var(--s3);display:block}
+.rg-rr{justify-content:flex-end}
+.rg-nextbox{padding:8px;background:var(--k);box-shadow:0 0 0 2px var(--n2);display:flex;flex-direction:column;gap:2px}
+.rg-nextbox b{color:var(--s4)}
+/* the ranking window: dots only when it is opened from inside the mode (from the first screen it keeps the site's look) */
+#rgRanks{position:fixed;inset:0;z-index:36;display:grid;place-items:center;padding:16px;background:rgba(8,14,12,.5);-webkit-backdrop-filter:blur(4px);backdrop-filter:blur(4px)}
+#rgRanks .panel{width:min(480px,100%);max-height:min(640px,calc(100vh - 32px));display:flex;flex-direction:column;gap:12px;padding:18px;overflow:auto}
+#rgRanks h2{font-family:var(--f-display);font-weight:400;font-size:24px;margin:0}
+#rgRanks .vstyles label{min-width:64px}#rgRanks .vstyles span{padding:7px 6px;font-size:13.5px}
+body.rgpx #rgRanks{background:rgba(8,12,22,.82);-webkit-backdrop-filter:none;backdrop-filter:none;padding:8px;font-family:var(--rgf);font-size:16px;line-height:20px;color:var(--s3);-webkit-font-smoothing:none}
+body.rgpx #rgRanks .panel{background:var(--n1);border:0;border-radius:0;padding:12px;gap:10px;color:var(--s3);width:min(520px,calc(100% - 4px));
+  box-shadow:0 -2px 0 0 var(--k),-2px 0 0 0 var(--k),2px 0 0 0 var(--k),0 2px 0 0 var(--k),0 6px 0 0 #080c16,inset 0 2px 0 0 var(--n2)}
+body.rgpx #rgRanks h2{font-family:var(--rgf);font-size:32px;line-height:32px;color:var(--s4)}
+body.rgpx #rgRanks .note{font:inherit;color:var(--s2)}
+body.rgpx #rgRanks .btn{font:inherit;letter-spacing:0;border:0;border-radius:0;color:var(--s4);background:var(--n3);padding:6px 10px;margin:2px 2px 6px;
+  box-shadow:0 -2px 0 0 var(--k),-2px 0 0 0 var(--k),2px 0 0 0 var(--k),0 2px 0 0 var(--k),0 6px 0 0 var(--k),inset 0 2px 0 0 var(--t4),inset 0 -2px 0 0 var(--n2)}
+body.rgpx #rgRanks .vstyles{gap:8px;padding:2px}
+body.rgpx #rgRanks .vstyles span{font:inherit;border:0;border-radius:0;padding:6px;background:var(--k);color:var(--s2);box-shadow:0 0 0 2px var(--n2)}
+body.rgpx #rgRanks .vstyles input:checked+span{background:var(--n2);color:var(--g3);box-shadow:0 0 0 2px var(--g3)}
+body.rgpx #rgRanks .rtab{font:inherit}
+body.rgpx #rgRanks .rtab th{font:inherit;color:var(--s1);border-bottom:2px solid var(--n2);padding:4px 6px}
+body.rgpx #rgRanks .rtab td{font:inherit;font-weight:400;border-bottom:2px solid var(--n2);padding:6px;color:var(--s3)}
+body.rgpx #rgRanks .rtab td.rk,body.rgpx #rgRanks .rtab .big{font-size:16px;font-weight:400;color:var(--g3)}
+body.rgpx #rgRanks .rtab .when{font-size:16px;color:var(--s1)}
+body.rgpx #rgRanks .rtab tr.mine td{background:var(--n2)}
+body.rgpx #rgRanks .rtab td.nm,body.rgpx #rgRanks .rtab td.nm *{font-family:var(--rgf)!important;font-size:16px!important;font-weight:400!important;color:var(--s4)}
+@media (max-width:1100px){
+  .rg-arena{grid-template-columns:minmax(0,1fr) minmax(0,1fr)}
+}
+@media (max-width:860px){
+  body.rgpx #app{padding-block:6px 12px;padding-inline:6px;gap:6px}
+  #rogue{gap:6px}
+  .rg-p{padding:6px}
+  .rg-arena{grid-template-columns:minmax(0,1fr);grid-template-areas:"rel" "board" "sheet";gap:6px}
+  .rg-sheetwrap h3 small .x{display:none}
+  .rg-sheet{grid-template-columns:repeat(3,minmax(0,1fr))}
+  .rg-c{min-height:44px;padding:2px 4px}
+  .rg-slot{width:32px;height:32px}.rg-slots{gap:4px}.rg-slot img{width:28px!important;height:28px!important}.rg-slots .gap{height:28px}
+  .rg-hud .rg-b .t{display:none}.rg-hud .rg-b{padding:6px;min-width:32px}
+  .rg-next .x{display:none}
+  .pboard.rgb{padding:6px;gap:4px;--d:32px}
+  .pboard.rgb .tray{--td:32px;aspect-ratio:auto;height:156px}
+  .pboard.rgb .controls .note{display:none}
+  #rogue .pboard.rgb .controls .btn.rollb{padding:6px 20px}
+  .rg-pop b{font-size:32px!important;line-height:32px!important}
+  .rg-offers,.rg-offers.two{grid-template-columns:minmax(0,1fr)}
+  .rg-off:not(.sold):not(.pick){grid-template-columns:40px minmax(0,1fr) auto;align-items:center}
+  .rg-off.noic:not(.sold){grid-template-columns:minmax(0,1fr) auto}
+  .rg-off>.rg-b{grid-column:auto}
+  .rg-dlg{padding:8px;gap:8px}
+  .rg-shophead{top:-8px}
+}
+/* the new-version strip pushes the page down: not while a run is on screen */
+#app:has(#rogue:not([hidden])) #updBar{display:none}
+@media (prefers-reduced-motion:reduce){.rg-pop{animation-duration:.01s;animation-delay:1.2s}}
+/*RG-CSS-END*/
 </style>
 </head>
 <body>
@@ -1360,6 +1581,14 @@ body:has(#chatBar:not([hidden])) #frPanel{bottom:calc(122px + env(safe-area-inse
           <p id="homeMsg" class="note status" role="status"></p>
           <div class="acct" id="acctBox"><span class="who note">전적 서버에 연결하는 중…</span></div>
         </div>
+<!--RG-HOME-BEGIN-->
+        <div class="panel stack a-rogue">
+          <div class="card-h"><span class="ic"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.1" stroke-linecap="round" stroke-linejoin="round"><path d="M12 3v13M12 4l6 9h-6M12 7l-4 6h4M4 17h16l-2 3H6z"/></svg></span><h2>요트 로그라이크 <b class="nw">NEW</b></h2></div>
+          <p class="note">혼자 떠나는 주사위 항해예요. 목표 점수를 넘기고, 항구에서 유물을 사서 점점 더 큰 점수를 만들어요.</p>
+          <p class="note rg-best" id="rgHomeBest" hidden></p>
+          <div class="rg-homebtns"><button id="rgStartBtn" class="btn" type="button">항해 시작</button><button id="rgNewBtn" class="btn ghost" type="button" hidden>새 항해</button><button id="rgRankBtn" class="btn ghost" type="button">순위</button></div>
+        </div>
+<!--RG-HOME-END-->
         <div class="panel stack a-ai">
           <div class="card-h"><span class="ic"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.1" stroke-linecap="round" stroke-linejoin="round"><rect x="4" y="8" width="16" height="12" rx="3"/><path d="M12 8V4M9 14h.01M15 14h.01M9.5 17.5h5"/><circle cx="12" cy="3.5" r="1"/></svg></span><h2>AI와 1대1</h2></div>
           <p class="note">요트봇과 동시에 굴려요. 혼자 연습할 때 좋아요.</p>
@@ -1483,6 +1712,72 @@ body:has(#chatBar:not([hidden])) #frPanel{bottom:calc(122px + env(safe-area-inse
     </div>
   </section>
 
+<!--RG-SEC-BEGIN-->
+  <section id="rogue" hidden>
+    <canvas id="rgSea" class="rgpx" aria-hidden="true"></canvas>
+    <div class="rg-p rg-hud">
+      <span class="rg-st"><span id="rgShipIc"></span><span class="who" id="rgStage"></span></span>
+      <span class="sp"></span>
+      <span class="rg-gold" id="rgGold"></span>
+      <button id="rgSnd" class="rg-b ic" type="button" aria-label="소리 켜고 끄기" title="소리 켜고 끄기"></button>
+      <button id="rgRankBtn2" class="rg-b" type="button" aria-label="순위"><span class="i"></span><span class="t">순위</span></button>
+      <button id="rgQuit" class="rg-b" type="button" aria-label="나가기"><span class="i"></span><span class="t">나가기</span></button>
+    </div>
+    <div class="rg-p rg-goal" id="rgGoal">
+      <div class="rg-goalrow"><span class="lb">점수</span><b id="rgScoreNow">0</b><span class="sl">/ 목표 <span id="rgTarget"></span></span><span class="sp"></span><span class="rg-turns" id="rgTurns"></span></div>
+      <div class="rg-bar" id="rgBar"></div>
+      <p class="rg-storm" id="rgStorm" hidden></p>
+      <p class="rg-next" id="rgNext" hidden></p>
+    </div>
+    <div class="rg-arena" id="rgArena">
+      <div id="rgBoard"></div>
+      <div class="rg-p rg-rel" id="rgSide"></div>
+      <div class="rg-p rg-sheetwrap"><h3>족보 <small>한 스테이지에 한 번씩 · <span class="bs">기본</span>×<span class="ml">배수</span></small></h3><div class="rg-sheet" id="rgSheet"></div></div>
+    </div>
+    <div class="rg-ov" id="rgShip" hidden>
+      <div class="rg-p rg-dlg" role="dialog" aria-labelledby="rgShipTitle">
+        <h2 id="rgShipTitle">어떤 배로 떠날까요?</h2>
+        <p class="rg-note">스테이지마다 4턴 안에 목표 점수를 넘기면 통과예요. 같은 족보는 한 스테이지에 한 번만 쓸 수 있어요. 3스테이지마다 폭풍이 와요.</p>
+        <div class="rg-ships" id="rgShipList"></div>
+        <button id="rgShipBack" class="rg-b" type="button" style="align-self:flex-start">첫 화면으로</button>
+      </div>
+    </div>
+    <div class="rg-ov" id="rgClear" hidden>
+      <div class="rg-p rg-dlg" role="dialog" aria-labelledby="rgClearTitle">
+        <h2 id="rgClearTitle"></h2>
+        <div id="rgClearBody"></div>
+        <button id="rgClearGo" class="rg-b go lg" type="button">항구로 가기</button>
+      </div>
+    </div>
+    <div class="rg-ov" id="rgShop" hidden>
+      <div class="rg-p rg-dlg wide" role="dialog" aria-labelledby="rgShopTitle">
+        <div class="rg-shophead"><span id="rgShopIc"></span><h2 id="rgShopTitle">항구</h2><span class="sp"></span><span class="rg-gold" id="rgShopGold"></span><button id="rgShopQuit" class="rg-b" type="button" title="항해는 저장돼요. 첫 화면에서 이어서 할 수 있어요.">나가기</button></div>
+        <div id="rgShopBody"></div>
+        <button id="rgShopGo" class="rg-b go lg" type="button">출항</button>
+      </div>
+    </div>
+    <div class="rg-ov" id="rgOver" hidden>
+      <div class="rg-p rg-dlg" role="dialog" aria-labelledby="rgOverTitle">
+        <h2 id="rgOverTitle">항해가 끝났어요</h2>
+        <div id="rgOverBody"></div>
+        <p class="rg-note" id="rgOverRec" style="margin:0"></p>
+        <div class="rg-row"><button id="rgOverAgain" class="rg-b go" type="button">새 항해</button><button id="rgOverSend" class="rg-b" type="button" hidden>순위에 올리기</button><button id="rgOverRanks" class="rg-b" type="button">순위</button><button id="rgOverLeave" class="rg-b" type="button">나가기</button></div>
+      </div>
+    </div>
+  </section>
+  <div id="rgRanks" hidden>
+    <div class="panel" role="dialog" aria-labelledby="rgRanksTitle">
+      <div class="row" style="align-items:center"><h2 id="rgRanksTitle" style="flex:1">요트 로그라이크 순위</h2><button id="rgRanksClose" class="btn ghost small" type="button">닫기</button></div>
+      <div class="vstyles" id="rgRTabs">
+        <label><input type="radio" name="rgperiod" value="week" checked><span>이번 주</span></label>
+        <label><input type="radio" name="rgperiod" value="month"><span>이번 달</span></label>
+        <label><input type="radio" name="rgperiod" value="all"><span>전체</span></label>
+      </div>
+      <div id="rgRBody"><p class="note">불러오는 중…</p></div>
+      <p class="note" style="margin:0">각자 가장 멀리 간 항해 하나로 줄 세운 상위 20명이에요. 통과한 스테이지가 같으면 총점이 높은 사람, 그다음은 먼저 낸 사람이 앞서요. 로그인하고 한 항해만 올라가요.</p>
+    </div>
+  </div>
+<!--RG-SEC-END-->
   <div id="over" hidden>
     <div class="panel">
       <div class="winner" id="winner"></div>
@@ -5248,6 +5543,15 @@ $("feedbackBtn").onclick=()=>openBoard("feedback");
    One line on the start screen shows the newest version ("2026.11.25 ver 1.6 업데이트 공지");
    clicking it lists what changed, newest first. Add an entry at the top for every release. */
 const CHANGELOG=[
+  {ver:"2.67",time:"10:36",date:"2026.12.03",items:[
+    "새 모드 '요트 로그라이크'가 생겼어요. 혼자 떠나는 주사위 항해예요. 첫 화면의 '항해 시작'을 누르면 돼요. 방을 만들거나 친구를 기다릴 필요가 없어요.",
+    "스테이지마다 4턴 안에 목표 점수를 넘기면 통과예요. 통과하면 항구에서 금화로 유물, 특수 주사위, 족보 강화를 살 수 있어요. 점수는 '기본점 × 배수'라서 잘 모으면 숫자가 아주 커져요.",
+    "판마다 배 3척 중 하나를 골라 떠나고, 3스테이지마다 폭풍(특별 규칙)이 와요. 그래서 판마다 흐름이 달라져요.",
+    "이 모드는 화면 전체가 도트(픽셀아트) 그림이에요. 주사위, 컵, 유물 아이콘, 밤바다 배경을 모두 새로 찍었어요. 주사위가 튀고 부딪히는 움직임과 소리는 그대로예요. 글자는 한글 도트 글꼴 'Neo둥근모'(SIL OFL 1.1)를 썼어요.",
+    "로그라이크 순위가 생겼어요. 누가 가장 멀리 갔는지 누구나 볼 수 있어요. 로그인하고 한 항해가 순위에 올라가요. 로그인하지 않아도 게임은 똑같이 할 수 있고, 내 최고 기록은 그 기기에 남아요.",
+    "하던 항해는 저장돼서, 나갔다 오거나 새로고침해도 '이어서 항해'로 계속할 수 있어요.",
+    "기존의 방 만들기, 봇 대결, 점수 규칙, 화면 모양은 그대로예요. 도트 모양은 로그라이크 모드 안에서만 보여요.",
+  ]},
   {ver:"2.66",time:"01:02",date:"2026.12.03",items:[
     "3D 주사위가 다 굴러간 뒤 벽 근처나 다른 주사위 옆에서 아주 천천히 꾸물거리다 멈추던 문제를 고쳤어요. 서로 기대어 끼인 주사위는 살짝 튕겨 바로 눕히고, 거의 멈춘 주사위는 바로 세워요.",
     "주사위 5개를 던질 때 5번 중 1번꼴로 생기던 현상이 100번 중 1~2번 수준으로 줄었고, 던지기가 끝나는 시간도 짧아졌어요. 나오는 눈과 굴러가는 모습은 그대로예요.",
@@ -8336,13 +8640,1182 @@ document.addEventListener("keydown",e=>{
   else if(/^Digit[1-5]$/.test(e.code))toggleHold(myCid,+e.code.slice(5)-1);
 });
 
+/*RG-JS-BEGIN*/
+/* ===== 요트 로그라이크: 규칙 (화면 없이 돌아가는 부분) =====
+   A run ("항해") is a series of stages. A stage gives a few turns; each turn is a normal yacht turn
+   (up to 3 rolls, then one of the 12 boxes, each box once per stage). The stage is cleared when the
+   stage score reaches the target. Between stages there is a shop. Every 3rd stage is a storm with
+   one extra rule. All content (names, prices, numbers) lives in RGD so it is easy to change.
+   score of a box = (classic yacht points + added points) x multiplier; "+" effects first, "x" last. */
+const RGD={
+  turns:4,rolls:3,slots:5,gold0:4,clearGold:4,stormGold:3,rerollGold:2,upGold:3,dieGold:5,
+  lvB:[10,10,10,10,10,10,10,15,15,15,20,30],          // added points per level above 1, per box
+  rare:["일반","희귀","전설"],rareW:[6,3,1],
+  relics:[
+    {id:"compass",n:"나침반",r:0,p:4,d:"배수 +1"},
+    {id:"light",n:"등대",r:0,p:4,d:"상단 족보(Aces~Sixes) 배수 +3"},
+    {id:"sails",n:"쌍돛",r:0,p:4,d:"풀하우스·포카인드 배수 +4"},
+    {id:"chart",n:"해도",r:0,p:4,d:"스트레이트(S·L) 기본점 +30"},
+    {id:"barn",n:"따개비",r:0,p:4,d:"눈 1·2 주사위 하나마다 기본점 +8"},
+    {id:"star",n:"여섯 별",r:0,p:5,d:"눈 6 주사위 하나마다 배수 +1"},
+    {id:"map",n:"보물 지도",r:0,p:4,d:"스테이지를 깰 때마다 금화 +3"},
+    {id:"log",n:"항해 일지",r:1,p:6,d:"이번 항해에서 깬 스테이지 하나마다 기본점 +5"},
+    {id:"wind",n:"첫 바람",r:1,p:6,d:"한 번만 굴리고 점수를 내면 배수 ×3"},
+    {id:"tide",n:"홀짝 조류",r:1,p:6,d:"주사위 5개가 모두 홀수거나 모두 짝수면 배수 ×3"},
+    {id:"last",n:"마지막 한 방",r:1,p:6,d:"스테이지의 마지막 턴에 배수 ×3"},
+    {id:"chest",n:"보물 상자",r:1,p:6,d:"가진 금화 5개마다 배수 +1 (최대 +8)"},
+    {id:"rum",n:"럼주 통",r:1,p:6,d:"턴마다 굴림 +1"},
+    {id:"pearl",n:"진주 조개",r:2,p:8,d:"풀하우스·포카인드·스트레이트·요트를 낼 때마다 배수 +1이 영구히 쌓여요"},
+    {id:"hat",n:"선장의 모자",r:2,p:8,d:"같은 눈이 3개 이상이면 배수 ×2, 요트 족보는 ×5"},
+    {id:"gull",n:"갈매기",r:2,p:8,d:"스테이지마다 턴 +1"}
+  ],
+  dice:[
+    {id:"heavy",n:"묵직한 주사위",s:"묵직",d:"6이 두 배로 잘 나와요",f:[1,2,3,4,5,6,6],c:"#e08a2e"},
+    {id:"odd",n:"홀수 주사위",s:"홀수",d:"1·3·5만 나와요",f:[1,3,5],c:"#3f8fd6"},
+    {id:"even",n:"짝수 주사위",s:"짝수",d:"2·4·6만 나와요",f:[2,4,6],c:"#9a5fd0"},
+    {id:"high",n:"높은 주사위",s:"높은",d:"4·5·6만 나와요",f:[4,5,6],c:"#d8483a"},
+    {id:"low",n:"낮은 주사위",s:"낮은",d:"1·2·3만 나와요",f:[1,2,3],c:"#2f9d74"},
+    {id:"coin",n:"금화 주사위",s:"금화",d:"점수를 낼 때 이 주사위가 6이면 금화 +2",f:[1,2,3,4,5,6],c:"#d6a916"}
+  ],
+  ships:[
+    {id:"sail",n:"돛단배",d:"금화 6개를 더 들고 떠나요"},
+    {id:"merchant",n:"상선",d:"유물을 6개까지 실을 수 있고, 금화 2개를 더 들고 떠나요"},
+    {id:"fisher",n:"낚싯배",d:"무작위 일반 유물 1개를 가지고 떠나요"},
+    {id:"explorer",n:"탐험선",d:"무작위 족보 3개가 강화된 채로 떠나요"},
+    {id:"cargo",n:"화물선",d:"묵직한 주사위 1개와 무작위 특수 주사위 1개를 가지고 떠나요"},
+    {id:"swift",n:"쾌속선",d:"스테이지마다 턴 +1, 대신 유물은 4개까지"}
+  ],
+  storms:[
+    {id:"fog",n:"짙은 안개",d:"턴마다 굴림 -1"},
+    {id:"head",n:"역풍",d:"상단 족보(Aces~Sixes) 점수가 절반"},
+    {id:"whirl",n:"소용돌이",d:"턴 -1"},
+    {id:"wave",n:"높은 파도",d:"목표 점수 +30%"},
+    {id:"calm",n:"무풍",d:"족보 강화 효과가 꺼져요"}
+  ]
+};
+const rgBy=(list,id)=>list.find(x=>x.id===id)||null;
+let rgRand=Math.random;
+const rgInt=n=>Math.floor(rgRand()*n);
+const rgHas=(run,id)=>run.relics.find(x=>x.id===id)||null;
+function rgSlots(run){return RGD.slots+(run.ship==="merchant"?1:0)-(run.ship==="swift"?1:0)}
+function rgTurnsOf(run,storm){return Math.max(1,RGD.turns+(rgHas(run,"gull")?1:0)+(run.ship==="swift"?1:0)-(storm==="whirl"?1:0))}
+function rgRollsOf(run){return Math.max(1,RGD.rolls+(rgHas(run,"rum")?1:0)-(run.st&&run.st.storm==="fog"?1:0))}
+// target of stage n: 40, then x1.55 per stage; rounded to two leading digits
+function rgTarget(n,storm){
+  const t=40*Math.pow(1.55,n-1)*(storm==="wave"?1.3:1),m=Math.pow(10,Math.max(0,Math.floor(Math.log10(t))-1));
+  return Math.round(t/m)*m;
+}
+// o: {rolls: rolls used this turn, last: last turn of the stage, peek: preview (nothing is changed)}
+function rgScore(run,dice,c,o){
+  const base=calc(dice,c);
+  if(!base)return{base:0,add:0,mult:1,x:1,total:0};
+  const storm=run.st.storm,lv=storm==="calm"?1:run.lv[c],cnt=v=>dice.filter(x=>x===v).length,cnt3=v=>cnt(v)>=3;
+  let add=(lv-1)*RGD.lvB[c],mult=lv,x=1,r;
+  if(rgHas(run,"chart")&&(c===9||c===10))add+=30;
+  if(rgHas(run,"barn"))add+=8*(cnt(1)+cnt(2));
+  if(rgHas(run,"log"))add+=5*run.cleared;
+  if(rgHas(run,"compass"))mult+=1;
+  if(rgHas(run,"light")&&c<6)mult+=3;
+  if(rgHas(run,"sails")&&(c===7||c===8))mult+=4;
+  if(rgHas(run,"star"))mult+=cnt(6);
+  if(rgHas(run,"chest"))mult+=Math.min(8,Math.floor(run.gold/5));
+  if(r=rgHas(run,"pearl"))mult+=(r.k||0)+(o.peek&&c>=7?1:0);
+  if(rgHas(run,"wind")&&o.rolls===1)x*=3;
+  if(rgHas(run,"tide")&&(dice.every(v=>v%2===1)||dice.every(v=>v%2===0)))x*=3;
+  if(rgHas(run,"last")&&o.last)x*=3;
+  if(rgHas(run,"hat")){if(c===11)x*=5;else if([1,2,3,4,5,6].some(cnt3))x*=2}
+  let total=(base+add)*mult*x;
+  if(storm==="head"&&c<6)total=Math.floor(total/2);
+  return{base,add,mult,x,total};
+}
+function rgFace(type){const d=rgBy(RGD.dice,type),f=d?d.f:[1,2,3,4,5,6];return f[rgInt(f.length)]}
+function rgPickStorm(not){const l=RGD.storms.filter(s=>s.id!==not);return l[rgInt(l.length)].id}
+function rgFreshBoard(){return{dice:[1,2,3,4,5],held:[false,false,false,false,false],mask:[false,false,false,false,false],rolls:0,rolling:false,rollId:0}}
+function rgShipOffer(){const l=RGD.ships.map(s=>s.id);for(let i=l.length-1;i>0;i--){const j=rgInt(i+1);[l[i],l[j]]=[l[j],l[i]]}return l.slice(0,3)}
+function rgNewRun(){
+  return{v:1,id:Date.now().toString(36)+Math.floor(rgRand()*1e9).toString(36),phase:"ship",ships:rgShipOffer(),ship:null,stage:1,cleared:0,gold:RGD.gold0,total:0,best:0,
+    relics:[],dice:[null,null,null,null,null],lv:Array(12).fill(1),nextStorm:rgPickStorm(null),st:null,shop:null,reward:null,t0:Date.now()};
+}
+function rgChooseShip(run,id){
+  if(run.phase!=="ship"||!run.ships.includes(id))return false;
+  run.ship=id;
+  if(id==="sail")run.gold+=6;
+  if(id==="merchant")run.gold+=2;
+  if(id==="fisher"){const l=RGD.relics.filter(r=>r.r===0);run.relics.push({id:l[rgInt(l.length)].id})}
+  if(id==="explorer"){const l=[0,1,2,3,4,5,6,7,8,9,10,11];for(let k=0;k<3;k++)run.lv[l.splice(rgInt(l.length),1)[0]]++}
+  if(id==="cargo"){const l=[0,1,2,3,4];const o=RGD.dice.filter(d=>d.id!=="low");run.dice[l.splice(rgInt(l.length),1)[0]]="heavy";run.dice[l.splice(rgInt(l.length),1)[0]]=o[rgInt(o.length)].id}
+  rgStartStage(run);return true;
+}
+function rgStartStage(run){
+  const n=run.stage,storm=n%3===0?run.nextStorm:null;
+  run.st={gid:1+Math.floor(rgRand()*2e9),storm,target:rgTarget(n,storm),score:0,turn:0,turns:rgTurnsOf(run,storm),used:Array(12).fill(null),b:rgFreshBoard(),lastPts:null};
+  run.phase="play";run.shop=null;run.reward=null;
+}
+// score box c with the dice on the table; returns the breakdown, or null when not allowed
+function rgPick(run,c){
+  const st=run.st,b=st&&st.b;
+  if(run.phase!=="play"||!b||b.rolling||b.rolls<1||st.used[c]!==null)return null;
+  const pre=calc(b.dice,c),pearl=rgHas(run,"pearl");
+  if(pearl&&pre>0&&c>=7)pearl.k=(pearl.k||0)+1;
+  const r=rgScore(run,b.dice,c,{rolls:b.rolls,last:st.turn===st.turns-1});
+  let coin=0;if(r.total>0)b.dice.forEach((v,i)=>{if(run.dice[i]==="coin"&&v===6)coin+=2});
+  run.gold+=coin;r.coin=coin;r.c=c;
+  st.used[c]=r.total;st.score+=r.total;run.total+=r.total;run.best=Math.max(run.best,r.total);st.turn++;st.lastPts=r;
+  const keep=b.rollId;st.b=rgFreshBoard();st.b.rollId=keep;
+  if(st.score>=st.target){
+    const left=st.turns-st.turn,parts=[["스테이지 통과",RGD.clearGold]];
+    if(st.storm)parts.push(["폭풍 돌파",RGD.stormGold]);
+    if(left>0)parts.push(["남은 턴 "+left,left]);
+    if(rgHas(run,"map"))parts.push(["보물 지도",3]);
+    const sum=parts.reduce((a,p)=>a+p[1],0);
+    run.gold+=sum;run.cleared++;run.reward={parts,sum,stage:run.stage,score:st.score,target:st.target};
+    if(st.storm)run.nextStorm=rgPickStorm(st.storm);
+    run.phase="clear";
+  }else if(st.turn>=st.turns)run.phase="over";
+  return r;
+}
+function rgShopRoll(run){
+  const own=new Set(run.relics.map(r=>r.id)),pool=RGD.relics.filter(r=>!own.has(r.id)),relics=[];
+  while(relics.length<3&&pool.length){
+    let w=pool.reduce((a,r)=>a+RGD.rareW[r.r],0),t=rgRand()*w,i=0;
+    for(;i<pool.length-1;i++){t-=RGD.rareW[pool[i].r];if(t<0)break}
+    relics.push(pool.splice(i,1)[0].id);
+  }
+  const cats=[0,1,2,3,4,5,6,7,8,9,10,11],ups=[];for(let k=0;k<2;k++)ups.push(cats.splice(rgInt(cats.length),1)[0]);
+  return{relics,die:RGD.dice[rgInt(RGD.dice.length)].id,ups,rr:run.shop?run.shop.rr:RGD.rerollGold};
+}
+function rgEnterShop(run){if(run.phase!=="clear")return false;run.stage++;run.shop=null;run.shop=rgShopRoll(run);run.phase="shop";return true}
+const rgUpCost=(run,c)=>RGD.upGold+(run.lv[c]-1);
+const rgSellGold=id=>Math.floor(rgBy(RGD.relics,id).p/2);
+function rgBuyRelic(run,i){
+  const s=run.shop,id=s&&s.relics[i],r=id&&rgBy(RGD.relics,id);
+  if(run.phase!=="shop"||!r||run.gold<r.p||run.relics.length>=rgSlots(run))return false;
+  run.gold-=r.p;run.relics.push({id});s.relics[i]=null;return true;
+}
+function rgSellRelic(run,id){
+  const i=run.relics.findIndex(r=>r.id===id);if(run.phase!=="shop"||i<0)return false;
+  run.relics.splice(i,1);run.gold+=rgSellGold(id);return true;
+}
+function rgBuyUp(run,i){
+  const s=run.shop,c=s&&s.ups[i];if(run.phase!=="shop"||c==null)return false;
+  const p=rgUpCost(run,c);if(run.gold<p)return false;
+  run.gold-=p;run.lv[c]++;s.ups[i]=null;return true;
+}
+function rgBuyDie(run,slot){
+  const s=run.shop;if(run.phase!=="shop"||!s||!s.die||run.gold<RGD.dieGold||!(slot>=0&&slot<5))return false;
+  run.gold-=RGD.dieGold;run.dice[slot]=s.die;s.die=null;return true;
+}
+function rgReroll(run){
+  const s=run.shop;if(run.phase!=="shop"||!s||run.gold<s.rr)return false;
+  run.gold-=s.rr;const rr=s.rr+1;run.shop=rgShopRoll(run);run.shop.rr=rr;return true;
+}
+function rgLeaveShop(run){if(run.phase!=="shop")return false;rgStartStage(run);return true}
+/* 요트 로그라이크 도트 그림 (전부 직접 찍은 것). 규칙은 픽셀아트-조사.md: 1도트 = 화면 2px, 아이콘 16×16, 주사위 24×24, 색은 아래 24색만. */
+const RGPX={
+  pal:{"0":"#0f1626","1":"#1b2a44","2":"#27466b","3":"#2f6f8f","4":"#4fa3a5","5":"#9fd6c2",
+       a:"#2b1a1a",b:"#4a2c22",c:"#7a4a2a",d:"#b0733a",e:"#d9a05a",
+       f:"#8a5a12",g:"#d29a1e",h:"#f4cf4a",i:"#fff3b0",
+       j:"#5a1626",k:"#a52a35",l:"#e0533d",m:"#f59a6a",
+       n:"#6f6a78",o:"#b9b3a6",p:"#efe6cf",q:"#fffaf0",
+       r:"#1f6b4a",s:"#59b86a"},
+  spr:{
+coin:`
+................
+................
+.....000000.....
+....0hhhhhh0....
+...0hiihhhgg0...
+..0hihhgghhgg0..
+..0hihghhghgf0..
+..0hhhghhhhgf0..
+..0hhhghhhhgf0..
+..0hhhghhghgf0..
+..0hghhgghgff0..
+...0gghhhgff0...
+....0ggffff0....
+.....000000.....
+................
+................`,
+compass:`
+................
+.....000000.....
+...00gggggg00...
+..0ghqqqqqqgg0..
+.0ghqqqqqqlqgf0.
+.0gqqqqqqllqgf0.
+.0gqqqqqllqqgf0.
+.0gqqqq00qqqgf0.
+.0gqqqq00qqqgf0.
+.0gqqq33qqqqgf0.
+.0gqq33qqqqqgf0.
+.0gqq3qqqqqpgf0.
+..0ggqqqqppgf0..
+...00ggggff00...
+.....000000.....
+................`,
+light:`
+.......00.......
+......0hh0...i..
+.....0hiih0.i...
+.i...0hiih0.....
+..i...0000......
+......0qp0......
+.....0qqpo0.....
+.....0llkk0.....
+.....0llkk0.....
+....0qqqpoo0....
+....0qqqpoo0....
+....0lllkkk0....
+....0lllkkk0....
+...0qqqqppoo0...
+..000000000000..
+..0nnnoonnnnn0..`,
+sails:`
+.......0........
+......0l0.......
+.......0........
+...00..0..00....
+..0qq0.0.0qq0...
+..0qqq000qqq0...
+.0qqqp0.0qqqp0..
+.0qqpp0.0qqpp0..
+.0qqpo0.0qqpo0..
+0qqppo0.0qqppo0.
+000000000000000.
+.......0........
+0000000000000000
+.0deeeddddcccb0.
+..0dddccccbbb0..
+...0000000000...`,
+chart:`
+................
+.000........000.
+0eed00000000dee0
+0ed0pppppppp0dc0
+.000pp3pppkp000.
+...0p3p3pkpkp0..
+...0p3pp3pkpp0..
+...0pp33pkpkp0..
+...0pppppppop0..
+...0p00pp0ppp0..
+...0ppp00pp0p0..
+.000pppppp0p000.
+0eed0ppppppp0dc0
+0edc00000000dcc0
+.000........000.
+................`,
+barn:`
+................
+................
+......0000......
+....00oooo00....
+...0oopppooo0...
+..0oopqqppoon0..
+..0opqqpppoon0..
+.0oopqpppooonn0.
+.0ooppppoooonn0.
+.0nooooooonnnn0.
+..0nn0nn0nn0n0..
+..0n00n00n00n0..
+...00.00.00.0...
+................
+................
+................`,
+star6:`
+................
+.......00.......
+......0hh0......
+......0hi0......
+.000000hi000000.
+.0ghhhhiihhhhg0.
+..0ghhiiiihhg0..
+...0ghiiiihg0...
+....0hiiiih0....
+...0ghhiihhg0...
+...0ghhhhhhg0...
+..0ghhg00ghhg0..
+..0ghg0..0ghg0..
+..0gg0....0gg0..
+..000......000..
+................`,
+tmap:`
+................
+..0000000000000.
+.0eeeeeeeeeeeed0
+.0eppppppppppec0
+.0ep0ppppkppkec0
+.0epp0ppppkkpec0
+.0eppp0ppkppkec0
+.0epppp0pppppec0
+.0eppp0pp33ppec0
+.0epp0ppp3pppec0
+.0eppppppppppec0
+.0eeeeeeeeeeedc0
+.0dccccccccccc0.
+..0000000000000.
+................
+................`,
+logb:`
+................
+..000000000000..
+.0kllllllllllk0.
+.0klhhhhhhhhlk0.
+.0klhllllllhlk0.
+.0klhl0ll0lhlk0.
+.0klhlllllllhk0.
+.0klhl0000lhlk0.
+.0klhllllllhlk0.
+.0klhhhhhhhhlk0.
+.0kllllllllllk0.
+.0kkkkkkkkkkkk0.
+.0pppppppppppo0.
+.0jjjjjjjjjjjj0.
+..000000000000..
+................`,
+wind:`
+................
+................
+.......0000.....
+.00000055550....
+0555555500550...
+.0000000..050...
+.......0555550..
+..0000..0000....
+.055550.........
+0500055000000...
+050..055555550..
+.050..0000000...
+..0555550.......
+...00000........
+................
+................`,
+tide:`
+................
+................
+....000.........
+...05550..000...
+..0544450.0550..
+.054000450.050..
+.0540..0450050..
+.05440..055550..
+..0544000000....
+0..05444444400..
+30..00555555440.
+3300...000005440
+233000.....05440
+2233300000005440
+1222333333004400
+1112222223330000`,
+shot:`
+................
+..........0.h...
+.........0i0....
+........0h0..h..
+.......0g0......
+...000000.......
+..01122110......
+.0112222110.....
+.012q2222110....
+.01q22222110....
+.01222222110....
+.01122221100....
+..011111100.....
+...0000000......
+................
+................`,
+chest:`
+................
+................
+...0000000000...
+..0deeeeeeeed0..
+.0deghhhhhgedc0.
+.0dehiiihhgedc0.
+.0cgggggggggcb0.
+.00000000000000.
+.0deee0hh0eedc0.
+.0deee0hg0eedc0.
+.0cddd0000ddcb0.
+.0cdddddddddcb0.
+.0bccccccccccb0.
+.00000000000000.
+................
+................`,
+rum:`
+................
+....00000000....
+...0ddeeeddc0...
+..0cdeeeddccb0..
+..0gghhhhgggf0..
+..0cdeeeddccb0..
+..0cdeeeddccb0..
+..0cde0000ccb0..
+..0cde0aa0ccb0..
+..0cdeeeddccb0..
+..0cdeeeddccb0..
+..0gghhhhgggf0..
+..0cdeeeddccb0..
+...0ddeeeddc0...
+....00000000....
+................`,
+pearl:`
+................
+.....000000.....
+...00mmmmmm00...
+..0mmlmmlmmlm0..
+.0mmlmmlmmlmml0.
+.0mlmmlmmlmmlk0.
+.00000000000000.
+..0jj00qq00jj0..
+..0jj0qqqp0jj0..
+..0jj0qppo0jj0..
+.00000000000000.
+.0mlllk00klllk0.
+.0mllllllllllk0.
+..0lllllllllk0..
+...00kkkkkk00...
+.....000000.....`,
+hat:`
+................
+................
+......0000......
+....00222200....
+...0222hh2220...
+..02222hh22210..
+..0222hhhh2210..
+..02222hh22110..
+..0gggggggggf0..
+..0hhhhhhhhgg0..
+.00000000000000.
+.02222222211110.
+..000000000000..
+................
+................
+................`,
+gull:`
+................
+................
+..00........00..
+.0qq0......0qq0.
+.0qqq00..00qqq0.
+..0oqqq00qqqo0..
+...00qqqqqq00...
+.....0qqqq0.....
+.....0q0qq000...
+.....0qqqq0hg0..
+......0oo0000...
+.......00.......
+................
+....4...........
+...4.4...4.4....
+..........4.....`,
+storm:`
+................
+.....0000.......
+....0oooo000....
+...0opppoooo0...
+..0oppppppooo0..
+.0nooooooooonn0.
+.0nnnnnnnnnnnn0.
+..000000000000..
+......0hh0......
+.....0hh0.......
+....0hhhh0......
+......0hh0......
+.....0h0........
+.....00.........
+................
+................`,
+boat:`
+.......0........
+.......00.......
+.......0q0......
+......00qq0.....
+.....0q0qqq0....
+....0qq0qqqq0...
+...0qqp0qqqqp0..
+..0qqpp0qqqppo0.
+..00000000000000
+.......0........
+0000000000000000
+.0deeeeddddccc0.
+..0dddcccccbb0..
+...0000000000...
+.4..44..4..44..4
+4.44..44.44..44.`,
+anchor:`
+................
+.......00.......
+......0oo0......
+......0oo0......
+.......00.......
+....00000000....
+....0oooooo0....
+....000oo000....
+......0oo0......
+.0....0oo0....0.
+0o0...0oo0...0o0
+0oo0..0oo0..0oo0
+.0ooo00oo00ooo0.
+..0oooooooooo0..
+...000oooo000...
+......0000......`,
+lock:`
+................
+................
+.....000000.....
+....0nnnnnn0....
+...0nn0000nn0...
+...0n0....0n0...
+...0n0....0n0...
+..000000000000..
+..0nnnnnnnnnn0..
+..0nnnn00nnnn0..
+..0nnnn00nnnn0..
+..0nnnnnnnnnn0..
+..0nnnnnnnnnn0..
+..000000000000..
+................
+................`,
+fog:`
+................
+................
+...000000000....
+..0ooooooooo0...
+...000000000....
+......000000000.
+.....0ppppppppp0
+......000000000.
+..0000000000....
+.0oooooooooo0...
+..0000000000....
+.....00000000...
+....0nnnnnnnn0..
+.....00000000...
+................
+................`,
+wave:`
+................
+.......00000....
+.....00555550...
+....0554444550..
+...05443003450..
+..054430..0350..
+..05430....00...
+.054430.........
+.0544300000000..
+0554443333333300
+0544444444444440
+0333333333333330
+0222222222222220
+0000000000000000
+................
+................`,
+calm:`
+................
+.......0........
+.......00000....
+.......0qqq0....
+.......0qq0.....
+.......0q0......
+.......00.......
+.......0........
+.......0........
+.....00000......
+....0ddddd0.....
+0000000000000000
+0444444444444440
+0333333333333330
+0000000000000000
+................`,
+up:`
+................
+.......00.......
+......0hh0......
+.....0hihh0.....
+....0hhihhg0....
+...0hhhihhgg0...
+..0hhhhihhggg0..
+..00000higg0000.
+......0higg0....
+......0higg0....
+......0higg0....
+......0hggg0....
+......0gggf0....
+......000000....
+................
+................`,
+snd:`
+................
+................
+.......pp.......
+......ppp..p....
+..pppoppp...p...
+..pppoppp.p..p..
+..pppoppp..p.p..
+..pppoppp..p.p..
+..pppoppp..p.p..
+..pppoppp.p..p..
+..ooooppp...p...
+......opp..p....
+.......oo.......
+................
+................
+................`,
+rank:`
+................
+..000000000000..
+.0g0hhhhhhhh0g0.
+.0g0hihhhhhg0g0.
+.0g0hihhhhhg0g0.
+..000hihhhg000..
+....0hhhhhg0....
+.....0hhhg0.....
+......0hg0......
+......0hg0......
+.....00hg00.....
+....0hhhhgg0....
+....00000000....
+................
+................
+................`,
+exit:`
+................
+................
+..pp........pp..
+..ppp......ppp..
+...ppp....ppp...
+....ppp..ppp....
+.....pppppp.....
+......pppp......
+......pppp......
+.....pppppp.....
+....ppp..ppp....
+...ppp....ppp...
+..ppp......ppp..
+..oo........oo..
+................
+................`,
+mute:`
+................
+................
+.......pp.......
+......ppp.......
+..pppoppp.l...l.
+..pppoppp..l.l..
+..pppoppp...l...
+..pppoppp..l.l..
+..pppoppp.l...l.
+..pppoppp.......
+..ooooppp.......
+......opp.......
+.......oo.......
+................
+................
+................`
+  },
+  /* which sprite stands for which relic / storm */
+  rel:{compass:"compass",light:"light",sails:"sails",chart:"chart",barn:"barn",star:"star6",map:"tmap",log:"logb",wind:"wind",tide:"tide",last:"shot",chest:"chest",rum:"rum",pearl:"pearl",hat:"hat",gull:"gull"},
+  stm:{fog:"fog",head:"wind",whirl:"whirl",wave:"wave",calm:"calm"},
+  _c:{},
+  rows(name){return this.spr[name].trim().split("\n").map(r=>(r+"................").slice(0,16))},
+  /* a canvas holding one sprite at 1 dot = 1 pixel (cached). swap: {from:to} palette letters (the six ships are one drawing with different sails) */
+  cv(name,swap,key){
+    const id=name+(key||"");if(this._c[id])return this._c[id];
+    const c=document.createElement("canvas");c.width=c.height=16;const x=c.getContext("2d");
+    if(name==="whirl"){ // drawn by rule: a spiral of two sea colours inside a round outline
+      for(let y=0;y<16;y++)for(let i=0;i<16;i++){const dx=i-7.5,dy=y-7.5,r=Math.hypot(dx,dy);if(r>7.6)continue;
+        const a=Math.atan2(dy,dx)+r*.85,band=((a/(Math.PI)%2)+2)%2<1;x.fillStyle=r>6.6?this.pal["0"]:r<1.2?this.pal["0"]:band?this.pal["4"]:this.pal["2"];x.fillRect(i,y,1,1)}
+      return this._c[id]=c;
+    }
+    this.rows(name).forEach((r,y)=>{for(let i=0;i<16;i++){const ch=swap&&swap[r[i]]||r[i],k=this.pal[ch];if(k){x.fillStyle=k;x.fillRect(i,y,1,1)}}});
+    return this._c[id]=c;
+  },
+  shipSwap:{sail:null,merchant:{q:"i",p:"h",o:"g"},fisher:{q:"5",p:"4",o:"3"},explorer:{q:"m",p:"l",o:"k"},cargo:{q:"e",p:"d",o:"c"},swift:{q:"q",p:"5",o:"4",d:"l",e:"m",c:"k"}},
+  ship(id){return this.cv("boat",this.shipSwap[id]||null,"@"+id)},
+  /* n×n die (n = 16 or 24 dots): face 1..6; face -1,-2,-3 = tumbling frames. type: a special die's id (its own colours) */
+  die(face,type,n){
+    n=n===16?16:24;const id="die"+face+"|"+(type||"")+"|"+n;if(this._c[id])return this._c[id];
+    const [L,M,S,P]=(type&&this.dieCol[type])||["#fffaf0","#efe6cf","#b9b3a6","#0f1626"],O="#0f1626";
+    const c=document.createElement("canvas");c.width=c.height=n;const x=c.getContext("2d");
+    const rc=(a,b,w,h,k)=>{x.fillStyle=k;x.fillRect(a,b,w,h)},big=n===24,ps=big?4:2;
+    const pip=(a,b)=>{if(big){rc(a,b+1,4,2,P);rc(a+1,b,2,4,P)}else rc(a,b,2,2,P)};
+    if(face===-1||face===-2){ // seen corner-on
+      const hf=n/2;
+      for(let y=0;y<n;y++){const d=y<hf?y:n-1-y,w=Math.min(hf-1,d+1);for(let i=hf-w-1;i<hf+w+1;i++){const edge=i===hf-w-1||i===hf+w||y===0||y===n-1;rc(i,y,1,1,edge?O:(i<hf?(y<hf?L:M):(y<hf?M:S)))}}
+      const m=hf-ps/2,o=big?6:4;
+      (face===-1?[[m,m-o],[m-o,m],[m+o,m],[m,m+o]]:[[m,m],[m-o,m],[m+o,m]]).forEach(([a,b])=>pip(a,b));
+      return this._c[id]=c;
+    }
+    if(face===-3){ // seen edge-on: two faces, one above the other
+      const t=big?3:2,h=n-2*t,mid=t+Math.floor(h/2);
+      rc(1,t,n-2,h,O);rc(0,t+1,n,h-2,O);rc(1,t+1,n-2,mid-t-1,L);rc(1,mid+1,n-2,t+h-mid-2,M);rc(1,t+h-2,n-2,1,S);
+      const y1=t+Math.floor((mid-t-ps)/2)+1,y2=mid+Math.floor((t+h-mid-ps)/2);
+      pip(big?4:3,y1);pip(n-ps-(big?4:3),y1);pip(n/2-ps/2,y2);
+      return this._c[id]=c;
+    }
+    if(big){
+      rc(2,0,20,24,O);rc(0,2,24,20,O);rc(1,1,22,22,O);
+      rc(2,1,20,22,M);rc(1,2,22,20,M);
+      rc(2,1,19,1,L);rc(1,2,1,19,L);rc(2,2,18,18,L);
+      rc(3,21,19,1,S);rc(21,3,1,19,S);rc(20,20,2,2,S);rc(4,22,16,1,S);rc(22,4,1,16,S);
+    }else{
+      rc(1,0,14,16,O);rc(0,1,16,14,O);
+      rc(1,1,14,14,L);rc(13,2,1,12,M);rc(2,13,12,1,M);rc(14,2,1,13,S);rc(2,14,13,1,S);
+    }
+    const X=big?[4,10,16]:[3,7,11],at={1:[[1,1]],2:[[0,0],[2,2]],3:[[0,0],[1,1],[2,2]],4:[[0,0],[2,0],[0,2],[2,2]],5:[[0,0],[2,0],[1,1],[0,2],[2,2]],6:[[0,0],[2,0],[0,1],[2,1],[0,2],[2,2]]}[face]||[];
+    at.forEach(([i,j])=>pip(X[i],X[j]));
+    return this._c[id]=c;
+  },
+  dieCol:{heavy:["#d9a05a","#b0733a","#7a4a2a","#fffaf0"],odd:["#f59a6a","#e0533d","#a52a35","#fffaf0"],even:["#9fd6c2","#4fa3a5","#2f6f8f","#0f1626"],
+          high:["#59b86a","#1f6b4a","#1f6b4a","#fffaf0"],low:["#b9b3a6","#6f6a78","#1b2a44","#fffaf0"],coin:["#f4cf4a","#d29a1e","#8a5a12","#fffaf0"]},
+  /* the leather dice cup, w dots wide (drawn by rule so it fits any tray). lying: on its side, mouth to the right */
+  cup(w,lying){
+    w=Math.max(16,w&~1);const id="cup"+w+(lying?"L":"");if(this._c[id])return this._c[id];
+    const h=Math.round(w*1.2)&~1,c=document.createElement("canvas");c.width=w;c.height=h;const x=c.getContext("2d"),P=this.pal;
+    const b1=Math.round(h*.13),b2=Math.round(h*.8),mouth=Math.round(h*.12),cut=w*.13;
+    for(let y=0;y<h;y++){
+      const t=y/(h-1),half=Math.round(w/2-.5-cut*t),x0=w/2-half,x1=w/2+half-1;
+      for(let i=x0;i<=x1;i++){
+        const u=(i-x0)/(x1-x0);let k=u<.14?P.e:u<.5?P.d:u<.8?P.c:P.b;
+        if(y<mouth)k=u<.5?P.b:P.a;
+        if(y===b1||y===b1+1||y===b2||y===b2+1)k=u<.3?P.h:u<.75?P.g:P.f;
+        if(y>b1+3&&y<b2-2&&((i+y)%7===0)&&u>.2&&u<.8)k=P.c;
+        if(i===x0||i===x1||y===0||y===h-1)k=P["0"];
+        x.fillStyle=k;x.fillRect(i,y,1,1);
+      }
+    }
+    if(!lying)return this._c[id]=c;
+    const r=document.createElement("canvas");r.width=h;r.height=w;const rx=r.getContext("2d"),d=x.getImageData(0,0,w,h),o=rx.createImageData(h,w);
+    for(let sy=0;sy<h;sy++)for(let sx=0;sx<w;sx++){const a=(sy*w+sx)*4,dx=h-1-sy,dy=sx,bq=(dy*h+dx)*4;for(let q=0;q<4;q++)o.data[bq+q]=d.data[a+q]}
+    rx.putImageData(o,0,0);return this._c[id]=r;
+  },
+  /* for the page: a data address of a sprite (cached on the canvas), and an <img> at `scale` screen pixels per dot */
+  url(cv){return cv._u||(cv._u=cv.toDataURL())},
+  img(src,scale,cls){const s=typeof src==="string"?this.cv(src):src,k=scale||2;return`<img class="rgpx${cls?" "+cls:""}" alt="" draggable="false" src="${this.url(s)}" style="width:${s.width*k}px;height:${s.height*k}px">`},
+  el(src,scale){
+    const s=typeof src==="string"?this.cv(src):src,c=document.createElement("canvas");c.width=s.width;c.height=s.height;
+    c.getContext("2d").drawImage(s,0,0);c.className="rgpx";c.style.width=s.width*(scale||2)+"px";c.style.height=s.height*(scale||2)+"px";return c;
+  },
+  /* night sea behind the whole mode: w×h in dots, ordered dithering between the bands (backgrounds only) */
+  sea(w,h,seed){
+    const c=document.createElement("canvas");c.width=w;c.height=h;const x=c.getContext("2d"),P=this.pal;
+    const B=[[0,8,2,10],[12,4,14,6],[3,11,1,9],[15,7,13,5]];let s=seed||7;const rnd=()=>(s=(s*16807)%2147483647)/2147483647;
+    const hz=Math.round(h*.3),bands=[[0,"0"],[hz*.55,"1"],[hz,"2"]];
+    for(let y=0;y<h;y++)for(let i=0;i<w;i++){
+      let k;
+      if(y<hz){const t=y/hz*2;const lo=Math.min(1,Math.floor(t)),f=t-lo;k=(f*16>B[y&3][i&3]+0.5)?String(Math.min(2,lo+1)):String(lo)}
+      else{const t=(y-hz)/(h-hz)*2.2;const f=t-Math.floor(t),lo=Math.floor(t);const seq=["2","1","0","0"];k=(f*16>B[y&3][i&3]+0.5)?seq[Math.min(3,lo+1)]:seq[Math.min(3,lo)]}
+      x.fillStyle=P[k];x.fillRect(i,y,1,1);
+    }
+    for(let n=0;n<w*hz/260;n++){x.fillStyle=rnd()<.25?P.q:P["3"];x.fillRect(Math.floor(rnd()*w),Math.floor(rnd()*hz*.9),1,1)}
+    x.fillStyle=P.i;x.fillRect(w-30,10,6,8);x.fillRect(w-31,11,8,6);x.fillStyle=P["0"];x.fillRect(w-28,10,4,6);x.fillRect(w-27,11,4,5); // a thin moon
+    x.fillStyle=P["3"];x.fillRect(0,hz,w,1);
+    for(let n=0;n<w*(h-hz)/150;n++){const y=hz+2+Math.floor(rnd()*(h-hz-3)),i=Math.floor(rnd()*w),l=2+Math.floor(rnd()*5);x.fillStyle=y<hz+30?P["4"]:P["2"];x.fillRect(i,y,l,1)}
+    return c;
+  }
+};
+/* ===== 요트 로그라이크: 화면과 조작 =====
+   Solo only: no room, no peers. It lives in its own <section id="rogue"> and has its own board view
+   (the same .pboard as the classic game, so the 3D dice, cup, skins, sounds and combo calls are the
+   classic ones). The classic game is not touched: while RG.on, render() draws this mode instead.
+   The run is saved on this device after every change, so a refresh continues it. */
+const RG={on:false,run:null,v:null,hold:0,rec:"",sheet:"",side:"",diePick:false,rperiod:"week",rseq:0,newArm:0,info:null,font:0};
+const RGK="yd-rogue-run",RGBEST="yd-rogue-best";
+const rgN=n=>{n=Math.round(n);if(n<1e6)return n.toLocaleString("ko-KR");const u=[[1e16,"경"],[1e12,"조"],[1e8,"억"],[1e4,"만"]];for(const[k,w]of u)if(n>=k)return(Math.floor(n/k*10)/10).toLocaleString("ko-KR")+w;return String(n)};
+function rgValid(r){
+  try{
+    if(!r||r.v!==1||typeof r.id!=="string"||!["ship","play","clear","shop","over"].includes(r.phase))return false;
+    if(!Array.isArray(r.relics)||!Array.isArray(r.dice)||r.dice.length!==5||!Array.isArray(r.lv)||r.lv.length!==12||!Array.isArray(r.ships))return false;
+    if(r.relics.some(x=>!x||!rgBy(RGD.relics,x.id))||r.dice.some(x=>x!==null&&!rgBy(RGD.dice,x)))return false;
+    if(!isInt(r.stage,1,9999)||!isInt(r.cleared,0,9999)||!(r.gold>=0)||!(r.total>=0))return false;
+    if(r.phase==="ship")return true;
+    const st=r.st;if(!st||!Array.isArray(st.used)||st.used.length!==12||!st.b||!Array.isArray(st.b.dice)||st.b.dice.length!==5||!st.b.dice.every(v=>isInt(v,1,6)))return false;
+    if(r.phase==="shop"&&(!r.shop||!Array.isArray(r.shop.relics)||!Array.isArray(r.shop.ups)))return false;
+    if(r.phase==="clear"&&!r.reward)return false;
+    return true;
+  }catch(e){return false}
+}
+function rgSave(){store.set(RGK,RG.run?JSON.stringify(RG.run):"")}
+function rgStored(){try{const r=JSON.parse(store.get(RGK)||"null");if(!rgValid(r))return null;if(r.st&&r.st.b)r.st.b.rolling=false;return r}catch(e){return null}}
+function rgBest(){try{const b=JSON.parse(store.get(RGBEST)||"null");return b&&isInt(b.stage,0,9999)&&b.score>=0?b:null}catch(e){return null}}
+function rgHomeUI(){
+  const el=$("rgHomeBest");if(!el)return;
+  const r=RG.run||rgStored(),b=rgBest(),live=r&&r.phase!=="over";
+  $("rgStartBtn").textContent=live?"이어서 항해 (스테이지 "+r.stage+")":"항해 시작";
+  $("rgNewBtn").hidden=!live;
+  el.textContent=b?"내 최고 기록: 스테이지 "+b.stage+"개 통과 · 총점 "+rgN(b.score):"";el.hidden=!b;
+}
+function rgOpen(fresh){
+  if(BAN.info){$("banned").hidden=false;return}
+  if(mode)return;
+  let r=fresh?null:(RG.run||rgStored());
+  if(r&&r.phase==="over")r=null;
+  if(!r){r=rgNewRun();RG.rec=""}
+  RG.run=r;RG.on=true;RG.sheet="";RG.side="";RG.diePick=false;RG.info=null;RGT.seen=undefined;RGT.land=null;RGT.parts=[];rgFont();rgSave();
+  if(RG.v){if(trayRO)trayRO.unobserve(RG.v.tray);RG.v.el.remove();RG.v=null}
+  busy.set(myCid,false);
+  try{window.scrollTo(0,0)}catch(e){}
+  render();
+}
+function rgClose(){
+  const v=RG.v;if(v&&v.anim)v.anim.stop();
+  if(RG.run&&RG.run.st&&RG.run.st.b)RG.run.st.b.rolling=false;
+  stopPending.delete(myCid);RG.on=false;rgSave();stopRattle();
+  $("rogue").hidden=true;document.body.classList.remove("rgpx");render();
+}
+function rgView(){
+  if(RG.v)return RG.v;
+  const v=makeView(myCid);RG.v=v;v.el.classList.add("rgb");
+  v.rollBtn.onclick=rgRoll;v.cancelBtn.onclick=rgCancel;v.kickBtn.hidden=true;
+  v.dieEls.forEach((d,i)=>{d.onclick=()=>rgHold(i)});
+  $("rgBoard").appendChild(v.el);return v;
+}
+const rgPlaying=()=>RG.on&&RG.run&&RG.run.phase==="play";
+function rgRoll(){
+  if(!rgPlaying()||busy.get(myCid))return;
+  const R=RG.run,b=R.st.b;
+  if(b.rolling){rgStop();return}
+  if(b.rolls>=rgRollsOf(R)||b.held.every(Boolean))return;
+  b.rolling=true;render();
+}
+function rgCancel(){
+  if(!rgPlaying())return;const b=RG.run.st.b;if(!b.rolling)return;
+  stopPending.delete(myCid);b.rolling=false;render();
+}
+// same as the classic throw: my own throw is simulated in the background worker from the cup's live state
+function rgStop(){
+  const R=RG.run,b=R.st.b;if(!rgPlaying()||!b.rolling||stopPending.has(myCid))return;
+  const v=RG.v,live=d3on()&&v&&v.anim&&v.anim.live?v.anim:null,u=live&&trayUnits(v);
+  if(live&&u&&simWorkerGet()){
+    const n=b.held.filter(h=>!h).length;
+    if(n&&live.bodies.length===n){
+      stopPending.add(myCid);
+      simInWorker({Wu:u.Wu,Hu:u.Hu,start:live.states(),n,tries:8},4000).then(sim=>{
+        stopPending.delete(myCid);
+        if(!RG.v||RG.v.anim!==live||!rgPlaying()||RG.run!==R||!R.st.b.rolling)return;
+        rgCommit(sim&&sim.allOut?{sim,Wu:u.Wu,Hu:u.Hu}:null);
+      });
+      return;
+    }
+  }
+  rgCommit(null);
+}
+function rgCommit(pre){
+  const R=RG.run,b=R.st.b;
+  b.mask=b.held.map(h=>!h);
+  b.dice=b.dice.map((v,i)=>b.held[i]?v:rgFace(R.dice[i]));
+  b.rolls++;b.rolling=false;b.rollId=rid();
+  if(pre){simCache.set(b.rollId,pre);if(simCache.size>8)simCache.delete(simCache.keys().next().value)}
+  rgSave();render();
+}
+function rgHold(i){
+  if(!rgPlaying())return;const R=RG.run,b=R.st.b;
+  if(b.rolling||busy.get(myCid)||b.rolls<1||b.rolls>=rgRollsOf(R))return;
+  b.held[i]=!b.held[i];sfxHold(b.held[i]);rgSave();render();
+}
+function rgDoPick(c){
+  if(!rgPlaying()||busy.get(myCid))return;
+  const R=RG.run,r=rgPick(R,c);if(!r)return;
+  sfxScore(r.total);rgPop(r);
+  if(R.phase==="clear"){fanfare(1);const v=RG.v;if(v)setTimeout(()=>{if(RG.on&&v.el.isConnected)celebrate(v,{id:"rgclear",text:"통과!",say:"",fireworks:true,color:"#ffd54a",edge:"#7a1d10",size:.2},true);rgTrayKick()},60)}
+  if(R.phase==="over")rgEnd();
+  // let the score pop (and the fireworks) be seen before the result window covers the board
+  if(R.phase!=="play"&&!reduced){const ms=R.phase==="clear"?1500:1000;RG.hold=Date.now()+ms;setTimeout(()=>{if(RG.on)render()},ms+20)}
+  rgSave();render();
+}
+function rgPop(r){
+  const v=RG.v;if(!v||!v.el.isConnected)return;
+  const d=document.createElement("div");d.className="rg-pop"+(r.total?"":" zero");
+  d.innerHTML=r.total?`<b>+${rgN(r.total)}</b><small>${r.base+r.add} × ${r.mult*r.x}${r.coin?" · 금화 +"+r.coin:""}</small>`:"<b>0점</b>";
+  v.tray.appendChild(d);setTimeout(()=>d.remove(),1500);
+}
+function rgEnd(){
+  const R=RG.run,b=rgBest();
+  if(!b||R.cleared>b.stage||(R.cleared===b.stage&&R.total>b.score))store.set(RGBEST,JSON.stringify({stage:R.cleared,score:R.total,at:Date.now()}));
+  RG.rec="";rgSubmit();
+}
+// the result goes to the server through a function (never a direct insert); signed-out runs stay on this device
+async function rgSubmit(){
+  const R=RG.run;if(!R||R.phase!=="over"||R.sent)return;
+  if(ACC.failed){RG.rec="off";return}
+  if(!ACC.sb||!ACC.uid){RG.rec="anon";return}
+  if(RG.rec==="saving")return;
+  RG.rec="saving";
+  try{
+    const {error}=await ACC.sb.rpc("rogue_submit",{p_key:R.id,p_stage:R.cleared,p_score:Math.round(R.total),p_ship:R.ship||"",p_relics:R.relics.map(x=>x.id)});
+    if(error)throw error;
+    R.sent=true;RG.rec="ok";if(RG.run===R)rgSave();
+  }catch(e){RG.rec=/too fast/.test(String(e&&e.message||""))?"fast":"fail"}
+  if(RG.on)render();
+}
+function rgRecNote(){
+  const R=RG.run;if(R&&R.sent)return"순위에 기록했어요.";
+  return({saving:"기록하는 중…",anon:"로그인하면 다음 항해부터 순위에 올라가요. 이 기기의 내 최고 기록에는 남겼어요.",off:"전적 서버에 연결하지 못해 순위에는 올리지 못했어요.",fast:"너무 빨리 끝난 항해라 순위에는 올리지 않았어요.",fail:"순위에 올리지 못했어요. 인터넷 연결을 확인해 주세요."})[RG.rec]||"";
+}
+/* ---------- drawing ---------- */
+const rgIc=(name,scale)=>RGPX.img(name,scale||2);
+const rgCoin=n=>RGPX.img("coin",1)+n;
+const rgRelIc=id=>rgIc(RGPX.rel[id]||"lock");
+const rgDieIc=(t,face,scale)=>RGPX.img(RGPX.die(face||6,t||"",16),scale||2);
+const rgRelicHTML=(id,extra)=>{const r=rgBy(RGD.relics,id);return`<span class="rg-rn r${r.r}">${esc(r.n)}</span><span class="rg-rd">${esc(r.d)}${extra||""}</span>`};
+const rgStormHTML=id=>{const s=rgBy(RGD.storms,id);return s?`${RGPX.img(RGPX.stm[id]||"storm",1)}<b>${esc(s.n)}</b><span class="x"> · ${esc(s.d)}</span>`:""};
+// the pixel font is only fetched when the mode is first opened (Neo둥근모, SIL OFL 1.1)
+function rgFont(){
+  if(RG.font)return;RG.font=1;
+  const l=document.createElement("link");l.rel="stylesheet";l.href="https://cdn.jsdelivr.net/gh/neodgm/neodgm-webfont@v1.601/neodgm/style.css";document.head.appendChild(l);
+  try{l.onload=()=>{document.fonts.load("16px NeoDunggeunmo").then(()=>{if(RG.on)render()}).catch(()=>{})}}catch(e){}
+}
+function rgSea(){
+  const c=$("rgSea");if(!c)return;const w=Math.ceil(window.innerWidth/2),h=Math.ceil(window.innerHeight/2);
+  if(c.width===w&&c.height===h)return;
+  const s=RGPX.sea(w,h);c.width=w;c.height=h;c.style.width=w*2+"px";c.style.height=h*2+"px";c.getContext("2d").drawImage(s,0,0);
+}
+function rgSndUI(){if(!RG.hudIc){RG.hudIc=1;$("rgRankBtn2").querySelector(".i").innerHTML=rgIc("rank",1);$("rgQuit").querySelector(".i").innerHTML=rgIc("exit",1)}const b=$("rgSnd"),on=$("soundBtn").getAttribute("aria-pressed")==="true",k=on?"snd":"mute";if(b.dataset.k!==k){b.dataset.k=k;b.innerHTML=rgIc(k,1)}}
+function rgRender(){
+  const R=RG.run;
+  for(const s of["home","lobby","game"])$(s).hidden=true;
+  $("over").hidden=true;$("ended").hidden=true;$("codeChip").hidden=true;$("rogue").hidden=false;
+  document.body.classList.add("rgpx");rgSea();rgSndUI();
+  const ph=R.phase;
+  const hold=Date.now()<RG.hold;
+  $("rgShip").hidden=ph!=="ship";$("rgClear").hidden=ph!=="clear"||hold;$("rgShop").hidden=ph!=="shop";$("rgOver").hidden=ph!=="over"||hold;
+  $("rgArena").hidden=$("rgGoal").hidden=ph==="ship";
+  const gold=rgIc("coin",2)+R.gold;if(RG.goldH!==gold){RG.goldH=gold;$("rgGold").innerHTML=gold}
+  const shipIc=R.ship?RGPX.img(RGPX.ship(R.ship),2):rgIc("anchor",2);if(RG.shipH!==shipIc){RG.shipH=shipIc;$("rgShipIc").innerHTML=shipIc}
+  if(ph==="ship"){
+    $("rgStage").textContent="배 고르기";stopRattle();
+    $("rgShipList").innerHTML=R.ships.map(id=>{const s=rgBy(RGD.ships,id);return`<button type="button" class="rg-card" data-ship="${id}"><span class="rg-slot">${RGPX.img(RGPX.ship(id),2)}</span><b>${esc(s.n)}</b><span>${esc(s.d)}</span></button>`}).join("");
+    return;
+  }
+  const st=R.st,b=st.b,v=rgView(),total=rgRollsOf(R),left=total-b.rolls,playing=ph==="play";
+  $("rgStage").innerHTML="스테이지<b>"+(R.reward?R.reward.stage:R.stage)+"</b>";
+  $("rgStorm").hidden=!st.storm;if(st.storm)$("rgStorm").innerHTML="폭풍 · "+rgStormHTML(st.storm);
+  $("rgScoreNow").textContent=rgN(st.score);$("rgTarget").textContent=rgN(st.target);
+  const seg=20,on=Math.min(seg,Math.floor(st.score/st.target*seg)),barH=on+"/"+seg;
+  if(RG.barH!==barH){RG.barH=barH;$("rgBar").innerHTML=Array.from({length:seg},(_,i)=>`<i class="${i<on?"on":""}${i<on&&i>=on-2&&on<seg?" hi":""}"></i>`).join("")}
+  $("rgTurns").innerHTML="남은 턴"+Array.from({length:st.turns},(_,i)=>`<i class="${i<st.turns-st.turn?"on":""}"></i>`).join("");
+  $("rgNext").innerHTML=`${R.stage%3===2?"다음 스테이지":"2스테이지 뒤"} 폭풍: `+rgStormHTML(R.nextStorm);
+  $("rgNext").hidden=!!st.storm||ph!=="play";
+  // board (the classic view element with classic-shaped fields; what is seen in the tray is drawn by rgTrayDraw)
+  while(v.pips.children.length<total)v.pips.appendChild(document.createElement("span"));
+  while(v.pips.children.length>total)v.pips.lastChild.remove();
+  [...v.pips.children].forEach((s,i)=>s.classList.toggle("on",i<b.rolls));
+  v.round.textContent=playing?`턴 ${Math.min(st.turn+1,st.turns)}/${st.turns}`+(b.rolling?"":left<=0?" · 족보를 고르세요":b.rolls>0?" · 굴림 "+left+"번 남음":""):"";
+  const disp={gid:st.gid,dice:b.dice,held:b.held,mask:b.mask,rolling:b.rolling,rollId:b.rollId,rolls:b.rolls===0?0:left>0?Math.min(b.rolls,2):3,scores:st.used.map(x=>x===null?null:0),last:null};
+  const rolling=syncTray(v,disp,playing,false),bz=!!busy.get(myCid);
+  // held dice sit in the slots as dot pictures; a landing without 3D physics gets its own short hop
+  v.dieEls.forEach((el,i)=>{const u=b.held[i]&&b.rolls>0?`url(${RGPX.url(RGPX.die(b.dice[i],R.dice[i]||"",rgDieN(v)))})`:"";if(el.dataset.bg!==u){el.dataset.bg=u;el.style.backgroundImage=u}});
+  if(b.rollId!==RGT.seen){if(RGT.seen!==undefined&&b.rolls>0&&!b.rolling&&!v.anim&&!reduced)RGT.land={id:b.rollId,t0:performance.now(),mask:b.mask.slice()};RGT.seen=b.rollId}
+  v.hint.textContent=!playing?"":rolling?"흔드는 중… 던지기를 눌러요":b.rolls===0?"흔들기를 눌러 시작해요":"";
+  v.ctrl.hidden=!playing;
+  v.rollBtn.textContent=b.rolling?"던지기":b.rolls===0?"흔들기":"다시 흔들기";
+  v.cancelBtn.hidden=!(b.rolling&&playing);
+  v.rollBtn.disabled=!playing||(!b.rolling&&(left<=0||bz||b.held.every(Boolean)));
+  v.rnote.textContent=b.rolling?(b.rolls>0?"취소하면 고정할 주사위를 다시 고를 수 있어요":"취소하면 흔들기 전으로 돌아가요"):left<=0?"족보를 골라 점수를 내세요":b.rolls>0?"주사위를 눌러 고정하거나 족보를 고르세요":"";
+  if(rolling&&!(v.anim&&v.anim.live))startRattle();else stopRattle();
+  rgTrayKick(true);
+  // boxes
+  const can=playing&&b.rolls>0&&!b.rolling&&!bz,lastTurn=st.turn===st.turns-1;
+  const pv=can?CATS.map((_,c)=>st.used[c]===null?rgScore(R,b.dice,c,{rolls:b.rolls,last:lastTurn,peek:true}):null):[],top=can?Math.max(0,...pv.map(r=>r?r.total:0)):0;
+  let h="";
+  for(let c=0;c<12;c++){
+    const used=st.used[c],lv=R.lv[c],lvH=lv>1?`<em class="${st.storm==="calm"?"off":""}">Lv${lv}</em>`:"";
+    if(used!==null){h+=`<div class="rg-c used"><span class="nm">${CATS[c][0]}</span><span class="pv"><b>${rgN(used)}</b><small>끝</small></span></div>`;continue}
+    if(can){const r=pv[c];
+      h+=`<button type="button" class="rg-c${r.total?"":" zero"}${r.total&&r.total===top?" best":""}" data-c="${c}"><span class="nm">${CATS[c][0]}${lvH}</span><span class="pv"><b>${rgN(r.total)}</b>${r.total?`<small><span class="bs">${rgN(r.base+r.add)}</span>×<span class="ml">${rgN(r.mult*r.x)}</span></small>`:""}</span></button>`}
+    else h+=`<div class="rg-c idle"><span class="nm">${CATS[c][0]}${lvH}</span><span class="pv"><small>${CATS[c][1]}</small></span></div>`;
+  }
+  if(h!==RG.sheet){RG.sheet=h;$("rgSheet").innerHTML=h}
+  // what I carry: relic slots and special dice; the picked one is explained in the line below
+  const pearl=rgHas(R,"pearl"),slots=rgSlots(R),inf=RG.info;
+  let s=`<div class="rg-slots">`+R.relics.map(x=>{const r=rgBy(RGD.relics,x.id);return`<button type="button" class="rg-slot r${r.r}${inf===x.id?" sel":""}" data-rel="${x.id}" aria-label="${esc(r.n)}">${rgRelIc(x.id)}${x.id==="pearl"&&pearl.k?`<i class="bd">+${pearl.k}</i>`:""}</button>`}).join("")
+    +Array.from({length:Math.max(0,Math.min(slots-R.relics.length,9-R.relics.length-R.dice.filter(Boolean).length))},()=>`<span class="rg-slot empty">${rgIc("lock",1)}</span>`).join("");
+  const sp=R.dice.map((t,i)=>t?[t,i]:null).filter(Boolean);
+  if(sp.length)s+=`<span class="gap"></span>`+sp.map(([t,i])=>`<button type="button" class="rg-slot${inf==="d"+i?" sel":""}" data-die="${i}" aria-label="${esc(rgBy(RGD.dice,t).n)}">${rgDieIc(t,t==="odd"?5:t==="low"?3:6)}</button>`).join("");
+  s+="</div>";
+  let it=null;
+  if(inf&&inf[0]==="d"){const t=R.dice[+inf.slice(1)],d=t&&rgBy(RGD.dice,t);if(d)it=`<span class="n">${esc(d.n)}</span> ${esc(d.d)}`}
+  else if(inf){const x=rgHas(R,inf),r=x&&rgBy(RGD.relics,inf);if(r)it=`<span class="n r${r.r}">${esc(r.n)}</span> ${esc(r.d)}${inf==="pearl"?` (지금 +${pearl.k||0})`:""}`}
+  s+=`<p class="rg-info">${it||(R.relics.length||sp.length?`<span class="dm">눌러서 효과 보기 · </span>`:"")+`${esc((rgBy(RGD.ships,R.ship)||{n:""}).n)} · 유물 ${R.relics.length}/${slots} · 총점 <span class="gd">${rgN(R.total)}</span>`}</p>`;
+  if(s!==RG.side){RG.side=s;$("rgSide").innerHTML=s}
+  if(ph==="clear")rgClearUI();else if(ph==="shop")rgShopUI();else if(ph==="over")rgOverUI();
+}
+function rgClearUI(){
+  const R=RG.run,w=R.reward;
+  $("rgClearTitle").textContent="스테이지 "+w.stage+" 통과!";
+  $("rgClearBody").innerHTML=`<p class="rg-big">${rgN(w.score)} <small>/ 목표 ${rgN(w.target)}</small></p><ul class="rg-rw">${w.parts.map(p=>`<li><span>${esc(p[0])}</span><b>${rgCoin("+"+p[1])}</b></li>`).join("")}<li class="sum"><span>받은 금화</span><b>${rgCoin("+"+w.sum)}</b></li></ul>`;
+}
+function rgShopUI(){
+  const R=RG.run,s=R.shop,full=R.relics.length>=rgSlots(R);
+  $("rgShopGold").innerHTML=rgIc("coin",2)+R.gold;if(!$("rgShopIc").firstChild)$("rgShopIc").innerHTML=rgIc("anchor",2);
+  let h=`<h3>유물 <small>${R.relics.length}/${rgSlots(R)}칸</small></h3><div class="rg-offers">`;
+  s.relics.forEach((id,i)=>{if(!id){h+='<div class="rg-off sold">팔렸어요</div>';return}const r=rgBy(RGD.relics,id);
+    h+=`<div class="rg-off"><span class="rg-slot r${r.r}">${rgRelIc(id)}</span><div class="tx"><div class="nm r${r.r}">${esc(r.n)}<span class="tg">${RGD.rare[r.r]}</span></div><div class="ds">${esc(r.d)}</div></div><button type="button" class="rg-b buy" data-buy="r${i}"${R.gold<r.p||full?" disabled":""}>${full?"칸 없음":rgCoin(r.p)}</button></div>`});
+  h+=`</div><h3>족보 강화 <small>기본점과 배수가 같이 올라요</small></h3><div class="rg-offers two">`;
+  s.ups.forEach((c,i)=>{if(c==null){h+='<div class="rg-off sold">강화했어요</div>';return}const p=rgUpCost(R,c);
+    h+=`<div class="rg-off"><span class="rg-slot">${rgIc("up")}</span><div class="tx"><div class="nm">${CATS[c][0]} <span class="gd">Lv${R.lv[c]}→${R.lv[c]+1}</span></div><div class="ds"><span class="bs">기본 +${RGD.lvB[c]}</span> <span class="ml">배수 +1</span></div></div><button type="button" class="rg-b buy" data-buy="u${i}"${R.gold<p?" disabled":""}>${rgCoin(p)}</button></div>`});
+  h+=`</div><h3>특수 주사위 <small>내 주사위 하나와 바꿔요</small></h3><div class="rg-offers two">`;
+  if(s.die){const d=rgBy(RGD.dice,s.die);
+    h+=`<div class="rg-off wide${RG.diePick?" pick":""}"><span class="rg-slot">${rgDieIc(s.die,s.die==="odd"?5:s.die==="low"?3:6)}</span><div class="tx"><div class="nm">${esc(d.n)}</div><div class="ds">${esc(d.d)}</div></div>`+
+      (RG.diePick?`<div class="rg-pick"><span class="ds">어느 주사위와 바꿀까요?</span>${R.dice.map((t,i)=>{const o=t&&rgBy(RGD.dice,t);return`<button type="button" class="rg-b" data-slot="${i}">${rgDieIc(t,i+1,1)}<span>${o?esc(o.s):"보통"}</span></button>`}).join("")}<button type="button" class="rg-b" data-slot="x">취소</button></div>`
+        :`<button type="button" class="rg-b buy" data-buy="d"${R.gold<RGD.dieGold?" disabled":""}>${rgCoin(RGD.dieGold)}</button>`)+"</div>"}
+  else h+='<div class="rg-off sold wide">바꿨어요</div>';
+  h+=`</div><div class="rg-row rg-rr"><button type="button" class="rg-b" data-buy="rr"${R.gold<s.rr?" disabled":""}>진열 새로고침 ${rgCoin(s.rr)}</button></div>`;
+  h+=`<h3>내 유물 <small>${R.relics.length}/${rgSlots(R)}</small></h3>`+(R.relics.length?`<ul class="rg-rl sell">${R.relics.map(x=>{const r=rgBy(RGD.relics,x.id);return`<li><span class="rg-slot r${r.r}">${rgRelIc(x.id)}</span><div>${rgRelicHTML(x.id)}</div><button type="button" class="rg-b" data-sell="${x.id}">팔기 ${rgCoin("+"+rgSellGold(x.id))}</button></li>`}).join("")}</ul>`:'<p class="rg-note">아직 없어요.</p>');
+  const storm=R.stage%3===0?R.nextStorm:null,tg=rgTarget(R.stage,storm);
+  h+=`<div class="rg-nextbox"><span>다음: <b>스테이지 ${R.stage}</b> · 목표 <span class="gd">${rgN(tg)}</span></span>${storm?`<span class="rg-storm">폭풍 · ${rgStormHTML(storm)}</span>`:""}</div>`;
+  $("rgShopBody").innerHTML=h;
+}
+function rgOverUI(){
+  const R=RG.run,b=rgBest();
+  $("rgOverBody").innerHTML=`<p class="rg-big">스테이지 ${R.cleared}개 통과</p><ul class="rg-rw"><li><span>멈춘 곳</span><b>스테이지 ${R.stage} (${rgN(R.st.score)} / ${rgN(R.st.target)})</b></li><li><span>총점</span><b>${rgN(R.total)}</b></li><li><span>한 번에 낸 최고 점수</span><b>${rgN(R.best||0)}</b></li><li><span>배</span><b>${esc((rgBy(RGD.ships,R.ship)||{n:""}).n)}</b></li>${b?`<li><span>내 최고 기록</span><b>${b.stage}개 통과 · ${rgN(b.score)}</b></li>`:""}</ul>`;
+  $("rgOverRec").textContent=rgRecNote();
+  $("rgOverSend").hidden=!(!R.sent&&ACC.uid&&ACC.sb&&RG.rec!=="saving"&&RG.rec!=="fast"&&RG.rec!=="");
+}
+/* ---------- the tray, drawn as dots ----------
+   The throw itself is the classic one (same physics, same sounds): v.anim holds the frames of every die.
+   Here those positions are drawn with dot pictures on one small canvas (1 dot = 2 screen pixels, no smoothing,
+   whole-dot positions, about 30 pictures a second): a die in the air shows one of three tumbling pictures,
+   a die that has stopped shows its face, upright. The classic dice lie on top, unseen, so taps still work. */
+const RGT={raf:0,land:null,seen:undefined,cel:null,parts:[],last:0,bg:null};
+const rgDieN=v=>{const u=trayUnits(v);return u&&u.d>=44?24:16};
+function rgTrayBg(G){
+  const key=[G.w,G.h,G.fx0,G.fx1,G.fy0,G.fy1].join(",");if(RGT.bg&&RGT.bg.key===key)return RGT.bg.c;
+  const c=document.createElement("canvas");c.width=G.w;c.height=G.h;const x=c.getContext("2d"),P=RGPX.pal,rc=(a,b,w,h,k)=>{x.fillStyle=P[k];x.fillRect(a,b,w,h)};
+  rc(0,0,G.w,G.h,"c");
+  for(let y=14,r=0;y<G.h;y+=14,r++){rc(0,y,G.w,1,"b");for(let i=(r%2?20:44);i<G.w;i+=64){rc(i,y-13,1,13,"b");rc(i+2,y-3,1,1,"a");rc(i-2,y-3,1,1,"a")}}
+  rc(0,0,G.w,1,"0");rc(0,G.h-1,G.w,1,"0");rc(0,0,1,G.h,"0");rc(G.w-1,0,1,G.h,"0");rc(1,1,G.w-2,1,"d");rc(1,G.h-2,G.w-2,1,"b");
+  const fw=G.fx1-G.fx0,fh=G.fy1-G.fy0;
+  rc(G.fx0-1,G.fy0-1,fw+2,fh+2,"0");rc(G.fx0,G.fy0,fw,fh,"2");rc(G.fx0,G.fy0,fw,2,"1");rc(G.fx0,G.fy0,2,fh,"1");
+  for(let y=2;y<8;y++)for(let i=2;i<fw;i++)if((i+y)%2===0&&(y<5||(i+y)%4===0))rc(G.fx0+i,G.fy0+y,1,1,"1");   // ordered dither where the rim's shadow fades
+  for(let y=8;y<fh;y++)for(let i=2;i<5;i++)if((i+y)%2===0&&(i<4||y%4===0))rc(G.fx0+i,G.fy0+y,1,1,"1");
+  rc(G.cx-G.cw/2-2,Math.round(G.h/2+G.cw*.6)-3,G.cw+4,4,"b");rc(G.cx-G.cw/2,Math.round(G.h/2+G.cw*.6)+1,G.cw,1,"a");   // the cup's shadow on the deck
+  RGT.bg={key,c};return c;
+}
+function rgTrayDraw(now){
+  const v=RG.v;if(!v||!RG.on||!RG.run||!RG.run.st||!v.el.isConnected)return false;
+  const u=trayUnits(v);if(!u)return false;
+  const R=RG.run,b=R.st.b,a=v.anim,g=cupGeom(u.Wu,u.Hu),w=Math.floor(u.W/2),h=Math.floor(u.H/2),k=u.d/2,n=u.d>=44?24:16;
+  const X=x=>(x/u.Wu+.5)*w,Y=z=>(z/u.Hu+.5)*h;
+  const G={w,h,fx0:Math.round(X(g.xL)),fx1:Math.round(X(g.xR)),fy0:Math.round(Y(-g.zH)),fy1:Math.round(Y(g.zH)),cx:Math.round(X(g.cx)),cw:Math.max(16,Math.round(2*g.R*k*.8)&~1)};
+  if(!v.pxc){v.pxc=document.createElement("canvas");v.pxc.className="rgtray rgpx";v.tray.prepend(v.pxc)}
+  const cv=v.pxc;if(cv.width!==w||cv.height!==h){cv.width=w;cv.height=h;cv.style.width=w*2+"px";cv.style.height=h*2+"px"}
+  const x=cv.getContext("2d");x.imageSmoothingEnabled=false;x.drawImage(rgTrayBg(G),0,0);
+  let more=false,lying=false,cx=G.cx,cy=Math.round(h/2);const dice=[];
+  const mouthX=G.cx+G.cw*.7;
+  if(a&&a.live){const q=Math.floor(now/70)%4;cx+=[0,1,0,-1][q];cy+=[0,-1,0,1][q];more=true}
+  else if(a&&a.frames){
+    more=true;
+    const t=(now-a.start)/1000,c=cupThrowAt(t,g.R+CUPTH);lying=c.tilt>CUPTIP/2;cy-=Math.round(Math.min(1.1,c.lift)*4);
+    const fi=Math.min(a.frames.length-1,Math.max(0,Math.floor((now-a.start)*60/1000))),f=a.frames[fi],f2=a.frames[Math.min(a.frames.length-1,fi+5)],idx=[...a.hide];
+    f.forEach((p,i)=>{
+      if(p[7]===0)return;const q=f2[i],di=idx[i];
+      const moving=Math.hypot(p[0]-q[0],p[1]-q[1],p[2]-q[2])>.04||Math.abs(p[3]*q[3]+p[4]*q[4]+p[5]*q[5]+p[6]*q[6])<.9992;
+      dice.push({i:di,x:X(p[0]),y:Y(p[2]),lift:Math.max(0,p[1]-.5)*k*.7,face:moving?-(1+((Math.floor(now/90)+i)%3)):b.dice[di]});
+    });
+  }
+  else if(b.rolls>0&&!b.rolling){
+    const pos=positions(b.rollId),L=RGT.land&&RGT.land.id===b.rollId?RGT.land:null,t=L?Math.min(1,(now-L.t0)/620):1;
+    if(L&&t>=1)RGT.land=null;
+    for(let i=0;i<5;i++){
+      if(b.held[i])continue;const tx=pos[i].x/100*w,ty=pos[i].y/100*h;
+      if(L&&L.mask[i]&&t<1){const e=1-Math.pow(1-t,3);more=true;lying=t<.7;dice.push({i,x:mouthX+(tx-mouthX)*e,y:h/2+(ty-h/2)*e,lift:Math.sin(Math.PI*t)*n*.5,face:t<.85?-(1+((Math.floor(now/90)+i)%3)):b.dice[i]})}
+      else dice.push({i,x:tx,y:ty,lift:0,face:b.dice[i]});
+    }
+  }
+  const cup=RGPX.cup(G.cw,lying);
+  x.drawImage(cup,Math.round(cx-(lying?G.cw*.35:G.cw/2)),Math.round(cy-cup.height/2));
+  dice.sort((p,q)=>p.y-q.y);
+  for(const d of dice){
+    const dx=Math.round(d.x-n/2),dy=Math.round(d.y-n/2),lf=Math.round(d.lift);
+    x.fillStyle=RGPX.pal["1"];x.fillRect(dx+1+Math.min(3,lf>>1),dy+n-1,n-2-Math.min(6,lf),2);   // a hard shadow: smaller the higher the die is
+    x.drawImage(RGPX.die(d.face,R.dice[d.i]||"",n),dx,dy-lf);
+  }
+  // dot sparks when a combo or a cleared stage is called
+  const cel=v.el.querySelector(".celebrate");
+  if(cel&&cel!==RGT.cel&&!reduced){const cols=["h","i","l","5","s","q"];for(let bn=0;bn<4;bn++){const ox=w*(.2+Math.random()*.6),oy=h*(.25+Math.random()*.4);for(let j=0;j<12;j++){const an=Math.PI*2*j/12;RGT.parts.push({x:ox,y:oy,vx:Math.cos(an)*(1+Math.random()),vy:Math.sin(an)*(1+Math.random())-.6,life:14+bn*5+Math.floor(Math.random()*8),wait:bn*5,c:RGPX.pal[cols[(j+bn)%cols.length]]})}}}
+  RGT.cel=cel||null;
+  if(RGT.parts.length){more=true;RGT.parts=RGT.parts.filter(p=>{if(p.wait>0){p.wait--;return true}p.x+=p.vx;p.y+=p.vy;p.vy+=.12;x.fillStyle=p.c;x.fillRect(Math.round(p.x),Math.round(p.y),p.life>8?2:1,p.life>8?2:1);return--p.life>0})}
+  return more||!!cel;
+}
+function rgTrayKick(now){
+  if(now){let more=false;try{more=rgTrayDraw(performance.now())}catch(e){}if(!more)return}
+  if(RGT.raf)return;
+  RGT.raf=requestAnimationFrame(function fr(t){
+    RGT.raf=0;if(!RG.on)return;
+    if(t-RGT.last<30){RGT.raf=requestAnimationFrame(fr);return}
+    RGT.last=t;let more=false;try{more=rgTrayDraw(t)}catch(e){}
+    if(more)RGT.raf=requestAnimationFrame(fr);
+  });
+}
+/* ---------- ranking (anyone can open it) ---------- */
+function rgRanksOpen(){$("rgRanks").hidden=false;rgRanksLoad(RG.rperiod)}
+async function rgRanksLoad(p){
+  RG.rperiod=p;document.querySelectorAll("#rgRTabs input").forEach(i=>i.checked=i.value===p);
+  const body=$("rgRBody"),seq=++RG.rseq;
+  if(!ACC.sb){body.innerHTML='<p class="note">'+(ACC.failed?"전적 서버에 연결하지 못했어요.":"전적 서버에 연결하는 중이에요. 잠시 후 다시 열어 주세요.")+"</p>";return}
+  body.innerHTML='<p class="note">불러오는 중…</p>';
+  try{
+    const {data,error}=await ACC.sb.rpc("rogue_ranks",{period:p});if(error)throw error;
+    if(seq!==RG.rseq)return;
+    if(!data||!data.length){body.innerHTML='<p class="note">아직 기록이 없어요. 첫 기록의 주인공이 되어 보세요!</p>';return}
+    body.innerHTML=`<table class="rtab"><thead><tr><th>#</th><th>이름</th><th class="num">통과</th><th class="num">총점</th><th class="num">날짜</th></tr></thead><tbody>${data.map((r,i)=>`<tr class="pl${i+1}${r.user_id===ACC.uid?" mine":""}"><td class="num rk">${i+1}</td><td class="nm">${plink(r.user_id,r.name)}</td><td class="num big">${r.stage}</td><td class="num">${rgN(Number(r.score))}</td><td class="num when">${shortWhen(r.best_at,"all")}</td></tr>`).join("")}</tbody></table>`;
+  }catch(e){if(seq===RG.rseq)body.innerHTML='<p class="note">순위를 불러오지 못했어요. 잠시 후 다시 해 주세요.</p>'}
+}
+/* ---------- wiring ---------- */
+$("rgStartBtn").onclick=()=>rgOpen(false);
+$("rgNewBtn").onclick=()=>{
+  if(Date.now()-RG.newArm<4000){RG.newArm=0;rgOpen(true);return}
+  RG.newArm=Date.now();toast("한 번 더 누르면 하던 항해를 버리고 새로 시작해요.");
+};
+$("rgRankBtn").onclick=rgRanksOpen;$("rgRankBtn2").onclick=rgRanksOpen;$("rgOverRanks").onclick=rgRanksOpen;
+$("rgRanksClose").onclick=()=>{$("rgRanks").hidden=true};
+$("rgRanks").addEventListener("click",e=>{if(e.target.id==="rgRanks")$("rgRanks").hidden=true});
+$("rgRTabs").addEventListener("change",e=>{if(e.target.name==="rgperiod")rgRanksLoad(e.target.value)});
+$("rgQuit").onclick=rgClose;$("rgShipBack").onclick=rgClose;$("rgShopQuit").onclick=rgClose;$("rgOverLeave").onclick=rgClose;
+$("rgOverAgain").onclick=()=>rgOpen(true);
+$("rgOverSend").onclick=()=>{RG.rec="";rgSubmit();render()};
+$("rgShipList").addEventListener("click",e=>{const b=e.target.closest("[data-ship]");if(b&&RG.run&&rgChooseShip(RG.run,b.dataset.ship)){blip(620,1180,.09,.14);rgSave();render()}});
+$("rgSide").addEventListener("click",e=>{const b=e.target.closest("[data-rel],[data-die]");if(!b)return;const k=b.dataset.rel||("d"+b.dataset.die);RG.info=RG.info===k?null:k;blip(700,900,.05,.08);render()});
+$("rgSnd").onclick=()=>{$("soundBtn").click();rgSndUI()};
+window.addEventListener("resize",()=>{if(RG.on)rgSea()});
+$("rgSheet").addEventListener("click",e=>{const b=e.target.closest("button[data-c]");if(b)rgDoPick(+b.dataset.c)});
+$("rgClearGo").onclick=()=>{if(RG.run&&rgEnterShop(RG.run)){RG.diePick=false;rgSave();render();try{$("rgShop").querySelector(".panel").scrollTop=0}catch(e){}}};
+$("rgShopGo").onclick=()=>{if(RG.run&&rgLeaveShop(RG.run)){RG.diePick=false;rgSave();render();try{window.scrollTo(0,0)}catch(e){}}};
+$("rgShopBody").addEventListener("click",e=>{
+  const R=RG.run,b=e.target.closest("button");if(!R||!b)return;
+  const k=b.dataset.buy;let ok=false;
+  if(k==="rr")ok=rgReroll(R),RG.diePick=false;
+  else if(k==="d"){RG.diePick=true;rgShopUI();return}
+  else if(k&&k[0]==="r")ok=rgBuyRelic(R,+k.slice(1));
+  else if(k&&k[0]==="u")ok=rgBuyUp(R,+k.slice(1));
+  else if(b.dataset.slot!==undefined){if(b.dataset.slot==="x"){RG.diePick=false;rgShopUI();return}ok=rgBuyDie(R,+b.dataset.slot);if(ok)RG.diePick=false}
+  else if(b.dataset.sell)ok=rgSellRelic(R,b.dataset.sell);
+  if(ok){blip(880,1320,.08,.13,"triangle");rgSave();render()}
+});
+document.addEventListener("keydown",e=>{
+  if(!rgPlaying()||e.target.tagName==="INPUT"||e.target.tagName==="TEXTAREA"||!$("rgRanks").hidden)return;
+  if(![...document.querySelectorAll("#people,#voices,#acct,#ranks,#news,#board,#prof,#shop,#rep,#admin,#banned,#wrap")].every(m=>m.hidden))return;
+  if(e.code==="Space"){e.preventDefault();rgRoll()}
+  else if(e.code==="Escape")rgCancel();
+  else if(/^Digit[1-5]$/.test(e.code))rgHold(+e.code.slice(5)-1);
+});
+// while this mode is open, the page draws it instead of the home / lobby / game screens
+const rgBaseRender=render;
+render=function(){
+  if(RG.on&&!mode&&RG.run){rgRender();return}
+  if(RG.on){RG.on=false;rgSave()}
+  $("rogue").hidden=true;document.body.classList.remove("rgpx");rgBaseRender();rgHomeUI();
+};
+rgHomeUI();
+/*RG-JS-END*/
 const h=(location.hash||"").replace("#","").toUpperCase();
 if(/^[A-Z0-9]{4}$/.test(h)){$("joinCode").value=h;$("homeMsg").textContent="초대받은 테이블 코드("+h+")가 입력됐어요. 닉네임을 적고 입장을 눌러 주세요.";if(!myName)setTimeout(()=>$("nick").focus(),0)}
 $("netErr").hidden=netReady();
 renderRooms();dirStart();
 // New-version notice: every few minutes, compare our version with the one now on the site.
 // (Reloading mid-game is safe: the page rejoins the table and keeps the scores.)
-const APP_VER="2026-12-03j";
+const APP_VER="2026-12-03k";
 // version.txt (a few bytes, written on every deploy) instead of downloading the whole page
 function checkVersion(){
   if(!/^https?:$/.test(location.protocol)||document.hidden)return;
