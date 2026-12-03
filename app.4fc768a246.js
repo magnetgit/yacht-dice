@@ -3682,6 +3682,18 @@ $("feedbackBtn").onclick=()=>openBoard("feedback");
    One line on the start screen shows the newest version ("2026.11.25 ver 1.6 업데이트 공지");
    clicking it lists what changed, newest first. Add an entry at the top for every release. */
 const CHANGELOG=[
+  {ver:"2.84",time:"07:06",date:"2026.12.04",items:[
+    "요트 로그라이크를 구경할 수 있어요. 누가 항해 중이면 방 목록 위에 '○○의 항해'가 보이고, 관전을 누르면 그 사람 화면을 그대로 볼 수 있어요.",
+    "구경하는 사람과 항해하는 사람이 채팅할 수 있어요(로그인 필요). 혼자 하는 모드라 대신 굴리거나 고를 수는 없어요.",
+    "새 게임 '주사위 원정대'(시험판)가 게임 고르기 화면에 생겼어요. 장비를 골라 친구들과 보스를 토벌하는 협동 게임이에요.",
+  ]},
+  {ver:"2.83",time:"06:07",date:"2026.12.04",items:[
+    "테마 '빅뱅'을 새로 그렸어요. 초신성과 헷갈리지 않게, 금빛 격자가 늘어나며 은하들이 서로 멀어지는 모습이에요.",
+    "레벨 100 칭호, 빅뱅 닉네임 효과, 카드 앞면, 레벨 100 배지, 버튼 무늬도 금빛 격자로 맞췄어요.",
+  ]},
+  {ver:"2.82",time:"01:33",date:"2026.12.04",items:[
+    "블랙잭과 텍사스 홀덤을 당분간 닫았어요. 모아 둔 포인트와 꾸미기, 전적은 그대로 남아 있어요.",
+  ]},
   {ver:"2.81",time:"01:20",date:"2026.12.04",items:[
     "꾸미기 상점이 훨씬 빨리 열려요. 테마 그림은 보이는 것만 그리고, 한 번 그린 그림은 기억해 둬요.",
     "새 테마 4개(대항해 범선, 검은 해적선, 블랙홀, 빅뱅)에 각자 어울리는 배경 음악이 생겼어요.",
@@ -6637,45 +6649,30 @@ SCENES.blackhole={
     disk(true);
   }
 };
-// ----- 빅뱅: 한 점에서 터져 나와 퍼지고, 식어서 별이 되고, 다시 한 점으로 -----
+// ----- 빅뱅: 공간 전체가 생겨나 늘어난다. 금빛 격자가 계속 벌어지고 그 위의 은하들이 서로 멀어진다 (가운데 별 없음) -----
+const bbMottle=(w,h,seed,cols,n)=>stLayer(w,h,c=>{const R=stRand(seed);for(let i=0;i<n;i++){const x=R(0,w),y=R(0,h),r=R(.03,.11)*Math.max(w,h),col=cols[Math.floor(R(0,cols.length))],g=c.createRadialGradient(x,y,0,x,y,r);g.addColorStop(0,`rgba(${col},${R(.10,.26)})`);g.addColorStop(1,`rgba(${col},0)`);c.fillStyle=g;c.fillRect(x-r,y-r,2*r,2*r)}});
+const bbGal=(S,hue)=>stLayer(S,S,c=>{c.translate(S/2,S/2);c.scale(1,.5);const g=c.createRadialGradient(0,0,0,0,0,S/2);g.addColorStop(0,`hsla(${hue},100%,94%,.95)`);g.addColorStop(.25,`hsla(${hue},95%,70%,.4)`);g.addColorStop(1,`hsla(${hue},90%,55%,0)`);c.fillStyle=g;c.fillRect(-S/2,-S/2,S,S);c.strokeStyle=`hsla(${hue},100%,86%,.55)`;c.lineWidth=Math.max(1,S*.03);for(let arm=0;arm<2;arm++){c.beginPath();for(let i=0;i<16;i++){const a=arm*Math.PI+i*.33,r=S*(.05+i*.027);c.lineTo(Math.cos(a)*r,Math.sin(a)*r)}c.stroke()}});
+const bbHash=(a,b)=>{let x=Math.imul(a*73856093^b*19349663,2654435761)>>>0;x^=x>>>15;x=Math.imul(x,2246822519)>>>0;x^=x>>>13;return(x>>>0)/4294967296};
 SCENES.bigbang={
-  init(w,h){
-    const u=this.u=uOf(h),R=stRand(138),sm=w<700;this.cx=w*.5;this.cy=h*(sm?.38:.44);this.mr=Math.hypot(w,h)*.62;
-    this.p=many(Math.round(170*area(w,h)),()=>({a:rr(0,6.28),v:Math.pow(Math.random(),.6),tw:rr(-.5,.9),s:rr(1,3.4),h:[28,44,330,268,200,0][Math.floor(rr(0,6))],k:Math.random()}));
-    this.nb=many(sm?8:13,()=>({a:rr(0,6.28),v:rr(.2,.95),s:rr(120,250),tw:rr(-.4,.7),h:[18,40,330,275,215][Math.floor(rr(0,5))]}));
-    this.g=many(sm?4:7,()=>({a:rr(0,6.28),v:rr(.3,.85),s:rr(14,30),r:rr(0,6.28),h:[210,280,30,330][Math.floor(rr(0,4))]}));
-    this.L=stLayer(w,h,c=>{
-      const g=c.createRadialGradient(this.cx,this.cy,0,this.cx,this.cy,this.mr);g.addColorStop(0,"#2a1040");g.addColorStop(.35,"#150a2c");g.addColorStop(1,"#04030c");c.fillStyle=g;c.fillRect(0,0,w,h);
-      for(let i=0;i<Math.round(500*area(w,h));i++){c.fillStyle=`rgba(255,255,255,${R(.08,.5)})`;const s=R(.5,1.3);c.fillRect(R(0,w),R(0,h),s,s)}
-    });
-  },
-  draw(c,t,dt,w,h){
-    const u=this.u,cx=this.cx,cy=this.cy,T=18,p=(t%T)/T,mr=this.mr;c.drawImage(this.L,0,0,w,h);
-    // 0–.82: expand (fast, then slowing); .82–1: everything falls back to the point
-    const out=p<.82?1-Math.pow(1-p/.82,2.6):Math.pow(1-(p-.82)/.18,2.2),back=p>=.82,al=back?.9:Math.min(1,p*40)*(1-p*.25);
+  init(w,h){const u=this.u=uOf(h);this.sp=Math.max(w,h)/9;
+    this.L=stLayer(w,h,c=>{const g=c.createLinearGradient(0,0,w,h);g.addColorStop(0,"#4a2203");g.addColorStop(.45,"#1f0d03");g.addColorStop(1,"#070302");c.fillStyle=g;c.fillRect(0,0,w,h);
+      c.globalAlpha=.45;c.drawImage(bbMottle(w,h,71,["255,190,90","255,140,50","230,100,40","255,225,160"],26),0,0);c.globalAlpha=1;
+      {const g2=c.createRadialGradient(w*.12,h*.1,0,w*.12,h*.1,Math.max(w,h)*.9);g2.addColorStop(0,"rgba(255,214,140,.34)");g2.addColorStop(.4,"rgba(255,150,60,.10)");g2.addColorStop(1,"rgba(255,120,40,0)");c.fillStyle=g2;c.fillRect(0,0,w,h)}
+      const R=stRand(72);for(let i=0;i<Math.round(520*area(w,h));i++){c.fillStyle=`rgba(255,235,190,${R(.12,.7)})`;const s=R(.5,1.3);c.fillRect(R(0,w),R(0,h),s,s)}});
+    this.gal=[40,26,50,16].map(hh=>bbGal(Math.round(96*u),hh))},
+  draw(c,t,dt,w,h){const u=this.u,cx=w/2,cy=h/2,f=(t/16)%1,s=Math.pow(2,f),sp=this.sp*s;c.drawImage(this.L,0,0,w,h);
     c.save();c.globalCompositeOperation="lighter";
-    // the afterglow
-    let g=c.createRadialGradient(cx,cy,0,cx,cy,mr*(.12+out*.7));g.addColorStop(0,`rgba(255,220,170,${.5*(1-out*.75)})`);g.addColorStop(.3,`rgba(255,110,150,${.24*(1-out*.6)})`);g.addColorStop(.7,`rgba(110,90,255,${.14*(1-out*.4)})`);g.addColorStop(1,"rgba(60,80,255,0)");c.fillStyle=g;{const ar=mr*(.12+out*.7);c.fillRect(cx-ar,cy-ar,ar*2,ar*2)}
-    // shock rings
-    for(const n of this.nb){const r=mr*out*n.v*.8,a=n.a+n.tw*out,x=cx+Math.cos(a)*r,y=cy+Math.sin(a)*r,s=n.s*u*(.35+out*.9),ng=c.createRadialGradient(x,y,0,x,y,s),na=.27*al*(1-out*.4);ng.addColorStop(0,`hsla(${n.h},95%,66%,${na})`);ng.addColorStop(.5,`hsla(${n.h+20},90%,52%,${na*.4})`);ng.addColorStop(1,`hsla(${n.h},90%,50%,0)`);c.fillStyle=ng;c.fillRect(x-s,y-s,s*2,s*2)}
-    if(!back)for(let i=0;i<2;i++){const q=Math.min(1,p*(3-i*1.1)),r=mr*q*(.9-i*.14);if(q>=1)continue;c.strokeStyle=`hsla(${[36,300][i]},100%,74%,${(1-q)*.26})`;c.lineWidth=(22*(1-q)+6)*u;c.beginPath();c.arc(cx,cy,r,0,7);c.stroke();c.strokeStyle=`hsla(${[44,320][i]},100%,88%,${(1-q)*(1-q)*.5})`;c.lineWidth=2*u;c.beginPath();c.arc(cx,cy,r,0,7);c.stroke()}
-    // matter flying out, twisting a little as it goes
-    for(const m of this.p){const r=mr*out*m.v*.95,a=m.a+m.tw*out,x=cx+Math.cos(a)*r,y=cy+Math.sin(a)*r,cool=out*m.v;
-      c.fillStyle=`hsla(${m.h},${90-cool*20}%,${88-cool*22}%,${al*(.45+.5*m.k)})`;
-      if(out<.5&&!back){const tl=mr*(1-out)*.07*m.v;c.strokeStyle=c.fillStyle;c.lineWidth=m.s*u*.8;c.beginPath();c.moveTo(x,y);c.lineTo(x-Math.cos(a)*tl,y-Math.sin(a)*tl);c.stroke()}
-      const pr=m.s*u*(.7+.5*Math.sin(t*3+m.k*20)*m.k);c.beginPath();c.arc(x,y,pr,0,7);c.fill();if(m.k>.78){c.globalAlpha=.22;c.beginPath();c.arc(x,y,pr*3.2,0,7);c.fill();c.globalAlpha=1}}
-    // the first galaxies: small spirals that fade in once things have cooled
-    const ga=back?out:Math.max(0,(p-.3)/.25);if(ga>0)for(const q of this.g){const r=mr*out*q.v*.8,x=cx+Math.cos(q.a)*r,y=cy+Math.sin(q.a)*r,s=q.s*u*(back?out:1);
-      const gg=c.createRadialGradient(x,y,0,x,y,s);gg.addColorStop(0,`hsla(${q.h},90%,92%,${.8*Math.min(1,ga)})`);gg.addColorStop(.3,`hsla(${q.h},90%,70%,${.3*Math.min(1,ga)})`);gg.addColorStop(1,`hsla(${q.h},90%,60%,0)`);
-      c.save();c.translate(x,y);c.rotate(q.r+t*.12);c.scale(1,.45);c.fillStyle=gg;c.fillRect(-s,-s,s*2,s*2);c.strokeStyle=`hsla(${q.h},90%,86%,${.4*Math.min(1,ga)})`;c.lineWidth=1.2*u;for(let arm=0;arm<2;arm++){c.beginPath();for(let i=0;i<14;i++){const aa=arm*Math.PI+i*.34,rr2=s*(.12+i*.06);c.lineTo(Math.cos(aa)*rr2,Math.sin(aa)*rr2)}c.stroke()}c.restore()}
-    // the point itself: always there, swelling just before the next bang
-    const core=(back?1.2+(1-out)*2.6:1)*(1+.12*Math.sin(t*5)),cr=16*u*core;g=c.createRadialGradient(cx,cy,0,cx,cy,cr*4);g.addColorStop(0,"rgba(255,255,255,1)");g.addColorStop(.15,"rgba(255,236,170,.9)");g.addColorStop(.4,"rgba(255,120,170,.4)");g.addColorStop(1,"rgba(120,90,255,0)");c.fillStyle=g;c.fillRect(cx-cr*4,cy-cr*4,cr*8,cr*8);
-    c.strokeStyle="rgba(255,255,255,.7)";c.lineWidth=1.4*u;for(let i=0;i<4;i++){const a=i*Math.PI/4+t*.1,l=cr*(2.4+(i%2)*1.6);c.beginPath();c.moveTo(cx-Math.cos(a)*l,cy-Math.sin(a)*l);c.lineTo(cx+Math.cos(a)*l,cy+Math.sin(a)*l);c.stroke()}
-    // the bang: one soft flash, never a strobe
-    if(p<.05){g=c.createRadialGradient(cx,cy,0,cx,cy,mr);const a=(1-p/.05)*.5;g.addColorStop(0,`rgba(255,255,255,${a})`);g.addColorStop(.5,`rgba(255,220,190,${a*.5})`);g.addColorStop(1,"rgba(255,200,220,0)");c.fillStyle=g;c.fillRect(0,0,w,h)}
-    c.restore();
-  }
-};
+    // the light that fills all of space at once: a slow warm breath, no centre
+    c.fillStyle=`rgba(255,200,120,${.05+.035*Math.sin(t*.4)})`;c.fillRect(0,0,w,h);
+    // the grid of space, stretching; new lines fade in between the old ones
+    const nx=Math.ceil(w/2/sp)+1,ny=Math.ceil(h/2/sp)+1;c.lineWidth=1.2*u;
+    for(let k=-nx;k<=nx;k++){const a=(k&1?f:1)*.34;c.strokeStyle=`rgba(255,205,120,${a})`;c.beginPath();c.moveTo(cx+k*sp,0);c.lineTo(cx+k*sp,h);c.stroke()}
+    for(let j=-ny;j<=ny;j++){const a=(j&1?f:1)*.34;c.strokeStyle=`rgba(255,205,120,${a})`;c.beginPath();c.moveTo(0,cy+j*sp);c.lineTo(w,cy+j*sp);c.stroke()}
+    // galaxies ride on the grid and drift apart with it
+    for(let k=-nx;k<=nx;k++)for(let j=-ny;j<=ny;j++){if(!k&&!j)continue;let a=k,b=j;while(!(a&1)&&!(b&1)){a>>=1;b>>=1}const hv=bbHash(a,b);if(hv>.5)continue;
+      const al=((k&1)||(j&1))?f:1,x=cx+(k+(bbHash(a+7,b)-.5)*.5)*sp,y=cy+(j+(bbHash(a,b+7)-.5)*.5)*sp,im=this.gal[Math.floor(hv*13.3)%4],S=im.width/ST.dpr*(.6+bbHash(a+3,b+3)*.8);
+      c.globalAlpha=al*(.75+.25*Math.sin(t*1.3+hv*40));c.save();c.translate(x,y);c.rotate(hv*20+t*.05);c.drawImage(im,-S/2,-S/2,S,S);c.restore()}
+    c.globalAlpha=1;c.restore()}};
 // ----- 이름 등록 -----
 Object.assign(SITE_TH,{galleon:{n:"대항해 범선",scene:"galleon",bgm:"voyage"},pirate:{n:"검은 해적선",scene:"pirate",bgm:"blackflag"},blackhole:{n:"블랙홀",scene:"blackhole",bgm:"horizon"},bigbang:{n:"빅뱅",scene:"bigbang",bgm:"genesis"}});
 for(const k of["rgsail","rgsea","rgkraken","lvbh","lvbb"])TITLE_ST.add(k);
@@ -8258,7 +8255,7 @@ function rgValid(r){
     return true;
   }catch(e){return false}
 }
-function rgSave(){store.set(RGK,RG.run?JSON.stringify(RG.run):"")}
+function rgSave(){if(RG.watch)return;store.set(RGK,RG.run?JSON.stringify(RG.run):"")}
 function rgStored(){try{const r=JSON.parse(store.get(RGK)||"null");if(!rgValid(r))return null;if(r.st&&r.st.b)r.st.b.rolling=false;return r}catch(e){return null}}
 function rgBest(){try{const b=JSON.parse(store.get(RGBEST)||"null");return b&&isInt(b.stage,0,9999)&&b.score>=0?b:null}catch(e){return null}}
 function rgHomeUI(){
@@ -8269,6 +8266,7 @@ function rgHomeUI(){
   el.textContent=b?"내 최고 기록: 스테이지 "+b.stage+"개 통과 · 총점 "+rgN(b.score):"";el.hidden=!b;
 }
 function rgOpen(fresh){
+  if(RG.watch)return;
   if(BAN.info){$("banned").hidden=false;return}
   if(mode)return;
   let r=fresh?null:(RG.run||rgStored());
@@ -8281,6 +8279,8 @@ function rgOpen(fresh){
   render();
 }
 function rgClose(){
+  if(RG.watch){rgwLeave();return}
+  rgwHostStop();
   const v=RG.v;if(v&&v.anim)v.anim.stop();
   if(RG.run&&RG.run.st&&RG.run.st.b)RG.run.st.b.rolling=false;
   stopPending.delete(myCid);RG.on=false;rgSave();stopRattle();
@@ -8293,7 +8293,7 @@ function rgView(){
   v.dieEls.forEach((d,i)=>{d.onclick=()=>rgHold(i)});
   $("rgBoard").appendChild(v.el);return v;
 }
-const rgPlaying=()=>RG.on&&RG.run&&RG.run.phase==="play";
+const rgPlaying=()=>RG.on&&!RG.watch&&RG.run&&RG.run.phase==="play";
 function rgRoll(){
   if(!rgPlaying()||busy.get(myCid))return;
   const R=RG.run,b=R.st.b;
@@ -8371,7 +8371,7 @@ function rgEnd(){
 }
 // the result goes to the server through a function (never a direct insert); signed-out runs stay on this device
 async function rgSubmit(){
-  const R=RG.run;if(!R||R.phase!=="over"||R.sent)return;
+  const R=RG.run;if(RG.watch||!R||R.phase!=="over"||R.sent)return;
   if(ACC.failed){RG.rec="off";return}
   if(!ACC.sb||!ACC.uid){RG.rec="anon";return}
   if(RG.rec==="saving")return;
@@ -8529,7 +8529,7 @@ function rgGainHTML(R){
 }
 function rgOverUI(){
   const R=RG.run,b=rgBest();
-  $("rgOverBody").innerHTML=`<p class="rg-big">스테이지 ${R.cleared}개 통과</p><ul class="rg-rw"><li><span>멈춘 곳</span><b>스테이지 ${R.stage} · ${esc(rgMon(R.stage).n)} (남은 체력 ${rgN(Math.max(0,R.st.target-R.st.score))} / ${rgN(R.st.target)})</b></li><li><span>총점</span><b>${rgN(R.total)}</b></li><li><span>한 번에 낸 최고 점수</span><b>${rgN(R.best||0)}</b></li><li><span>배</span><b>${esc((rgBy(RGD.ships,R.ship)||{n:""}).n)}</b></li>${b?`<li><span>내 최고 기록</span><b>${b.stage}개 통과 · ${rgN(b.score)}</b></li>`:""}${R.sent&&isInt(R.pts,0,999)?`<li class="sum"><span>받은 포인트</span><b>+${R.pts}P</b></li>`:""}</ul>${rgGainHTML(R)}`;
+  $("rgOverBody").innerHTML=`<p class="rg-big">스테이지 ${R.cleared}개 통과</p><ul class="rg-rw"><li><span>멈춘 곳</span><b>스테이지 ${R.stage} · ${esc(rgMon(R.stage).n)} (남은 체력 ${rgN(Math.max(0,R.st.target-R.st.score))} / ${rgN(R.st.target)})</b></li><li><span>총점</span><b>${rgN(R.total)}</b></li><li><span>한 번에 낸 최고 점수</span><b>${rgN(R.best||0)}</b></li><li><span>배</span><b>${esc((rgBy(RGD.ships,R.ship)||{n:""}).n)}</b></li>${b&&!RG.watch?`<li><span>내 최고 기록</span><b>${b.stage}개 통과 · ${rgN(b.score)}</b></li>`:""}${R.sent&&isInt(R.pts,0,999)?`<li class="sum"><span>받은 포인트</span><b>+${R.pts}P</b></li>`:""}</ul>${rgGainHTML(R)}`;
   $("rgOverRec").textContent=rgRecNote();
   $("rgOverSend").hidden=!(!R.sent&&ACC.uid&&ACC.sb&&RG.rec!=="saving"&&RG.rec!=="fast"&&RG.rec!=="");
 }
@@ -8695,7 +8695,9 @@ document.addEventListener("keydown",e=>{
 // while this mode is open, the page draws it instead of the home / lobby / game screens
 const rgBaseRender=render;
 render=function(){
-  if(RG.on&&!mode&&RG.run){rgRender();return}
+  if(RG.on&&!mode&&RG.run){rgRender();rgwTick();return}
+  if(RG.watch&&RG.on){RG.watch=null;RG.run=null;rgwDrop()}   // left the watched run some other way (e.g. an invite)
+  if(RGW.host)rgwHostStop();
   const was=RG.on;if(was){RG.on=false;rgSave()}
   $("rogue").hidden=true;document.body.classList.remove("rgpx");if(was||RGM.timer)bgmRefresh();rgBaseRender();rgHomeUI();
 };
@@ -8707,6 +8709,160 @@ bgmRefresh=function(){
   if(RGM.timer)rgmStop();rgBaseBgm();
 };
 rgHomeUI();
+/* ===== 요트 로그라이크: 구경하기 (rogue-src/watch.js) =====
+   A run is still played alone. Others can only look and talk:
+   - the player's page sends a copy of the run (never its id, so nobody else can hand it in) on a Supabase Realtime
+     channel "rgw-<player cid>" whenever the screen changes, and only while somebody is looking;
+   - a watcher's page draws that copy with the same rgRender, with every control switched off (RG.watch), and never saves it;
+   - who is on a run is read from the lounge presence (field rg = stage), shown as rows above the room list;
+   - chat is a broadcast on the same channel: signed-in people only, words masked on both ends. */
+const RGW={ch:null,host:false,viewers:[],sent:"",t:0,msgs:[],hiT:0,goneT:0,open:false,lastSay:0,stage:-1,rooms:null,mh:null};
+const rgwName=()=>(myName||$("nick").value.trim()||"손님").slice(0,12);
+const rgwCidOk=c=>typeof c==="string"&&/^[A-Za-z0-9_-]{4,40}$/.test(c);
+function rgwSnap(){const R=RG.run;if(!R)return null;const r=JSON.parse(JSON.stringify(R));r.id="watch";for(const k of["sent","feats","pts","day","dayMax","ach","hadRel"])delete r[k];return r}
+function rgwRelist(){try{LC.last="";lcTrack()}catch(e){}}
+function rgwJoin(cid,host){
+  const ch=ACC.sb.channel("rgw-"+cid,{config:{presence:{key:myCid},broadcast:{self:false}}});
+  ch.on("presence",{event:"sync"},()=>{
+    if(RGW.ch!==ch)return;const v=[];let hostOn=false;
+    for(const [k,arr] of Object.entries(ch.presenceState())){const x=arr[arr.length-1];if(!x)continue;if(k===cid){hostOn=true;continue}v.push(maskBad(String(x.name||"손님").slice(0,12)))}
+    const more=v.length>RGW.viewers.length;RGW.viewers=v;
+    if(host){if(more)toast(v[v.length-1]+"님이 구경하러 왔어요.");rgwRelist();rgwTick()}
+    else if(RG.watch&&RG.watch.got){
+      if(hostOn){clearTimeout(RGW.goneT);RGW.goneT=0}
+      else if(!RGW.goneT)RGW.goneT=setTimeout(()=>{if(RGW.ch===ch){toast("항해하던 사람이 나갔어요.");rgwLeave()}},12000);
+    }
+    rgwUI();
+  });
+  ch.on("broadcast",{event:"say"},m=>rgwSayIn(m&&m.payload,false));
+  if(host)ch.on("broadcast",{event:"hi"},()=>{RGW.sent="";rgwTick()});
+  else{
+    ch.on("broadcast",{event:"run"},m=>rgwRunIn(m&&m.payload));
+    ch.on("broadcast",{event:"bye"},()=>{if(RGW.ch===ch){toast("항해하던 사람이 나갔어요.");rgwLeave()}});
+  }
+  ch.subscribe(s=>{if(s!=="SUBSCRIBED"||RGW.ch!==ch)return;Promise.resolve(ch.track({name:rgwName(),uid:ACC.uid||null})).catch(()=>{});if(!host)rgwHi()});
+  return ch;
+}
+function rgwDrop(){
+  const ch=RGW.ch;RGW.ch=null;RGW.host=false;RGW.viewers=[];RGW.sent="";
+  clearTimeout(RGW.hiT);clearTimeout(RGW.goneT);clearTimeout(RGW.t);RGW.hiT=RGW.goneT=RGW.t=0;
+  if(ch){try{ACC.sb.removeChannel(ch)}catch(e){}}
+  rgwUI();
+}
+/* ---------- the player's side ---------- */
+function rgwHostStart(){
+  if(RGW.ch||RG.watch||!ACC.sb||BAN.info||!rgwCidOk(myCid))return;
+  RGW.host=true;RGW.viewers=[];RGW.msgs=[];RGW.sent="";RGW.open=false;RGW.ch=rgwJoin(myCid,true);rgwUI();
+}
+function rgwHostStop(){
+  if(!RGW.host)return;
+  try{RGW.ch.send({type:"broadcast",event:"bye",payload:{}})}catch(e){}
+  rgwDrop();RGW.stage=-1;rgwRelist();
+}
+// after every draw of the mode: keep the lounge row right and, if somebody is looking, send what changed (at most 4 a second)
+function rgwTick(){
+  if(RG.watch||!RG.on)return;
+  if(!RGW.ch)rgwHostStart();
+  const st=RG.run?RG.run.stage:0;if(st!==RGW.stage){RGW.stage=st;rgwRelist()}
+  if(!RGW.host||!RGW.ch||!RGW.viewers.length||RGW.t)return;
+  RGW.t=setTimeout(()=>{
+    RGW.t=0;if(!RGW.host||!RGW.ch||!RG.on||RG.watch)return;
+    const r=rgwSnap();if(!r)return;const s=JSON.stringify(r);if(s===RGW.sent)return;RGW.sent=s;
+    try{RGW.ch.send({type:"broadcast",event:"run",payload:{r,n:rgwName()}})}catch(e){}
+  },250);
+}
+/* ---------- the watcher's side ---------- */
+function rgwOpen(cid,name){
+  if(BAN.info){$("banned").hidden=false;return}
+  if(mode||RG.on||RGW.ch||!ACC.sb||!rgwCidOk(cid)||cid===myCid)return;
+  RG.watch={cid,name:String(name||"손님").slice(0,12),got:false,n:0};RGW.msgs=[];RGW.viewers=[];RGW.host=false;RGW.open=true;
+  RGW.ch=rgwJoin(cid,false);toast(RG.watch.name+"의 항해에 연결하는 중…");
+}
+function rgwHi(){
+  const ch=RGW.ch,w=RG.watch;if(!ch||!w||w.got)return;
+  if(w.n++>=6){toast("항해 화면을 받지 못했어요. 잠시 뒤 다시 해 주세요.");rgwLeave();return}
+  try{ch.send({type:"broadcast",event:"hi",payload:{}})}catch(e){}
+  RGW.hiT=setTimeout(rgwHi,2000);
+}
+function rgwClearView(){if(RG.v){const v=RG.v;if(v.anim)v.anim.stop();if(trayRO)trayRO.unobserve(v.tray);v.el.remove();RG.v=null}RG.sheet="";RG.side="";RG.diePick=false;RG.info=null;RG.hold=0;RG.hitK=undefined;RGT.seen=undefined;RGT.land=null;RGT.parts=[]}
+function rgwRunIn(p){
+  const w=RG.watch;if(!w||!p||mode)return;const r=p.r;if(!rgValid(r))return;
+  if(typeof p.n==="string"&&p.n)w.name=maskBad(p.n.slice(0,12));
+  const first=!w.got;w.got=true;clearTimeout(RGW.hiT);RGW.hiT=0;clearTimeout(RGW.goneT);RGW.goneT=0;
+  if(first){rgwClearView();RG.on=true;rgFont()}
+  RG.run=r;
+  if(first){busy.set(myCid,false);bgmRefresh();try{window.scrollTo(0,0)}catch(e){}rgwRelist()}
+  render();rgwUI();
+}
+// back to the first screen; my own saved run was never touched and is read again from this device when I sail
+function rgwLeave(){
+  stopRattle();stopPending.delete(myCid);
+  RG.watch=null;RG.run=null;RG.on=false;rgwDrop();rgwClearView();
+  $("rogue").hidden=true;document.body.classList.remove("rgpx");render();bgmRefresh();rgwRelist();
+}
+/* ---------- chat + the small bar ---------- */
+function rgwSayIn(p,me){
+  if(!p||typeof p.b!=="string"||!RGW.ch)return;
+  if(!me&&isUUID(p.uid)&&typeof opsBlocked==="function"&&opsBlocked(p.uid))return;
+  const b=maskBad(p.b.replace(/\s+/g," ").trim().slice(0,100));if(!b)return;
+  RGW.msgs.push({n:maskBad(String(p.n||"손님").slice(0,12)),b,me:!!me});if(RGW.msgs.length>40)RGW.msgs.shift();
+  if(!me)RGW.open=true;
+  rgwUI();
+}
+function rgwSay(){
+  const inp=$("rgWInput"),raw=inp.value.replace(/\s+/g," ").trim().slice(0,100);
+  if(!raw||!RGW.ch||!ACC.uid||BAN.info)return;
+  if(Date.now()-RGW.lastSay<1000){toast("조금 천천히 보내 주세요.");return}
+  const why=spamWhy(raw);if(why&&why!=="abuse"){toast(SPAM_MSG[why]);return}
+  const p={n:rgwName(),b:maskBad(raw),uid:ACC.uid};RGW.lastSay=Date.now();inp.value="";
+  try{RGW.ch.send({type:"broadcast",event:"say",payload:p})}catch(e){}
+  rgwSayIn(p,true);
+}
+function rgwUI(){
+  const el=$("rgWatch");if(!el)return;
+  const w=RG.watch,n=RGW.viewers.length,show=!!(RGW.ch&&(w?w.got:n||RGW.msgs.length));
+  el.hidden=!show;if(!show)return;
+  $("rgWTitle").textContent=w?`${w.name}의 항해 구경 중 · 관전 ${n}명`:`관전 ${n}명${n?" · "+RGW.viewers.slice(0,3).join(", ")+(n>3?" 외":""):""}`;
+  $("rgWQuit").hidden=!w;el.classList.toggle("fold",!RGW.open);$("rgWFold").textContent=RGW.open?"접기":"채팅";
+  const on=!!(ACC.uid&&!BAN.info);$("rgWInput").disabled=!on;$("rgWInput").placeholder=on?"채팅 (Enter로 보내기)":"로그인하면 채팅할 수 있어요";
+  const h=RGW.msgs.map(m=>`<li${m.me?' class="me"':""}><b>${esc(m.n)}</b> ${esc(m.b)}</li>`).join("")||'<li class="dm">같이 보면서 이야기해 보세요.</li>';
+  if(RGW.mh!==h){RGW.mh=h;const ul=$("rgWMsgs");ul.innerHTML=h;ul.scrollTop=ul.scrollHeight}
+}
+/* ---------- the lounge: who is on a run, above the room list ---------- */
+function rgwRooms(){
+  let ul=$("rgwList");
+  if(!ul){const rl=$("roomList");if(!rl)return;ul=document.createElement("ul");ul.className="rlist";ul.id="rgwList";ul.hidden=true;rl.parentNode.insertBefore(ul,rl);
+    ul.addEventListener("click",e=>{const b=e.target.closest("button[data-rgw]");if(b)rgwOpen(b.dataset.rgw,b.dataset.name)})}
+  const list=[];
+  try{if(LC.ch)for(const [k,arr] of Object.entries(LC.ch.presenceState())){
+    const x=arr[arr.length-1];if(!x||k===myCid||!rgwCidOk(k)||!isInt(x.rg,1,9999)||(x.ns||"")!==HUBNS||(x.g||"yacht")!=="yacht")continue;
+    if(isUUID(x.uid)&&typeof opsBlocked==="function"&&opsBlocked(x.uid))continue;
+    list.push({cid:k,name:maskBad(String(x.name||"손님").slice(0,12)),st:x.rg,w:isInt(x.rgw,0,99)?x.rgw:0})}}catch(e){}
+  list.sort((a,b)=>b.st-a.st||a.name.localeCompare(b.name,"ko"));
+  const h=list.map(p=>`<li class="ph-play"><div class="rinfo"><span><b>${esc(p.name)}의 항해</b> <span class="tag">요트 로그라이크</span></span><span class="note">${esc(p.name)} 플레이 중 · 스테이지 ${p.st}${p.w?" · 관전 "+p.w:""}</span></div><span class="rbtns"><button class="btn small ghost" type="button" data-rgw="${esc(p.cid)}" data-name="${esc(p.name)}" title="혼자 하는 모드라 참가는 못 해요. 보면서 채팅은 할 수 있어요.">관전</button></span></li>`).join("");
+  if(RGW.rooms!==h){RGW.rooms=h;ul.innerHTML=h}
+  ul.hidden=!list.length;
+}
+const rgwBaseInfo=lcTrackInfo;
+lcTrackInfo=function(){
+  const i=rgwBaseInfo();
+  try{if(RG.watch){if(RG.on)i.where="로그라이크 관전 중"}else if(RG.on&&RG.run&&RGW.host){i.rg=RG.run.stage;i.rgw=RGW.viewers.length}}catch(e){}
+  return i;
+};
+const rgwBaseWho=lcRenderWho;
+lcRenderWho=function(){rgwBaseWho();rgwRooms()};
+/* ---------- wiring ---------- */
+// while watching, nothing in the mode can be pressed except looking things up, sound, and the ways out
+$("rogue").addEventListener("click",e=>{
+  if(!RG.watch)return;
+  if(e.target.closest("#rgWatch,[data-rel],[data-die],#rgQuit,#rgSnd,#rgMus,#rgShipBack,#rgShopQuit,#rgOverLeave,#rgRankBtn2,#rgOverRanks"))return;
+  e.stopPropagation();e.preventDefault();
+},true);
+$("rgWForm").addEventListener("submit",e=>{e.preventDefault();rgwSay()});
+$("rgWFold").onclick=()=>{RGW.open=!RGW.open;rgwUI()};
+$("rgWQuit").onclick=()=>{if(RG.watch)rgwLeave()};
+window.addEventListener("pagehide",()=>{try{if(RGW.host&&RGW.ch)RGW.ch.send({type:"broadcast",event:"bye",payload:{}})}catch(e){}});
+try{if(window.__yd)window.__yd.rgw={S:RGW,open:rgwOpen,leave:rgwLeave,rooms:rgwRooms}}catch(e){}
 /*RG-JS-END*/
 /*OPS-JS-BEGIN*/
 /* ---------- ops: settings, my-turn cue, faster effects, "are you sure", opinions, error reports, usage counts ----------
@@ -9106,11 +9262,16 @@ function opsBlockList(){const ul=$("optBlk");if(!ul)return;$("optBlkBox").hidden
    (such rooms are already in the public room list). The friends panel then shows "같이 하기". ----- */
 function opsRoomCode(){try{return mode==="online"&&G&&G.pub&&!G.lock&&/^[A-Z0-9]{4}$/.test(code||"")?code:""}catch(e){return""}}
 const OPS_DIR={yacht:"yacht-dice",onecard:"onecard",blackjack:"blackjack",holdem:"holdem"};
+setTimeout(()=>gClosedApply(),0);
+/* ----- games closed for now (switch: var CLOSED_GAMES in the page head). Links to them are taken out of the home line. ----- */
+const GCLOSED=new Set((typeof CLOSED_GAMES==="string"?CLOSED_GAMES:"").split(",").filter(Boolean));
+function gClosedApply(){try{for(const a of document.querySelectorAll(".homeback a")){const m=/^\.\.\/([a-z-]+)\/$/.exec(a.getAttribute("href")||""),g=m&&Object.keys(OPS_DIR).find(k=>OPS_DIR[k]===m[1]);if(g&&GCLOSED.has(g)){const pv=a.previousSibling;if(pv&&pv.nodeType===3)pv.remove();a.remove()}}}catch(e){}}
 function opsFollow(uid){
   try{
     const s=frStatus(uid);if(!s.rc){toast("친구가 지금은 들어갈 수 있는 공개 방에 없어요.");frRender();return}
     if(mode){toast("지금 있는 방에서 나간 뒤에 눌러 주세요.");return}
     if(s.g===ACH_GAME){frClose();enterTable(s.rc,false);return}
+    if(GCLOSED.has(s.g)){toast(`${GAME_NAME[s.g]||"그 게임"}은(는) 잠시 닫았어요.`);return}
     if(!OPS_DIR[s.g])return;
     if(!/\/$/.test(location.pathname)){toast(`친구는 ${GAME_NAME[s.g]||"다른 게임"}에 있어요. 그 게임으로 가서 코드 ${s.rc}로 들어가 주세요.`);return}   // (a local test file: no sibling game folders)
     location.href="../"+OPS_DIR[s.g]+"/?fj=1#"+s.rc;
@@ -9413,7 +9574,7 @@ $("netErr").hidden=netReady();
 renderRooms();dirStart();
 // New-version notice: every few minutes, compare our version with the one now on the site.
 // (Reloading mid-game is safe: the page rejoins the table and keeps the scores.)
-const APP_VER="2026-12-04y";
+const APP_VER="2026-12-04zb";
 // version.txt (a few bytes, written on every deploy) instead of downloading the whole page
 function checkVersion(){
   if(!/^https?:$/.test(location.protocol)||document.hidden)return;
