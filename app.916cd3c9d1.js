@@ -1218,7 +1218,11 @@ function d3Load(){
     try{render()}catch(e){}
   }).catch(()=>{}).finally(()=>{D3.loading=false});
 }
-d3Load();
+// The 3D libraries (about 190KB) are not needed to show the first screen, so they are fetched once it has settled
+// (about 2.5s in, when the browser is idle), or at once if a room, a game or the roguelike starts before that.
+{let done=false;const go=()=>{if(done)return;done=true;d3Load()},idle=window.requestIdleCallback||(f=>setTimeout(f,1));
+  setTimeout(()=>idle(go,{timeout:3000}),2500);
+  const iv=setInterval(()=>{if(done){clearInterval(iv);return}try{if((typeof G!=="undefined"&&G)||!$("game").hidden||document.body.classList.contains("rgpx"))go()}catch(e){}},200)}
 function setDice3d(on){
   D3.on=on;store.set("yd-dice3d",on?"on":"off");
   if(!on){
@@ -2689,6 +2693,13 @@ function fxAuraSync(v){
   fxGo();
 }
 // shop: the die rolls back and forth on a little loop, with its trail
+// dice previews in the shop: an effect starts only when its card comes on screen (a few at a time), and rests while it is off screen
+let pvIO=null;
+function fxPvWatch(root){
+  const all=root.querySelectorAll("[data-pvfx]");
+  if(typeof IntersectionObserver!=="function"){for(const pv of all)fxPreview(pv,pv.dataset.pvfx);return}
+  if(!pvIO)pvIO=new IntersectionObserver(es=>{let n=0;for(const e of es){const el=e.target;el.__vis=e.isIntersecting;if(e.isIntersecting&&!el.__pv){el.__pv=1;setTimeout(()=>{if(el.isConnected)fxPreview(el,el.dataset.pvfx)},40*n++)}}},{rootMargin:"40px"});
+  for(const pv of all)pvIO.observe(pv)}
 function fxPreview(box,fx){
   if(!SKIN[fx]||fxReduced())return;
   const die=box.querySelector(".die");if(!die)return;
@@ -2696,6 +2707,7 @@ function fxPreview(box,fx){
   L.aura={kind:"pv",els:()=>[]};
   const step=now=>{
     if(!box.isConnected){return}
+    if(box.__vis===false){prev=null;last=0;requestAnimationFrame(step);return}
     const dt=last?(now-last)/1000:0;last=now;const br=box.getBoundingClientRect(),r=die.getBoundingClientRect();
     const x=r.left+r.width/2-br.left,y=r.top+r.height/2-br.top;
     if(prev&&dt>0&&br.bottom>0&&br.top<innerHeight)fxTrail(L,fx,"pv",x,y,prev.x,prev.y,dt,r.width*.9);
@@ -3363,8 +3375,15 @@ function itemPreview(it){
     const fxn=SKIN[d.fx]?d.fx:"";
     return`<div class="pv"${fxn?` data-pvfx="${fxn}"`:""} style="--die:${c.bg};--pip:${c.pip};--pipred:${c.red}${c.ring?`;--pipring:${c.ring};--pipringw:1.5px`:""}"><span class="dxwrap${DICE_FX.has(d.fx)?" dx-"+d.fx:""}${fxn&&!reduced?" roll":""}"><span class="die v5">${pip}</span></span></div>`}
   const a=hex(d.a,"#165a4d"),b=hex(d.b,"#0c3a32");
-  return`<div class="pboard ft-${FELT_FX.has(feltFx(d))?feltFx(d):"none"}" style="--felt:${a};--felt2:${b};display:block;padding:0;border:0;background:none;box-shadow:none"><div class="tray" style="height:64px;min-height:0;border-radius:10px">${feltLayer(FELT_FX.has(feltFx(d))?feltFx(d):"")}</div></div>`;
+  return`<div class="pboard ft-${FELT_FX.has(feltFx(d))?feltFx(d):"none"}" style="--felt:${a};--felt2:${b};display:block;padding:0;border:0;background:none;box-shadow:none"><div class="tray" style="height:64px;min-height:0;border-radius:10px"${FZ_SEEN.has(feltFx(d))||!FELT_FX.has(feltFx(d))?"":` data-fzl="${feltFx(d)}"`}>${FZ_SEEN.has(feltFx(d))?feltLayer(feltFx(d)):""}</div></div>`;
 }
+// felt previews: the first time a felt's effect layer is put on screen the browser stalls for a moment (masks, noise, gradients),
+// so new ones are added one at a time between frames instead of all at once; ones seen before go in straight away
+const FZ_SEEN=new Set(),FZ_Q=[];let fzBusy=false;
+function feltFill(root){for(const el of root.querySelectorAll("[data-fzl]"))FZ_Q.push(el);fzPump()}
+function fzPump(){
+  if(fzBusy)return;let el;while((el=FZ_Q.shift())&&!el.isConnected);if(!el)return;fzBusy=true;
+  setTimeout(()=>requestAnimationFrame(()=>{try{const fx=el.dataset.fzl;el.removeAttribute("data-fzl");el.innerHTML=feltLayer(fx);FZ_SEEN.add(fx)}catch(e){}fzBusy=false;fzPump()}),60)}
 /* grades: by what an item does (its price follows that). An item can name its own grade in data.tier. */
 const ITEM_TIERS={common:"일반",rare:"고급",epic:"희귀",legend:"전설"};
 function tierOf(it){const t=it.data&&it.data.tier;if(ITEM_TIERS[t])return t;const p=it.price|0;return p>=250?"legend":p>=110?"epic":p>=50?"rare":"common"}
@@ -3383,8 +3402,8 @@ function renderShop(){
       :`<button class="btn small" type="button" data-buy="${it.id}" ${bal<it.price?"disabled":""}>${bal<it.price?`${it.price-bal}P 부족`:"사기"}</button>`;
     const tr=tierOf(it),hot=SHOP.hot&&SHOP.hot.has(it.id);
     return`<div class="sitem t-${tr}${on?" on":""}${lvq?" lvr":""}"><span class="tierb">${rgq?"항해 보상":lvq?"레벨 보상":ITEM_TIERS[tr]}</span>${hot?'<span class="hotb">HOT</span>':""}${itemPreview(it)}<div class="nm2"><span>${esc(it.name)}</span><span class="pr">${own?"보유":rgq?"⚓ "+rgq:lvq?"Lv "+lvq:it.price+"P"}</span></div>${btn}${opsTryBtn(it,own)}</div>`}).join("")}</div>`;
-  for(const pv of $("shopBody").querySelectorAll("[data-pvfx]"))fxPreview(pv,pv.dataset.pvfx);
-  themeThumbs($("shopBody"));
+  fxPvWatch($("shopBody"));
+  themeThumbs($("shopBody"));feltFill($("shopBody"));
 }
 $("shopTabs").addEventListener("change",e=>{if(e.target.name==="shopkind"){SHOP.kind=e.target.value;renderShop()}});
 $("shopBody").addEventListener("click",async e=>{
@@ -3663,6 +3682,18 @@ $("feedbackBtn").onclick=()=>openBoard("feedback");
    One line on the start screen shows the newest version ("2026.11.25 ver 1.6 업데이트 공지");
    clicking it lists what changed, newest first. Add an entry at the top for every release. */
 const CHANGELOG=[
+  {ver:"2.83",time:"06:07",date:"2026.12.04",items:[
+    "테마 '빅뱅'을 새로 그렸어요. 초신성과 헷갈리지 않게, 금빛 격자가 늘어나며 은하들이 서로 멀어지는 모습이에요.",
+    "레벨 100 칭호, 빅뱅 닉네임 효과, 카드 앞면, 레벨 100 배지, 버튼 무늬도 금빛 격자로 맞췄어요.",
+  ]},
+  {ver:"2.82",time:"01:33",date:"2026.12.04",items:[
+    "블랙잭과 텍사스 홀덤을 당분간 닫았어요. 모아 둔 포인트와 꾸미기, 전적은 그대로 남아 있어요.",
+  ]},
+  {ver:"2.81",time:"01:20",date:"2026.12.04",items:[
+    "꾸미기 상점이 훨씬 빨리 열려요. 테마 그림은 보이는 것만 그리고, 한 번 그린 그림은 기억해 둬요.",
+    "새 테마 4개(대항해 범선, 검은 해적선, 블랙홀, 빅뱅)에 각자 어울리는 배경 음악이 생겼어요.",
+    "첫 화면이 조금 가벼워졌어요(3D 주사위는 필요할 때 받아요).",
+  ]},
   {ver:"2.80",time:"23:59",date:"2026.12.03",items:[
     "꾸미기 상점: 휴대폰에서 항해 보상 버튼 글자가 칸 밖으로 넘치던 것을 고쳤어요('⚓ 6스테이지 돌파').",
     "브라우저 탭에 주사위 아이콘이 보여요.",
@@ -6613,47 +6644,32 @@ SCENES.blackhole={
     disk(true);
   }
 };
-// ----- 빅뱅: 한 점에서 터져 나와 퍼지고, 식어서 별이 되고, 다시 한 점으로 -----
+// ----- 빅뱅: 공간 전체가 생겨나 늘어난다. 금빛 격자가 계속 벌어지고 그 위의 은하들이 서로 멀어진다 (가운데 별 없음) -----
+const bbMottle=(w,h,seed,cols,n)=>stLayer(w,h,c=>{const R=stRand(seed);for(let i=0;i<n;i++){const x=R(0,w),y=R(0,h),r=R(.03,.11)*Math.max(w,h),col=cols[Math.floor(R(0,cols.length))],g=c.createRadialGradient(x,y,0,x,y,r);g.addColorStop(0,`rgba(${col},${R(.10,.26)})`);g.addColorStop(1,`rgba(${col},0)`);c.fillStyle=g;c.fillRect(x-r,y-r,2*r,2*r)}});
+const bbGal=(S,hue)=>stLayer(S,S,c=>{c.translate(S/2,S/2);c.scale(1,.5);const g=c.createRadialGradient(0,0,0,0,0,S/2);g.addColorStop(0,`hsla(${hue},100%,94%,.95)`);g.addColorStop(.25,`hsla(${hue},95%,70%,.4)`);g.addColorStop(1,`hsla(${hue},90%,55%,0)`);c.fillStyle=g;c.fillRect(-S/2,-S/2,S,S);c.strokeStyle=`hsla(${hue},100%,86%,.55)`;c.lineWidth=Math.max(1,S*.03);for(let arm=0;arm<2;arm++){c.beginPath();for(let i=0;i<16;i++){const a=arm*Math.PI+i*.33,r=S*(.05+i*.027);c.lineTo(Math.cos(a)*r,Math.sin(a)*r)}c.stroke()}});
+const bbHash=(a,b)=>{let x=Math.imul(a*73856093^b*19349663,2654435761)>>>0;x^=x>>>15;x=Math.imul(x,2246822519)>>>0;x^=x>>>13;return(x>>>0)/4294967296};
 SCENES.bigbang={
-  init(w,h){
-    const u=this.u=uOf(h),R=stRand(138),sm=w<700;this.cx=w*.5;this.cy=h*(sm?.38:.44);this.mr=Math.hypot(w,h)*.62;
-    this.p=many(Math.round(170*area(w,h)),()=>({a:rr(0,6.28),v:Math.pow(Math.random(),.6),tw:rr(-.5,.9),s:rr(1,3.4),h:[28,44,330,268,200,0][Math.floor(rr(0,6))],k:Math.random()}));
-    this.nb=many(sm?8:13,()=>({a:rr(0,6.28),v:rr(.2,.95),s:rr(120,250),tw:rr(-.4,.7),h:[18,40,330,275,215][Math.floor(rr(0,5))]}));
-    this.g=many(sm?4:7,()=>({a:rr(0,6.28),v:rr(.3,.85),s:rr(14,30),r:rr(0,6.28),h:[210,280,30,330][Math.floor(rr(0,4))]}));
-    this.L=stLayer(w,h,c=>{
-      const g=c.createRadialGradient(this.cx,this.cy,0,this.cx,this.cy,this.mr);g.addColorStop(0,"#2a1040");g.addColorStop(.35,"#150a2c");g.addColorStop(1,"#04030c");c.fillStyle=g;c.fillRect(0,0,w,h);
-      for(let i=0;i<Math.round(500*area(w,h));i++){c.fillStyle=`rgba(255,255,255,${R(.08,.5)})`;const s=R(.5,1.3);c.fillRect(R(0,w),R(0,h),s,s)}
-    });
-  },
-  draw(c,t,dt,w,h){
-    const u=this.u,cx=this.cx,cy=this.cy,T=18,p=(t%T)/T,mr=this.mr;c.drawImage(this.L,0,0,w,h);
-    // 0–.82: expand (fast, then slowing); .82–1: everything falls back to the point
-    const out=p<.82?1-Math.pow(1-p/.82,2.6):Math.pow(1-(p-.82)/.18,2.2),back=p>=.82,al=back?.9:Math.min(1,p*40)*(1-p*.25);
+  init(w,h){const u=this.u=uOf(h);this.sp=Math.max(w,h)/9;
+    this.L=stLayer(w,h,c=>{const g=c.createLinearGradient(0,0,w,h);g.addColorStop(0,"#4a2203");g.addColorStop(.45,"#1f0d03");g.addColorStop(1,"#070302");c.fillStyle=g;c.fillRect(0,0,w,h);
+      c.globalAlpha=.45;c.drawImage(bbMottle(w,h,71,["255,190,90","255,140,50","230,100,40","255,225,160"],26),0,0);c.globalAlpha=1;
+      {const g2=c.createRadialGradient(w*.12,h*.1,0,w*.12,h*.1,Math.max(w,h)*.9);g2.addColorStop(0,"rgba(255,214,140,.34)");g2.addColorStop(.4,"rgba(255,150,60,.10)");g2.addColorStop(1,"rgba(255,120,40,0)");c.fillStyle=g2;c.fillRect(0,0,w,h)}
+      const R=stRand(72);for(let i=0;i<Math.round(520*area(w,h));i++){c.fillStyle=`rgba(255,235,190,${R(.12,.7)})`;const s=R(.5,1.3);c.fillRect(R(0,w),R(0,h),s,s)}});
+    this.gal=[40,26,50,16].map(hh=>bbGal(Math.round(96*u),hh))},
+  draw(c,t,dt,w,h){const u=this.u,cx=w/2,cy=h/2,f=(t/16)%1,s=Math.pow(2,f),sp=this.sp*s;c.drawImage(this.L,0,0,w,h);
     c.save();c.globalCompositeOperation="lighter";
-    // the afterglow
-    let g=c.createRadialGradient(cx,cy,0,cx,cy,mr*(.12+out*.7));g.addColorStop(0,`rgba(255,220,170,${.5*(1-out*.75)})`);g.addColorStop(.3,`rgba(255,110,150,${.24*(1-out*.6)})`);g.addColorStop(.7,`rgba(110,90,255,${.14*(1-out*.4)})`);g.addColorStop(1,"rgba(60,80,255,0)");c.fillStyle=g;{const ar=mr*(.12+out*.7);c.fillRect(cx-ar,cy-ar,ar*2,ar*2)}
-    // shock rings
-    for(const n of this.nb){const r=mr*out*n.v*.8,a=n.a+n.tw*out,x=cx+Math.cos(a)*r,y=cy+Math.sin(a)*r,s=n.s*u*(.35+out*.9),ng=c.createRadialGradient(x,y,0,x,y,s),na=.27*al*(1-out*.4);ng.addColorStop(0,`hsla(${n.h},95%,66%,${na})`);ng.addColorStop(.5,`hsla(${n.h+20},90%,52%,${na*.4})`);ng.addColorStop(1,`hsla(${n.h},90%,50%,0)`);c.fillStyle=ng;c.fillRect(x-s,y-s,s*2,s*2)}
-    if(!back)for(let i=0;i<2;i++){const q=Math.min(1,p*(3-i*1.1)),r=mr*q*(.9-i*.14);if(q>=1)continue;c.strokeStyle=`hsla(${[36,300][i]},100%,74%,${(1-q)*.26})`;c.lineWidth=(22*(1-q)+6)*u;c.beginPath();c.arc(cx,cy,r,0,7);c.stroke();c.strokeStyle=`hsla(${[44,320][i]},100%,88%,${(1-q)*(1-q)*.5})`;c.lineWidth=2*u;c.beginPath();c.arc(cx,cy,r,0,7);c.stroke()}
-    // matter flying out, twisting a little as it goes
-    for(const m of this.p){const r=mr*out*m.v*.95,a=m.a+m.tw*out,x=cx+Math.cos(a)*r,y=cy+Math.sin(a)*r,cool=out*m.v;
-      c.fillStyle=`hsla(${m.h},${90-cool*20}%,${88-cool*22}%,${al*(.45+.5*m.k)})`;
-      if(out<.5&&!back){const tl=mr*(1-out)*.07*m.v;c.strokeStyle=c.fillStyle;c.lineWidth=m.s*u*.8;c.beginPath();c.moveTo(x,y);c.lineTo(x-Math.cos(a)*tl,y-Math.sin(a)*tl);c.stroke()}
-      const pr=m.s*u*(.7+.5*Math.sin(t*3+m.k*20)*m.k);c.beginPath();c.arc(x,y,pr,0,7);c.fill();if(m.k>.78){c.globalAlpha=.22;c.beginPath();c.arc(x,y,pr*3.2,0,7);c.fill();c.globalAlpha=1}}
-    // the first galaxies: small spirals that fade in once things have cooled
-    const ga=back?out:Math.max(0,(p-.3)/.25);if(ga>0)for(const q of this.g){const r=mr*out*q.v*.8,x=cx+Math.cos(q.a)*r,y=cy+Math.sin(q.a)*r,s=q.s*u*(back?out:1);
-      const gg=c.createRadialGradient(x,y,0,x,y,s);gg.addColorStop(0,`hsla(${q.h},90%,92%,${.8*Math.min(1,ga)})`);gg.addColorStop(.3,`hsla(${q.h},90%,70%,${.3*Math.min(1,ga)})`);gg.addColorStop(1,`hsla(${q.h},90%,60%,0)`);
-      c.save();c.translate(x,y);c.rotate(q.r+t*.12);c.scale(1,.45);c.fillStyle=gg;c.fillRect(-s,-s,s*2,s*2);c.strokeStyle=`hsla(${q.h},90%,86%,${.4*Math.min(1,ga)})`;c.lineWidth=1.2*u;for(let arm=0;arm<2;arm++){c.beginPath();for(let i=0;i<14;i++){const aa=arm*Math.PI+i*.34,rr2=s*(.12+i*.06);c.lineTo(Math.cos(aa)*rr2,Math.sin(aa)*rr2)}c.stroke()}c.restore()}
-    // the point itself: always there, swelling just before the next bang
-    const core=(back?1.2+(1-out)*2.6:1)*(1+.12*Math.sin(t*5)),cr=16*u*core;g=c.createRadialGradient(cx,cy,0,cx,cy,cr*4);g.addColorStop(0,"rgba(255,255,255,1)");g.addColorStop(.15,"rgba(255,236,170,.9)");g.addColorStop(.4,"rgba(255,120,170,.4)");g.addColorStop(1,"rgba(120,90,255,0)");c.fillStyle=g;c.fillRect(cx-cr*4,cy-cr*4,cr*8,cr*8);
-    c.strokeStyle="rgba(255,255,255,.7)";c.lineWidth=1.4*u;for(let i=0;i<4;i++){const a=i*Math.PI/4+t*.1,l=cr*(2.4+(i%2)*1.6);c.beginPath();c.moveTo(cx-Math.cos(a)*l,cy-Math.sin(a)*l);c.lineTo(cx+Math.cos(a)*l,cy+Math.sin(a)*l);c.stroke()}
-    // the bang: one soft flash, never a strobe
-    if(p<.05){g=c.createRadialGradient(cx,cy,0,cx,cy,mr);const a=(1-p/.05)*.5;g.addColorStop(0,`rgba(255,255,255,${a})`);g.addColorStop(.5,`rgba(255,220,190,${a*.5})`);g.addColorStop(1,"rgba(255,200,220,0)");c.fillStyle=g;c.fillRect(0,0,w,h)}
-    c.restore();
-  }
-};
+    // the light that fills all of space at once: a slow warm breath, no centre
+    c.fillStyle=`rgba(255,200,120,${.05+.035*Math.sin(t*.4)})`;c.fillRect(0,0,w,h);
+    // the grid of space, stretching; new lines fade in between the old ones
+    const nx=Math.ceil(w/2/sp)+1,ny=Math.ceil(h/2/sp)+1;c.lineWidth=1.2*u;
+    for(let k=-nx;k<=nx;k++){const a=(k&1?f:1)*.34;c.strokeStyle=`rgba(255,205,120,${a})`;c.beginPath();c.moveTo(cx+k*sp,0);c.lineTo(cx+k*sp,h);c.stroke()}
+    for(let j=-ny;j<=ny;j++){const a=(j&1?f:1)*.34;c.strokeStyle=`rgba(255,205,120,${a})`;c.beginPath();c.moveTo(0,cy+j*sp);c.lineTo(w,cy+j*sp);c.stroke()}
+    // galaxies ride on the grid and drift apart with it
+    for(let k=-nx;k<=nx;k++)for(let j=-ny;j<=ny;j++){if(!k&&!j)continue;let a=k,b=j;while(!(a&1)&&!(b&1)){a>>=1;b>>=1}const hv=bbHash(a,b);if(hv>.5)continue;
+      const al=((k&1)||(j&1))?f:1,x=cx+(k+(bbHash(a+7,b)-.5)*.5)*sp,y=cy+(j+(bbHash(a,b+7)-.5)*.5)*sp,im=this.gal[Math.floor(hv*13.3)%4],S=im.width/ST.dpr*(.6+bbHash(a+3,b+3)*.8);
+      c.globalAlpha=al*(.75+.25*Math.sin(t*1.3+hv*40));c.save();c.translate(x,y);c.rotate(hv*20+t*.05);c.drawImage(im,-S/2,-S/2,S,S);c.restore()}
+    c.globalAlpha=1;c.restore()}};
 // ----- 이름 등록 -----
-Object.assign(SITE_TH,{galleon:{n:"대항해 범선",scene:"galleon",bgm:"ocean"},pirate:{n:"검은 해적선",scene:"pirate",bgm:"ocean"},blackhole:{n:"블랙홀",scene:"blackhole",bgm:"starsong"},bigbang:{n:"빅뱅",scene:"bigbang",bgm:"starsong"}});
+Object.assign(SITE_TH,{galleon:{n:"대항해 범선",scene:"galleon",bgm:"voyage"},pirate:{n:"검은 해적선",scene:"pirate",bgm:"blackflag"},blackhole:{n:"블랙홀",scene:"blackhole",bgm:"horizon"},bigbang:{n:"빅뱅",scene:"bigbang",bgm:"genesis"}});
 for(const k of["rgsail","rgsea","rgkraken","lvbh","lvbb"])TITLE_ST.add(k);
 for(const k of["tempest","bigbang"])NICK_FX.add(k);
 // ----- 항해 보상: 한 항해에서 통과한 스테이지 수로 받는다 (서버 claim_rogue_rewards 가 내 최고 기록을 보고 넣어 준다) -----
@@ -6795,7 +6811,7 @@ function bgStep(tr,i,t,sd){
     if(b===0){bgTone(t,root-24,sd*spb*1.02,"sawtooth",.028,{lp:180,a:.6,hold:1,dry:1});bgNoise(t,sd*spb,.011,200,700);if(bar%8===0)bgTone(t,root+12,2.6,"sine",.055)}
     if(b%4===0)BGV.pluck(t,tones[(b/4+bar)%tones.length],beat*2,.03);
     if(bgRand()<.45)bgMel(tr,lead,t,beat*2,tones,.045,12);
-  }
+  }else if(typeof RW_BG!=="undefined"&&RW_BG[tr.style])RW_BG[tr.style](tr,{spb,bar,b,root,tones,nx,beat,t,sd});   // tracks added by rw-src/snd.js
 }
 // the melody wanders by steps along the track's scale, pulled back toward the middle and the chord
 function bgMel(tr,voice,t,d,tones,v,up){
@@ -6824,6 +6840,66 @@ function bgStart(key){
   BG.out.gain.cancelScheduledValues(S.ctx.currentTime);BG.out.gain.setTargetAtTime(.9,S.ctx.currentTime,.4);
   clearInterval(BG.timer);BG.timer=setInterval(bgTick,110);bgTick();
 }
+/*RW-SND-BEGIN*/
+/* ---------- 달성 보상 테마의 배경 음악 4곡 (rw-src/snd.js, 붙이기: python rw-src/paste.py) ----------
+   다른 곡처럼 브라우저가 그 자리에서 연주한다(녹음·샘플 없음). 가락은 전부 여기서 새로 지은 것.
+   효과음(파도, 갈매기, 선종, 비, 천둥, 울림, 터지는 소리)은 곡 안에 섞여 나온다.
+   bgStep 이 모르는 style 을 만나면 RW_BG[style] 을 부른다. x = {spb,bar,b,root,tones,nx,beat,t,sd}. */
+Object.assign(BGV,{
+  // a fiddle-like voice for the shanty: a filtered saw with a little vibrato
+  fiddle:(t,m,d,v)=>{bgTone(t,m,d*1.1,"sawtooth",v*.55,{lp:2400,vib:1,a:.03,hold:1});bgTone(t,m+12,d*.5,"triangle",v*.12)},
+  // an organ for the black hole: stacked sines that swell slowly
+  organ:(t,m,d,v)=>{bgTone(t,m,d,"sine",v,{a:d*.35,hold:1});bgTone(t,m+12,d,"sine",v*.4,{a:d*.45,hold:1});bgTone(t,m+19,d,"sine",v*.16,{a:d*.5,hold:1})}});
+Object.assign(BG_TR,{
+  voyage:{n:"순풍의 뱃노래",bpm:108,sw:.5,spb:6,ch:[[50,"m"],[48,"M"],[50,"m"],[57,"m"],[53,"M"],[48,"M"],[50,"m"],[50,"m"]],style:"shanty",lead:"fiddle",scale:[0,2,3,5,7,9,10],root:62},
+  blackflag:{n:"검은 깃발",bpm:96,sw:.5,spb:6,ch:[[45,"m"],[45,"m"],[41,"M"],[43,"M"],[45,"m"],[50,"m"],[52,"7"],[45,"m"]],style:"storm",lead:"ther",scale:[0,2,3,5,7,8,11],root:57},
+  horizon:{n:"사건의 지평선",bpm:50,sw:.5,spb:8,ch:[[45,"m"],[41,"M"],[48,"M"],[43,"M"]],style:"void",lead:"bell",echo:1,scale:[0,3,5,7,10],root:57},
+  genesis:{n:"빅뱅",bpm:124,sw:.5,spb:8,ch:[[48,"M7"],[55,"M"],[57,"m7"],[53,"M7"]],style:"burst",lead:"bell",scale:[0,2,4,7,9],root:60}});
+const RW_BG={
+  // 대항해 범선: 6박 뱃노래. 낮은 음이 쿵-짝, 손풍금 같은 화음, 바이올린 가락. 파도, 갈매기, 여덟 마디마다 선종.
+  shanty(tr,x){const{b,bar,root,tones,beat,t,sd,spb}=x;
+    if(b===0)BGV.bass(t,root-12,beat*1.3,.1);if(b===3)BGV.bass(t,root-5,beat*1.1,.085);
+    if(b===2||b===5||(bar%2&&b===4))for(const m of tones)bgTone(t,m+12,beat*.42,"square",.011,{lp:1500});
+    if(b===0||b===3)bgNoise(t,.05,.03,1500,5000);if(b===2||b===5)bgNoise(t,.03,.016,6000);
+    if(bgRand()<(b%3===0?.75:.5))bgMel(tr,BGV.fiddle,t,beat*(b%3===0?1.4:.8),tones,.05,12);
+    if(b===0&&bar%2===0)bgNoise(t,sd*spb*1.9,.04,300,1300);                                       // a wave
+    if(b===0&&bar%8===0){bgTone(t,86,1.6,"sine",.04);bgTone(t+.42,86,1.8,"sine",.035)}           // the ship's bell: ding-ding
+    if(b===4&&bgRand()<.07){bgTone(t,91,.16,"sine",.022,{bend:-4});bgTone(t+.2,90,.2,"sine",.02,{bend:-5})}   // a gull
+    if(b===1&&bgRand()<.06)bgTone(t,38,.5,"sawtooth",.02,{bend:3,lp:400,dry:1});                 // the hull creaks
+  },
+  // 검은 해적선: 무거운 북, 낮은 현의 되풀이, 으스스한 가락. 비는 계속 오고, 가끔 천둥이 길게 구른다.
+  storm(tr,x){const{b,bar,root,tones,beat,t,sd,spb}=x;
+    if(b===0){bgTone(t,36,.5,"sine",.16,{bend:-12,dry:1});bgNoise(t,.22,.07,40,220)}             // the big drum
+    if(b===3||(bar%4===3&&b===5)){bgTone(t,41,.3,"sine",.09,{bend:-9,dry:1});bgNoise(t,.12,.04,60,300)}
+    bgTone(t,(b%2?tones[0]+7:tones[0])-12,beat*.42,"sawtooth",.03,{lp:620,dry:1});               // low strings, short strokes
+    if(b===0)for(const m of tones)bgTone(t,m,sd*spb*.98,"sawtooth",.009,{lp:520,a:.5,hold:1});
+    if((b===0||b===3)&&bgRand()<.55)bgMel(tr,BGV.ther,t,beat*1.6,tones,.04,12);
+    if(b===0){bgNoise(t,sd*spb*1.05,.016,4500);if(bar%2===0)bgNoise(t,sd*spb*1.9,.045,250,1100)}  // rain, and a heavy sea
+    if(b===0&&bar%2===1&&bgRand()<.34){bgNoise(t,.12,.08,1800,7000);bgNoise(t+.05,3.4,.11,30,170);bgTone(t+.1,30,2.6,"sine",.09,{bend:-7,a:.2,dry:1})}   // thunder: a crack, then a long roll
+  },
+  // 블랙홀: 느리게 부푸는 오르간, 아주 낮은 울림, 멀리서 드문드문 울리는 종. 가끔 소리가 아래로 끌려 내려간다.
+  void(tr,x){const{b,bar,root,tones,beat,t,sd,spb}=x;
+    if(b===0){for(const m of tones)BGV.organ(t,m,sd*spb*1.04,.014);
+      bgTone(t,root-24,sd*spb*1.05,"sine",.055,{a:1.2,hold:1,dry:1});bgTone(t,root-12+.12,sd*spb*1.05,"sine",.03,{a:1.6,hold:1,dry:1});
+      bgNoise(t,sd*spb*1.05,.009,120,480)}
+    if(b===0||b===5){bgTone(t,33,.34,"sine",.08,{bend:-10,dry:1})}                                // a slow, deep pulse
+    if(b%2===0&&bgRand()<.3)bgMel(tr,BGV.bell,t,beat*3,tones,.036,12);
+    if(b===4&&bar%4===2)bgTone(t,root+24,sd*spb*.9,"sine",.02,{bend:-17,a:.4});                   // light bending as it falls in
+    if(b===2&&bgRand()<.1)bgTone(t,96+Math.floor(bgRand()*7),.5,"sine",.018,{bend:-2});
+  },
+  // 빅뱅: 위로 퍼져 올라가는 밝은 가락, 넓은 화음, 가벼운 박. 네 마디마다 차오르다가 한 번 터진다.
+  burst(tr,x){const{b,bar,root,tones,beat,t,sd,spb}=x;
+    const up=[0,1,2,3,1,2,3,4][b],m=tones[up%tones.length]+12*Math.floor(up/tones.length)+12;
+    BGV.marimba(t,m+12,beat,.05);if(b%2===1)BGV.marimba(t+sd*.5,m+19,beat,.026);
+    if(b===0){BGV.bass(t,root-12,beat*1.8,.085);for(const q of tones)BGV.pad(t,q+12,sd*spb*1.02,.016)}
+    if(b===4)BGV.bass(t,root-5,beat*1.2,.06);
+    if(b===0||b===4)bgTone(t,43,.2,"sine",.09,{bend:-14,dry:1});if(b===2||b===6)bgNoise(t,.04,.022,7000);
+    if((b===2||b===6)&&bgRand()<.5)bgMel(tr,BGV.bell,t,beat*2,tones,.042,12);
+    if(b===0&&bar%4===3)bgNoise(t,sd*spb*.98,.035,2500,9000);                                     // the swell before
+    if(b===0&&bar%4===0){bgTone(t,48,1.1,"sine",.12,{bend:-24,dry:1});bgNoise(t,.5,.05,300,6000);for(const k of[0,7,12,16,19,24])BGV.bell(t+k*.012,root+24+k,1.2,.022)}   // the bang
+  }};
+/* ---------- /달성 보상 음악 ---------- */
+/*RW-SND-END*/
 // which track should be playing now: in a room the one its 방장 chose (for everyone), otherwise my own choice
 function bgRoom(){return typeof mode!=="undefined"&&mode==="online"&&typeof G!=="undefined"&&G?G:null}
 function bgWant(){
@@ -6911,7 +6987,29 @@ function themePreview(d){const th=SITE_TH[d.k];if(!th)return'<div class="pv"></d
   if(th.col){const c=th.col.l,k=th.col.d;return`<div class="pv thpv"><span class="thsw" style="background:linear-gradient(135deg,${c.bg} 0 50%,${k.bg} 50%)"><i style="background:${c.accent}"></i><i style="background:${c.brass}"></i><i style="background:${c.felt}"></i></span><button class="btn ghost small" type="button" data-thtry="${esc(d.k)}">미리보기</button></div>`}
   return`<div class="pv thpv"><canvas class="thcv" data-thcv="${esc(d.k)}" width="240" height="120"></canvas><button class="btn ghost small" type="button" data-thtry="${esc(d.k)}">미리보기</button></div>`}
 function bgmPreview(d){const tr=BG_TR[d.k];return`<div class="pv thpv"><span class="bgic" aria-hidden="true">♪</span><button class="btn ghost small" type="button" data-bgtry="${esc(d.k)}">${tr?"들어보기":"준비 중"}</button></div>`}
-function themeThumbs(root){for(const cv of root.querySelectorAll("canvas[data-thcv]")){const th=SITE_TH[cv.dataset.thcv];if(!th||!th.scene)continue;try{const sc=Object.create(SCENES[th.scene]),c=cv.getContext("2d"),w=480,h=270;cv.width=w;cv.height=h;sc.init(w,h);for(let i=0;i<40;i++)sc.draw(c,2+i*.05,.05,w,h)}catch(e){}}}
+// theme thumbnails. Drawing a whole scene is heavy for the graphics card, so: only thumbnails that are on screen are drawn, one at a time
+// with a pause between; each is drawn once per visit (TH_CACHE) and kept on this device as a small picture (yd-thumb-<key>, per app version),
+// so from the second visit on the tab opens with no scene drawing at all.
+const TH_CACHE=new Map(),TH_Q=[];let thBusy=false,thIO=null,thScr=null;
+function thPaint(cv,img){try{cv.getContext("2d").drawImage(img,0,0,cv.width,cv.height)}catch(e){}}
+function thStored(k){try{const j=JSON.parse(store.get("yd-thumb-"+k)||"null");return j&&j.v===APP_VER&&typeof j.d==="string"&&j.d.startsWith("data:image/")?j.d:null}catch(e){return null}}
+function themeThumbs(root){
+  if(!thIO&&typeof IntersectionObserver==="function")thIO=new IntersectionObserver(es=>{for(const e of es)if(e.isIntersecting){thIO.unobserve(e.target);TH_Q.push(e.target)}thPump()},{rootMargin:"80px"});
+  for(const cv of root.querySelectorAll("canvas[data-thcv]")){const k=cv.dataset.thcv,th=SITE_TH[k];if(!th||!th.scene)continue;cv.width=240;cv.height=135;
+    const got=TH_CACHE.get(k);if(got){if(got.complete===false)got.addEventListener("load",()=>thPaint(cv,got));else thPaint(cv,got);continue}
+    const d=thStored(k);if(d){const im=new Image();im.onload=()=>thPaint(cv,im);im.onerror=()=>{TH_CACHE.delete(k)};im.src=d;TH_CACHE.set(k,im);continue}
+    if(thIO)thIO.observe(cv);else TH_Q.push(cv)}
+  thPump()}
+function thPump(){
+  if(thBusy)return;let cv;while((cv=TH_Q.shift())&&!cv.isConnected);if(!cv)return;thBusy=true;
+  setTimeout(()=>requestAnimationFrame(()=>{const k=cv.dataset.thcv,d0=ST.dpr;
+    try{let img=TH_CACHE.get(k);
+      if(!img){if(!thScr){thScr=document.createElement("canvas");thScr.width=480;thScr.height=270}
+        const c=thScr.getContext("2d"),sc=Object.create(SCENES[SITE_TH[k].scene]);ST.dpr=1;c.setTransform(1,0,0,1,0,0);c.globalAlpha=1;c.globalCompositeOperation="source-over";c.clearRect(0,0,480,270);c.save();sc.init(480,270);for(let i=0;i<3;i++)sc.draw(c,2+i*.3,.3,480,270);c.restore();
+        img=document.createElement("canvas");img.width=240;img.height=135;img.getContext("2d").drawImage(thScr,0,0,240,135);TH_CACHE.set(k,img);
+        try{img.toBlob(b=>{if(!b)return;const fr=new FileReader();fr.onload=()=>{store.set("yd-thumb-"+k,JSON.stringify({v:APP_VER,d:fr.result}))};fr.readAsDataURL(b)},"image/jpeg",.82)}catch(e){}}
+      if(img.complete!==false)thPaint(cv,img)}catch(e){}
+    ST.dpr=d0;thBusy=false;thPump()}),110)}
 let thTryT=0;
 function themeTry(k){const mine=store.get("yd-site-mine")||"";clearTimeout(thTryT);applySiteTheme(k);store.set("yd-site",mine);toast("10초 동안 미리 보여 드려요.");$("shop").classList.add("peek");
   thTryT=setTimeout(()=>{$("shop").classList.remove("peek");applySiteTheme(store.get("yd-site-mine")||"")},10000)}
@@ -9000,11 +9098,16 @@ function opsBlockList(){const ul=$("optBlk");if(!ul)return;$("optBlkBox").hidden
    (such rooms are already in the public room list). The friends panel then shows "같이 하기". ----- */
 function opsRoomCode(){try{return mode==="online"&&G&&G.pub&&!G.lock&&/^[A-Z0-9]{4}$/.test(code||"")?code:""}catch(e){return""}}
 const OPS_DIR={yacht:"yacht-dice",onecard:"onecard",blackjack:"blackjack",holdem:"holdem"};
+setTimeout(()=>gClosedApply(),0);
+/* ----- games closed for now (switch: var CLOSED_GAMES in the page head). Links to them are taken out of the home line. ----- */
+const GCLOSED=new Set((typeof CLOSED_GAMES==="string"?CLOSED_GAMES:"").split(",").filter(Boolean));
+function gClosedApply(){try{for(const a of document.querySelectorAll(".homeback a")){const m=/^\.\.\/([a-z-]+)\/$/.exec(a.getAttribute("href")||""),g=m&&Object.keys(OPS_DIR).find(k=>OPS_DIR[k]===m[1]);if(g&&GCLOSED.has(g)){const pv=a.previousSibling;if(pv&&pv.nodeType===3)pv.remove();a.remove()}}}catch(e){}}
 function opsFollow(uid){
   try{
     const s=frStatus(uid);if(!s.rc){toast("친구가 지금은 들어갈 수 있는 공개 방에 없어요.");frRender();return}
     if(mode){toast("지금 있는 방에서 나간 뒤에 눌러 주세요.");return}
     if(s.g===ACH_GAME){frClose();enterTable(s.rc,false);return}
+    if(GCLOSED.has(s.g)){toast(`${GAME_NAME[s.g]||"그 게임"}은(는) 잠시 닫았어요.`);return}
     if(!OPS_DIR[s.g])return;
     if(!/\/$/.test(location.pathname)){toast(`친구는 ${GAME_NAME[s.g]||"다른 게임"}에 있어요. 그 게임으로 가서 코드 ${s.rc}로 들어가 주세요.`);return}   // (a local test file: no sibling game folders)
     location.href="../"+OPS_DIR[s.g]+"/?fj=1#"+s.rc;
@@ -9307,7 +9410,7 @@ $("netErr").hidden=netReady();
 renderRooms();dirStart();
 // New-version notice: every few minutes, compare our version with the one now on the site.
 // (Reloading mid-game is safe: the page rejoins the table and keeps the scores.)
-const APP_VER="2026-12-03x";
+const APP_VER="2026-12-04za";
 // version.txt (a few bytes, written on every deploy) instead of downloading the whole page
 function checkVersion(){
   if(!/^https?:$/.test(location.protocol)||document.hidden)return;
