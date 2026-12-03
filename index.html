@@ -12,7 +12,7 @@
 var PREVIEW="";if(PREVIEW){document.documentElement.className+=" pv pvlock";var pvm=document.createElement("meta");pvm.name="robots";pvm.content="noindex,nofollow,noarchive";document.head.appendChild(pvm);document.title="[미리보기] "+document.title}</script>
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Black+Han+Sans&family=IBM+Plex+Mono:wght@600&display=swap">
-<script>var __lf=0;function __loadFail(){__lf=1;var d=document.getElementById("loadFail");if(d){d.hidden=false;d.style.display="flex"}}</script><link rel="stylesheet" href="app.73f794812e.css" onerror="__loadFail()">
+<script>var __lf=0;function __loadFail(){__lf=1;var d=document.getElementById("loadFail");if(d){d.hidden=false;d.style.display="flex"}}</script><link rel="stylesheet" href="app.dcc21d17d7.css" onerror="__loadFail()">
 </head>
 <body><div id="loadFail" hidden style="position:fixed;inset:0;z-index:99999;display:none;align-items:center;justify-content:center;background:#fbf6ea;color:#3d2616;font:16px/1.6 sans-serif;text-align:center;padding:24px"><div><b>게임 파일을 다 받지 못했어요.</b><br>인터넷 연결을 확인하고 새로고침해 주세요.<br><button type="button" onclick="location.reload()" style="margin-top:14px;padding:10px 22px;font-size:16px;border-radius:10px;border:1px solid #8a5a14;background:#fff">새로고침</button></div></div><script>if(__lf)__loadFail()</script>
 <div id="app">
@@ -57,7 +57,7 @@ var PREVIEW="";if(PREVIEW){document.documentElement.className+=" pv pvlock";var 
 <!--RG-HOME-BEGIN-->
         <div class="panel stack a-rogue">
           <div class="card-h"><span class="ic"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.1" stroke-linecap="round" stroke-linejoin="round"><path d="M12 3v13M12 4l6 9h-6M12 7l-4 6h4M4 17h16l-2 3H6z"/></svg></span><h2>요트 로그라이크 <b class="nw">NEW</b></h2></div>
-          <p class="note">혼자 떠나는 주사위 항해예요. 목표 점수를 넘기고, 항구에서 유물을 사서 점점 더 큰 점수를 만들어요.</p>
+          <p class="note">혼자 떠나는 주사위 항해예요. 길을 막는 괴물을 점수로 물리치고, 항구에서 유물을 사서 점점 더 큰 점수를 만들어요.</p>
           <p class="note rg-best" id="rgHomeBest" hidden></p>
           <div class="rg-homebtns"><button id="rgStartBtn" class="btn" type="button">항해 시작</button><button id="rgNewBtn" class="btn ghost" type="button" hidden>새 항해</button><button id="rgRankBtn" class="btn ghost" type="button">순위</button><button id="rgAchBtn" class="btn ghost" type="button">업적</button></div>
         </div>
@@ -198,8 +198,10 @@ var PREVIEW="";if(PREVIEW){document.documentElement.className+=" pv pvlock";var 
       <button id="rgQuit" class="rg-b" type="button" aria-label="나가기"><span class="i"></span><span class="t">나가기</span></button>
     </div>
     <div class="rg-p rg-goal" id="rgGoal">
-      <div class="rg-goalrow"><span class="lb">점수</span><b id="rgScoreNow">0</b><span class="sl">/ 목표 <span id="rgTarget"></span></span><span class="sp"></span><span class="rg-turns" id="rgTurns"></span></div>
-      <div class="rg-bar" id="rgBar"></div>
+      <div class="rg-monrow"><span class="rg-mon" id="rgMon"></span><div class="rg-monbox">
+        <div class="rg-goalrow"><span class="nm" id="rgMonName"></span><span class="lb">체력</span><b id="rgScoreNow">0</b><span class="sl">/ <span id="rgTarget"></span></span><span class="sp"></span><span class="rg-turns" id="rgTurns"></span></div>
+        <div class="rg-bar" id="rgBar"></div>
+      </div></div>
       <p class="rg-storm" id="rgStorm" hidden></p>
       <p class="rg-next" id="rgNext" hidden></p>
     </div>
@@ -211,7 +213,7 @@ var PREVIEW="";if(PREVIEW){document.documentElement.className+=" pv pvlock";var 
     <div class="rg-ov" id="rgShip" hidden>
       <div class="rg-p rg-dlg" role="dialog" aria-labelledby="rgShipTitle">
         <h2 id="rgShipTitle">어떤 배로 떠날까요?</h2>
-        <p class="rg-note">스테이지마다 4턴 안에 목표 점수를 넘기면 통과예요. 같은 족보는 한 스테이지에 한 번만 쓸 수 있어요. 3스테이지마다 폭풍이 와요.</p>
+        <p class="rg-note">스테이지마다 괴물이 길을 막아요. 4턴 안에 괴물의 체력만큼 점수를 내면 통과예요. 같은 족보는 한 스테이지에 한 번만 쓸 수 있어요. 3스테이지마다 폭풍이 와요.</p>
         <div class="rg-ships" id="rgShipList"></div>
         <button id="rgShipBack" class="rg-b" type="button" style="align-self:flex-start">첫 화면으로</button>
       </div>
@@ -498,6 +500,6 @@ var PREVIEW="";if(PREVIEW){document.documentElement.className+=" pv pvlock";var 
 </div>
 
 <script src="https://unpkg.com/peerjs@1.5.4/dist/peerjs.min.js"></script>
-<script src="app.c41372d92d.js" onerror="__loadFail()"></script>
+<script src="app.d87f3909c0.js" onerror="__loadFail()"></script>
 </body>
 </html>

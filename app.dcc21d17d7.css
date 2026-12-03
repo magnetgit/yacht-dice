@@ -1525,7 +1525,17 @@ img.rgpx{display:inline-block;vertical-align:middle;flex:none;-webkit-user-drag:
 .rg-turns i{width:12px;height:12px;background:var(--k);box-shadow:inset 0 0 0 2px var(--n2)}
 .rg-turns i.on{background:var(--gr2);box-shadow:inset 2px 2px 0 0 var(--t5),inset -2px -2px 0 0 var(--gr1)}
 .rg-bar{height:12px;background:var(--k);padding:2px;display:flex;gap:2px}
-.rg-bar i{flex:1;background:var(--n2)}.rg-bar i.on{background:var(--gr2)}.rg-bar i.on.hi{background:var(--g3)}
+.rg-bar i{flex:1;background:var(--n2)}.rg-bar i.on{background:var(--c4)}.rg-bar i.on.low{background:var(--g3)}
+/* the monster whose HP is the stage target */
+.rg-monrow{display:flex;align-items:center;gap:8px}
+.rg-mon{flex:none;width:32px;height:32px;display:grid;place-items:center}
+.rg-monbox{flex:1;min-width:0;display:flex;flex-direction:column;gap:6px}
+.rg-goalrow .nm{color:var(--s4)}
+.rg-mon.ko img{transform:rotate(90deg)}
+.rg-mon.hit img{animation:rgHit .36s steps(4)}
+@keyframes rgHit{0%{transform:translateX(0)}25%{transform:translateX(-4px)}50%{transform:translateX(4px)}75%{transform:translateX(-2px)}100%{transform:translateX(0)}}
+#rogue .rg-kobox{display:flex;align-items:center;gap:12px;font-size:16px;line-height:20px}#rogue .rg-kobox span{display:flex;flex-direction:column;gap:2px}
+.rg-c.again .pv small{color:var(--g3)}button.rg-c.again{box-shadow:0 0 0 2px var(--k),inset 0 0 0 2px var(--g1)}
 .rg-storm,.rg-next{display:flex;align-items:center;gap:6px;flex-wrap:wrap}
 .rg-storm{color:var(--c4)}.rg-next{color:var(--s2)}
 .rg-storm b,.rg-next b{color:var(--s4)}
@@ -1624,8 +1634,10 @@ button.rg-c:focus-visible{outline:2px solid var(--s4);outline-offset:2px}
 .rg-off .tg{color:var(--s1);margin-left:4px}
 .rg-off .ds{color:var(--s3)}
 .rg-off>.rg-b,.rg-off>.rg-pick{grid-column:1/-1}
-.rg-pick{display:flex;gap:4px;flex-wrap:wrap;align-items:center}
-.rg-pick .rg-b{flex-direction:column;gap:0;padding:4px 6px}
+.rg-pick{display:flex;flex-direction:column;gap:4px;align-items:stretch}
+.rg-pick .rg-b{flex-direction:row;justify-content:flex-start;gap:8px;padding:4px 8px;text-align:left}
+.rg-pick .rg-b .tx{display:flex;flex-direction:column;min-width:0}.rg-pick .rg-b .tx small{color:var(--s3);white-space:normal}
+.rg-pick .rg-b.x{justify-content:center}
 .rg-rl{list-style:none;margin:0;padding:2px;display:flex;flex-direction:column;gap:6px}
 .rg-rl li{display:grid;grid-template-columns:44px minmax(0,1fr) auto;gap:2px 8px;align-items:center;padding:6px;background:var(--n2);box-shadow:0 0 0 2px var(--k)}
 .rg-rn{color:var(--s4)}.rg-rn.r1{color:var(--t5)}.rg-rn.r2{color:var(--g3)}
@@ -1687,7 +1699,7 @@ body.rgpx #rgRanks .rtab td.nm,body.rgpx #rgRanks .rtab td.nm *{font-family:var(
 }
 @media (max-width:860px){
   body.rgpx #app{padding-block:6px 12px;padding-inline:6px;gap:6px}
-  #rogue{gap:6px}
+  #rogue{gap:2px}
   .rg-p{padding:6px}
   .rg-arena{grid-template-columns:minmax(0,1fr);grid-template-areas:"rel" "board" "sheet";gap:6px}
   .rg-sheetwrap h3 small .x{display:none}
@@ -1697,8 +1709,11 @@ body.rgpx #rgRanks .rtab td.nm,body.rgpx #rgRanks .rtab td.nm *{font-family:var(
   .rg-hud .rg-b .t{display:none}.rg-hud .rg-b{padding:6px;min-width:32px}
   .rg-next .x{display:none}
   .rg-st #rgShipIc{display:none}
-  .pboard.rgb{padding:6px;gap:4px;--d:32px}
-  .pboard.rgb .tray{--td:32px;aspect-ratio:auto;height:156px}
+  /* phones: 40px dice (they were 32px and hard to tap). Not 48px: the cup keeps its size, so the felt beside it would hold only 3 x 3 dice and they pile up */
+  .pboard.rgb{padding:6px;gap:4px;--d:40px}
+  .pboard.rgb .tray{--td:40px;aspect-ratio:auto;height:190px}
+  .pboard.rgb .tray .die::after{content:"";position:absolute;inset:-5px}   /* a little more room for the finger than the picture */
+  .pboard.rgb .slots{gap:4px}
   .pboard.rgb .controls .note{display:none}
   #rogue .pboard.rgb .controls .btn.rollb{padding:6px 20px}
   .rg-pop b{font-size:32px!important;line-height:32px!important}
@@ -1712,4 +1727,26 @@ body.rgpx #rgRanks .rtab td.nm,body.rgpx #rgRanks .rtab td.nm *{font-family:var(
 /* the new-version strip pushes the page down: not while a run is on screen */
 #app:has(#rogue:not([hidden])) #updBar{display:none}
 @media (prefers-reduced-motion:reduce){.rg-pop{animation-duration:.01s;animation-delay:1.2s}}
+/* phones: the whole play screen in one view, no scrolling (small numbers in the top rows, the turn line laid over the tray, three short rows... of boxes) */
+@media (max-width:860px){
+  body.rgpx #app{padding-block:2px 4px;gap:2px}
+  body.rgpx #chatBar{display:none!important}   /* the floating chat button sat on the last row of boxes; the chat is back when the run is left */
+  .rg-p{padding:4px 6px;margin-bottom:5px}
+  .rg-hud{gap:2px 6px}.rg-hud .rg-b{min-height:28px;padding:4px;margin-block:2px 5px}
+  .rg-st .who b{font-size:16px;line-height:20px;vertical-align:0}
+  .rg-gold{font-size:16px;line-height:20px}.rg-gold img{width:16px!important;height:16px!important}
+  .rg-monbox{gap:3px}.rg-monrow{gap:6px}
+  .rg-goal{gap:3px}#rogue .rg-goalrow b{font-size:16px;line-height:20px}.rg-goalrow{align-items:center}
+  .rg-rel{gap:2px}.rg-arena{gap:2px}.rg-info .dm{display:none}   /* the status line must stay one line, or the page grows past the screen */
+  .pboard.rgb{position:relative;padding:5px;gap:3px;margin-bottom:5px}
+  .pboard.rgb .phead{position:absolute;left:11px;top:9px;z-index:4;pointer-events:none;text-shadow:2px 0 0 var(--k),-2px 0 0 var(--k),0 2px 0 var(--k),0 -2px 0 var(--k)}
+  #rogue .pboard.rgb .controls .btn.rollb{padding:4px 20px}
+  .rg-sheetwrap{gap:0}.rg-sheetwrap h3{display:none}
+  .rg-sheet{gap:4px}
+  #rogue .rg-c{min-height:0;height:36px;padding:1px 4px;line-height:16px}#rogue .rg-c *{line-height:16px}
+}
+@media(max-width:349px){
+  .pboard.rgb{--d:32px}
+  .pboard.rgb .tray{--td:32px;height:156px}
+}
 /*RG-CSS-END*/
