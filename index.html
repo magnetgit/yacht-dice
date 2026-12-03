@@ -11,7 +11,7 @@
    not to index it, and a "미리보기" tag stays on screen. The source is public, so this is a door, not a vault: no secrets here. */
 var PREVIEW="";if(PREVIEW){document.documentElement.className+=" pv pvlock";var pvm=document.createElement("meta");pvm.name="robots";pvm.content="noindex,nofollow,noarchive";document.head.appendChild(pvm);document.title="[미리보기] "+document.title}</script>
 <link rel="preconnect" href="https://fonts.googleapis.com">
-<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Black+Han+Sans&family=IBM+Plex+Sans+KR:wght@400;700&family=IBM+Plex+Mono:wght@600&display=swap">
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Black+Han+Sans&family=IBM+Plex+Mono:wght@600&display=swap">
 <style>
 /* Yacht Dice Lounge: warm ivory lounge with felt-green tables and brass accents.
    Layout: lobby = two columns (my stuff | rooms); game = boards around a central score table. */
@@ -24,8 +24,8 @@ var PREVIEW="";if(PREVIEW){document.documentElement.className+=" pv pvlock";var 
   --shadow:0 1px 2px rgba(50,36,10,.05),0 12px 32px -16px rgba(50,36,10,.25);
   --shadow-lg:0 2px 6px rgba(50,36,10,.06),0 24px 60px -24px rgba(50,36,10,.35);
   --r:18px; --r-sm:12px;
-  --f-display:"Black Han Sans","IBM Plex Sans KR",system-ui,sans-serif;
-  --f-body:"IBM Plex Sans KR",system-ui,-apple-system,"Malgun Gothic",sans-serif;
+  --f-display:"Black Han Sans",system-ui,-apple-system,"Apple SD Gothic Neo","Noto Sans KR","Malgun Gothic",sans-serif;
+  --f-body:system-ui,-apple-system,"Apple SD Gothic Neo","Noto Sans KR","Malgun Gothic",sans-serif;
   --f-num:"IBM Plex Mono",ui-monospace,Consolas,monospace;
   --d:clamp(30px,6vw,44px);
   color-scheme:light dark;
@@ -1208,6 +1208,11 @@ body.chatmini #chatFeed{bottom:calc(54px + env(safe-area-inset-bottom,0px))}
 .tutring{outline:3px solid #e0a12c!important;outline-offset:3px;border-radius:12px;animation:tutpulse 1.2s ease-in-out infinite}
 @keyframes tutpulse{50%{outline-color:rgba(224,161,44,.25)}}
 @media (prefers-reduced-motion:reduce){.tutring{animation:none}}
+.judgechip{font-size:11.5px;padding:2px 8px;border-radius:999px;background:color-mix(in srgb,#2e7d4f 16%,transparent);color:#1f6a3f;font-weight:700;white-space:nowrap}.judgechip.off{background:color-mix(in srgb,#a33 14%,transparent);color:#8a2a2a}.judgechip[hidden]{display:none}
+
+/* 안 보이는 별명·칭호 효과는 멈춤 (화면 밖, 접힌 패널, 숨겨진 탭). 모양은 그대로 */
+:is(.nk,.ttl).fxoff,:is(.nk,.ttl).fxoff::before,:is(.nk,.ttl).fxoff::after,
+html.fxhide :is(.nk,.ttl),html.fxhide :is(.nk,.ttl)::before,html.fxhide :is(.nk,.ttl)::after{animation-play-state:paused!important}
 /*OPS-CSS-END*/
 /* preview build only (html.pv): the tag that is always on screen, and the admin-only door */
 #pvTag,#pvGate{display:none}
@@ -3304,6 +3309,7 @@ function doRoll(cid){
 // stop shaking without throwing: no roll is used, and the dice can be held or released again
 function cancelShake(cid){
   const b0=boardOf(cid);if(!canAct(cid)||!b0.rolling)return;
+  if(opsJudgeBusy(cid))return;   // the server has already been asked for this throw: it cannot be taken back
   stopPending.delete(cid);
   clearTimeout(stopT.get(cid));
   const b=clone(b0);b.rolling=false;setBoard(cid,b);
@@ -3352,10 +3358,16 @@ function doStop(cid){
   }
   commitStop(cid,b0,null);
 }
-function commitStop(cid,b0,pre){
+function commitStop(cid,b0,pre,dice){
+  // server referee (a game between people): the dice come from the server; the cup keeps shaking while we wait. dice===false: the server could not be asked, roll here.
+  if(dice===undefined&&opsJudgeOn(cid)){
+    if(stopPending.has(cid))return;stopPending.add(cid);
+    opsJudgeRoll(b0.held).then(d=>{stopPending.delete(cid);const b1=boardOf(cid);if(!b1||!b1.rolling||!canAct(cid))return;commitStop(cid,b1,pre,d||false)});
+    return;
+  }
   const b=clone(b0);
   b.mask=b.held.map(h=>!h);
-  b.dice=b.dice.map((v,i)=>b.held[i]?v:rnd6());
+  b.dice=dice?b.dice.map((v,i)=>b.held[i]?v:dice[i]):b.dice.map((v,i)=>b.held[i]?v:rnd6());
   b.rolls++;b.rolling=false;b.rollId=rid();
   if(pre){simCache.set(b.rollId,pre);if(simCache.size>8)simCache.delete(simCache.keys().next().value)}
   setBoard(cid,b);
@@ -3372,7 +3384,7 @@ function pick(cid,c){
   if(cid===myCid&&G)achTurn(G.gid,b.dice,b0.rolls,c,pts);
   b.scores[c]=pts;b.last={c,pts,k:rid()};sfxScore(pts);
   b.rolls=0;b.rolling=false;b.held=[false,false,false,false,false];b.mask=[false,false,false,false,false];
-  setBoard(cid,b);
+  setBoard(cid,b);if(opsJudgeOn(cid))opsJudgePick(c,pts);
 }
 
 /* ---------- per-player board views ---------- */
@@ -5796,6 +5808,10 @@ $("feedbackBtn").onclick=()=>openBoard("feedback");
    One line on the start screen shows the newest version ("2026.11.25 ver 1.6 업데이트 공지");
    clicking it lists what changed, newest first. Add an entry at the top for every release. */
 const CHANGELOG=[
+  {ver:"2.72",time:"15:51",date:"2026.12.03",items:[
+    "가만히 있을 때 덜 버벅이게 했어요. 화면에 안 보이는 별명·칭호 효과(라운지 채팅에서 위로 지나간 줄, 접힌 창, 다른 탭을 볼 때)는 멈춰 두고, 보일 때만 움직여요. 보이는 모양은 그대로예요.",
+    "받는 글꼴을 줄였어요. 본문 글씨는 기기에 들어 있는 기본 글꼴로 나오고, 제목 글씨와 숫자 글씨는 그대로예요. 처음 들어올 때 받는 양이 줄어요.",
+  ]},
   {ver:"2.71",time:"14:33",date:"2026.12.03",items:[
     "이용 통계를 조금 더 나눠 세요. 날짜별 합계 숫자에 어떤 방식(사람끼리·봇 상대·혼자·요트 로그라이크), 기기 종류(PC·안드로이드·아이폰·카카오톡 안 화면), 사람 수, 끝낸 판이 걸린 시간(5분 이하·5~15분·15분 넘게)을 붙여요. 누가 했는지, 기기 번호, 브라우저 버전, 화면 크기는 남기지 않아요.",
     "처음 하는 분을 위한 '따라 하며 배우기'가 생겼어요. 첫 화면에서 누르면 쉬운 봇과 한 판을 하면서 무엇을 누르면 되는지 차례로 알려줘요. 언제든 건너뛸 수 있고, 규칙은 그대로예요.",
@@ -10972,6 +10988,79 @@ function tutStart(){
 if(ACH_GAME==="yacht"){const note=document.querySelector("#home .quicknote");
   if(note){const b=document.createElement("button");b.id="tutAsk";b.type="button";b.className="btn ghost small tutask"+(store.get("yd-tut")?"":" first");b.textContent="처음이에요 · 따라 하며 배우기";b.onclick=tutStart;note.insertAdjacentElement("afterend",b)}
   try{if(window.__yd)window.__yd.tut=TUT}catch(e){}}
+
+/* ===== server referee, yacht (games between people only; bot games and solo play stay on the device) =====
+   The server rolls my dice (yj_roll) and writes my score (yj_pick) with the same rules as calc()/totals(); when the game is over it
+   ranks the boards it holds itself (yj_close -> judged_results, the only table rank rewards read). The page keeps working as before for
+   everything else (who is at the table, chat, what the others see). If the server cannot be reached or disagrees, this game simply
+   goes on with dice rolled here and is not counted for rewards ("unjudged"); nothing is blocked.
+   Switched on in the preview build, or with ?judge=1 (test pages); the real site stays as it was until JUDGE_LIVE is set. */
+const JUDGE_LIVE=false;
+const JUDGE={on:ACH_GAME==="yacht"&&(JUDGE_LIVE||!!PREVIEW||OPS_Q.has("judge")),key:"",state:"",secret:"",chain:Promise.resolve(),busy:false,n:{roll:0,pick:0,bad:0},closed:""};
+function opsJudgeKey(){try{return mode==="online"&&G&&G.gid&&code?gameKey():""}catch(e){return""}}
+function opsJudgeFail(why){if(JUDGE.state==="off")return;JUDGE.state="off";JUDGE.why=why;JUDGE.n.bad++;try{opsJudgeChip()}catch(e){}try{toast("서버 심판과 연결이 어긋나서, 이 판은 순위 보상에서 빠져요. 게임은 그대로 할 수 있어요.")}catch(e){}}
+// (called at every roll / score: is this game refereed? a new game key starts fresh)
+function opsJudgeOn(cid){
+  try{
+    if(!JUDGE.on||cid!==myCid||!ACC.sb)return false;const k=opsJudgeKey();if(!k)return false;
+    if(k!==JUDGE.key){JUDGE.key=k;JUDGE.state="";JUDGE.secret="";JUDGE.why="";JUDGE.chain=Promise.resolve();JUDGE.busy=false;
+      if(opsModeSize().mode!=="online"){JUDGE.state="skip"}   // fewer than two people at the start: not a refereed game
+      else{const b=boardOf(myCid);if(b&&(b.rolls>0||b.scores.some(x=>x!=null))&&!store.get("yd-yj-"+k)){JUDGE.state="skip"}}   // joined a game already under way without a server seat
+      opsJudgeChip()}
+    return JUDGE.state===""||JUDGE.state==="ok";
+  }catch(e){return false}
+}
+function opsJudgeBusy(cid){return cid===myCid&&JUDGE.busy}
+const yjCall=(fn,args,ms)=>new Promise(res=>{let done=false;const t=setTimeout(()=>{if(!done){done=true;res(null)}},ms||6000);
+  try{ACC.sb.rpc(fn,args).then(({data,error})=>{if(done)return;done=true;clearTimeout(t);res(error?null:data)},()=>{if(!done){done=true;clearTimeout(t);res(null)}})}catch(e){if(!done){done=true;clearTimeout(t);res(null)}}});
+function opsJudgeSeat(k){   // my seat on the server for this game (made once; the secret stays in this browser)
+  if(JUDGE.state==="ok")return Promise.resolve(true);
+  const sv=store.get("yd-yj-"+k);if(sv&&/^[0-9a-f-]{36}$/.test(sv)){JUDGE.secret=sv;JUDGE.state="ok";opsJudgeChip();return Promise.resolve(true)}
+  return yjCall("yj_open",{p_key:k,p_cid:myCid}).then(d=>{if(k!==JUDGE.key)return false;
+    if(!d||d.err||!d.secret){opsJudgeFail(d&&d.err||"net");return false}
+    JUDGE.secret=d.secret;JUDGE.state="ok";store.set("yd-yj-"+k,d.secret);opsJudgeChip();return true});
+}
+// one call after another, in the order they were made
+function opsJudgeQ(fn){const k=JUDGE.key;const p=JUDGE.chain.then(()=>k===JUDGE.key&&JUDGE.state!=="off"?fn(k):null,()=>null);JUDGE.chain=p.then(()=>{},()=>{});return p}
+function opsJudgeRoll(held){
+  JUDGE.busy=true;const h=held.map(Boolean);
+  return opsJudgeQ(k=>opsJudgeSeat(k).then(ok=>ok?yjCall("yj_roll",{p_key:k,p_cid:myCid,p_secret:JUDGE.secret,p_held:h}):null)).then(d=>{JUDGE.busy=false;
+    if(!d)return null;if(d.err||!Array.isArray(d.dice)||d.dice.length!==5||d.dice.some(v=>!(v>=1&&v<=6))){opsJudgeFail(d.err||"bad");return null}
+    JUDGE.n.roll++;return d.dice.map(Number)},()=>{JUDGE.busy=false;return null}).then(d=>{if(!d&&JUDGE.state!=="off"&&JUDGE.state!=="skip")opsJudgeFail("net");return d});
+}
+function opsJudgePick(c,pts){
+  opsJudgeQ(k=>opsJudgeSeat(k).then(ok=>ok?yjCall("yj_pick",{p_key:k,p_cid:myCid,p_secret:JUDGE.secret,p_cat:c},8000):null)).then(d=>{
+    if(d===null){if(JUDGE.state==="ok"||JUDGE.state==="")opsJudgeFail("net");return}
+    if(d.err||d.pts!==pts){opsJudgeFail(d.err||"pts");return}JUDGE.n.pick++});
+}
+function opsJudgeChip(){
+  let c=$("judgeChip");if(!c){const sub=$("statusSub");if(!sub)return;c=document.createElement("span");c.id="judgeChip";c.className="judgechip";sub.insertAdjacentElement("afterend",c)}
+  const on=!!opsJudgeKey()&&JUDGE.key===opsJudgeKey();c.hidden=!on||JUDGE.state==="skip"||(!JUDGE.state&&true);
+  c.classList.toggle("off",JUDGE.state==="off");c.textContent=JUDGE.state==="off"?"심판 연결 끊김":"서버 심판";c.title=JUDGE.state==="off"?"이 판은 순위 보상에서 빠져요.":"주사위를 서버가 굴려요. 순위 보상에 들어가는 판이에요.";
+}
+// the game is over: ask the server to rank its own boards (asked again later if someone has not finished)
+setInterval(()=>{try{
+  if(!JUDGE.on)return;const k=opsJudgeKey();if(!k){const c=$("judgeChip");if(c)c.hidden=true;return}
+  if(G.phase==="over"&&k===JUDGE.key&&JUDGE.state==="ok"&&JUDGE.closed!==k&&!JUDGE.closing){JUDGE.closing=true;
+    opsJudgeQ(()=>yjCall("yj_close",{p_key:k,p_cid:myCid,p_secret:JUDGE.secret},8000)).then(d=>{JUDGE.last=d;if(d&&!d.wait&&!d.err)JUDGE.closed=k;setTimeout(()=>{JUDGE.closing=false},d&&d.wait?60000:15000)})}
+}catch(e){}},1500);
+try{if(window.__yd)window.__yd.judge=JUDGE}catch(e){}
+try{if(window.__yd)window.__yd.act={roll:()=>doRoll(myCid),hold:i=>toggleHold(myCid,i),pick:c=>pick(myCid,c),board:()=>boardOf(myCid),total:()=>totals(boardOf(myCid).scores).total}}catch(e){}
+
+/* ── 안 보이는 별명·칭호 효과 멈추기 ──
+   별명 효과(.nk)·칭호(.ttl)의 끝없이 도는 CSS 애니메이션은 화면 밖이거나 접힌 패널 안에 있어도
+   계속 계산됩니다(라운지 채팅에 수십 개가 쌓이면 대기 화면이 무거워짐). 보일 때만 돌게 합니다. */
+(function(){try{
+  const H=document.documentElement,vis=()=>H.classList.toggle("fxhide",!!document.hidden);
+  document.addEventListener("visibilitychange",vis);vis();
+  if(!("IntersectionObserver" in window)||!("MutationObserver" in window)||!document.body)return;
+  const SEL=".nk,.ttl",seen=new WeakSet();
+  const io=new IntersectionObserver(es=>{for(const e of es)e.target.classList.toggle("fxoff",!e.isIntersecting)},{rootMargin:"60px"});
+  const add=el=>{if(seen.has(el))return;seen.add(el);io.observe(el)};
+  const scan=n=>{if(!n||n.nodeType!==1)return;if(n.matches(SEL))add(n);if(n.firstElementChild)n.querySelectorAll(SEL).forEach(add)};
+  new MutationObserver(ms=>{for(const m of ms)for(const n of m.addedNodes)scan(n)}).observe(document.body,{childList:true,subtree:true});
+  scan(document.body);
+}catch(e){}})();
 /*OPS-JS-END*/
 const h=(location.hash||"").replace("#","").toUpperCase();
 if(/^[A-Z0-9]{4}$/.test(h)){$("joinCode").value=h;$("homeMsg").textContent="초대받은 테이블 코드("+h+")가 입력됐어요. 닉네임을 적고 입장을 눌러 주세요.";if(!myName)setTimeout(()=>$("nick").focus(),0);opsFollowArrive(h)}
@@ -10979,7 +11068,7 @@ $("netErr").hidden=netReady();
 renderRooms();dirStart();
 // New-version notice: every few minutes, compare our version with the one now on the site.
 // (Reloading mid-game is safe: the page rejoins the table and keeps the scores.)
-const APP_VER="2026-12-03o";
+const APP_VER="2026-12-03p";
 // version.txt (a few bytes, written on every deploy) instead of downloading the whole page
 function checkVersion(){
   if(!/^https?:$/.test(location.protocol)||document.hidden)return;
