@@ -2,7 +2,14 @@
 <html lang="ko"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
 <meta name="color-scheme" content="light dark">
 <title>요트 다이스 라운지</title>
+<meta name="robots" content="noai, noimageai">
+<meta property="og:type" content="website"><meta property="og:site_name" content="게임 라운지"><meta property="og:title" content="요트 다이스 라운지 · 친구와 한 판"><meta property="og:description" content="가입 없이 링크 하나로 바로! 주사위 5개로 족보를 만드는 요트 다이스."><meta property="og:image" content="https://magnetgit.github.io/yacht-dice/og.png"><meta property="og:image:width" content="1200"><meta property="og:image:height" content="630"><meta name="twitter:card" content="summary_large_image">
 <script>try{var t=localStorage.getItem("yd-theme");if(t==="light"||t==="dark")document.documentElement.setAttribute("data-theme",t)}catch(e){}</script>
+<script>/* Preview build flag. Empty on the real site. The preview deploy (tools-claude/preview.py) writes a build stamp here, and
+   that is the ONLY difference between the preview file and the real one. When set: the page opens only for a logged-in admin
+   account, rooms live in their own name space (never listed on, or joinable from, the real site), search engines are told
+   not to index it, and a "미리보기" tag stays on screen. The source is public, so this is a door, not a vault: no secrets here. */
+var PREVIEW="";if(PREVIEW){document.documentElement.className+=" pv pvlock";var pvm=document.createElement("meta");pvm.name="robots";pvm.content="noindex,nofollow,noarchive";document.head.appendChild(pvm);document.title="[미리보기] "+document.title}</script>
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Black+Han+Sans&family=IBM+Plex+Sans+KR:wght@400;700&family=IBM+Plex+Mono:wght@600&display=swap">
 <style>
@@ -1063,6 +1070,72 @@ body:has(#chatBar:not([hidden])) #frPanel{bottom:calc(122px + env(safe-area-inse
 #ranks .vstyles label{min-width:64px}#ranks .vstyles span{padding:7px 6px;font-size:13.5px}
 #rBest[hidden],#rWins[hidden]{display:none}#banned{z-index:60;background:rgba(8,14,12,.82)}
 #admin .panel{width:min(720px,100%);max-height:min(780px,calc(100vh - 32px))}
+/*OPS-CSS-BEGIN*/
+/* ops: settings window, opinion window, "are you sure" window, my-turn cue, faster effects, achievement bars, admin lists */
+#opts,#opn,#ask,#gloss{position:fixed;inset:0;z-index:36;display:grid;place-items:center;padding:16px;background:rgba(8,14,12,.5);-webkit-backdrop-filter:blur(4px);backdrop-filter:blur(4px)}
+#ask{z-index:80}
+#opts .panel,#opn .panel,#ask .panel,#gloss .panel{width:min(440px,100%);max-height:min(640px,calc(100vh - 32px));display:flex;flex-direction:column;gap:12px;padding:18px;overflow:auto}
+#opts h2,#opn h2,#ask h2,#gloss h2{font-family:var(--f-display);font-weight:400;font-size:22px;margin:0}
+.optl{list-style:none;margin:0;padding:0;display:flex;flex-direction:column;gap:8px}
+.optl li{display:flex;align-items:center;gap:12px;border:1px solid var(--line2);border-radius:12px;padding:10px 12px;background:var(--panel2)}
+.optl .ot{flex:1;min-width:0;display:flex;flex-direction:column}
+.optl .ot small{font-size:12px;color:var(--muted)}
+.optl input[type=checkbox]{width:22px;height:22px;flex:none;accent-color:var(--accent)}
+#opnBody{width:100%;min-height:110px;resize:vertical;border:1px solid var(--line2);border-radius:12px;padding:10px 12px;background:var(--field);color:var(--ink);font:inherit}
+.opnmeta{font-size:12px;color:var(--muted);border:1px dashed var(--line2);border-radius:10px;padding:8px 10px;margin:0}
+#ask .panel{width:min(360px,100%);text-align:center}
+#ask p{margin:0;font-size:15.5px;line-height:1.5}
+#ask .row{justify-content:center}
+.glossl{list-style:none;margin:0;padding:0;display:flex;flex-direction:column;gap:6px}
+.glossl li{border:1px solid var(--line2);border-radius:10px;padding:7px 10px;background:var(--panel2);font-size:14px;line-height:1.45}
+.glossl b{color:var(--accent)}
+.glossl.rk{counter-reset:rk}.glossl.rk li{counter-increment:rk}.glossl.rk li::before{content:counter(rk) ". ";font-weight:700;color:var(--brass)}
+.glossl li.cur{border-color:var(--accent);background:color-mix(in srgb,var(--accent) 12%,var(--panel))}
+/* my turn: a light around the screen, and a small counter for the last seconds */
+#turnCue{display:none;position:fixed;inset:0;z-index:30;pointer-events:none;border-radius:0;box-shadow:inset 0 0 0 3px var(--brass2),inset 0 0 34px color-mix(in srgb,var(--brass2) 65%,transparent);animation:turnCue 1.3s ease-in-out infinite alternate}
+html.myturn #turnCue{display:block}
+html.myturn.turnlow #turnCue{box-shadow:inset 0 0 0 4px #e0533d,inset 0 0 40px rgba(224,83,61,.75);animation-duration:.5s}
+@keyframes turnCue{from{opacity:.45}to{opacity:1}}
+#turnPill{display:none;position:fixed;left:50%;top:env(safe-area-inset-top,0px);transform:translateX(-50%);z-index:31;pointer-events:none;padding:1px 14px 2px;border-radius:0 0 12px 12px;background:#e0533d;color:#fff;font:700 14px/1.3 var(--f-body,sans-serif);box-shadow:0 4px 14px rgba(0,0,0,.3);white-space:nowrap;font-variant-numeric:tabular-nums}
+html.myturn.turnlow #turnPill{display:block}
+.tgtimer i.low{background:linear-gradient(90deg,#ff6a4a,#e0332a)}
+@media (prefers-reduced-motion:reduce){#turnCue{animation:none}}
+/* faster effects (a personal setting: only how fast things move on my screen) */
+html.fast .hand .hc.deal{animation-duration:.16s;animation-delay:calc(var(--i) * 20ms)}
+html.fast .disc .card.drop{animation-duration:.12s}
+html.fast .shout.in{animation-duration:.9s}
+html.fast .cup.pour{animation-duration:.4s}
+/* achievement progress */
+.achl .apg{display:block;height:6px;border-radius:3px;background:color-mix(in srgb,var(--ink) 12%,transparent);overflow:hidden;margin-top:5px}
+.achl .apg i{display:block;height:100%;border-radius:3px;background:linear-gradient(90deg,var(--brass),var(--brass2))}
+.achl .at small.apn{color:var(--ink2);font-weight:600;font-variant-numeric:tabular-nums}
+/* admin: errors, usage, opinions */
+.utab{width:100%;border-collapse:collapse;font-size:13px;font-variant-numeric:tabular-nums}
+.utab th,.utab td{padding:5px 6px;border-bottom:1px solid var(--line2);text-align:right;white-space:nowrap}
+.utab th:first-child,.utab td:first-child{text-align:left}
+.utab thead th{color:var(--muted);font-weight:700}
+.uwrap{overflow:auto}
+.alist pre.stk{white-space:pre-wrap;word-break:break-all;font-size:11.5px;margin:4px 0 0}
+.opsnote{font-size:12px;color:var(--muted);margin:6px 0 0;text-align:center}
+/* chat bar: where the line goes (방 / 라운지), and the folded shape used in 요트 로그라이크 */
+#chatWhere{flex:none;min-width:52px;font-weight:700}
+body.chatlg #chatWhere{background:var(--accent);color:var(--accent-ink);border-color:transparent}
+.cbub.lg b::before{content:"라운지 ";font-weight:700;opacity:.7;font-size:.85em}
+body.chatmini #chatBar{width:auto;left:auto;right:10px;transform:none;padding:4px;bottom:calc(8px + env(safe-area-inset-bottom,0px))}
+body.chatmini #chatBar>:not(#chatWhere){display:none}
+body.chatmini #chatWhere{background:var(--panel);color:var(--ink);border-color:var(--line2)}
+body.chatmini #chatFeed{bottom:calc(54px + env(safe-area-inset-bottom,0px))}
+#chatWhere{position:relative}
+#chatWhere .cwn{position:absolute;left:0;bottom:calc(100% + 6px);white-space:nowrap;padding:3px 10px;border-radius:999px;background:#e0533d;color:#fff;font-size:12px;font-weight:700;box-shadow:0 3px 10px rgba(0,0,0,.3);animation:turnCue .8s ease-in-out infinite alternate}
+/*OPS-CSS-END*/
+/* preview build only (html.pv): the tag that is always on screen, and the admin-only door */
+#pvTag,#pvGate{display:none}
+html.pv #pvTag{display:block;position:fixed;top:0;left:50%;transform:translateX(-50%);z-index:99;pointer-events:none;padding:2px 12px 3px;border-radius:0 0 10px 10px;background:#b3261e;color:#fff;font:700 11px/1.3 var(--f-body,sans-serif);letter-spacing:.04em;white-space:nowrap;opacity:.92;box-shadow:0 2px 8px rgba(0,0,0,.25)}
+html.pv body::before{content:"";position:fixed;inset:0 0 auto 0;height:3px;background:#b3261e;z-index:99;pointer-events:none}
+html.pvlock #app>header,html.pvlock #app>section{visibility:hidden}
+html.pvlock #pvGate{display:grid;position:fixed;inset:0;z-index:34;place-items:center;padding:16px;background:var(--bg)}
+#pvGate .panel{width:min(400px,100%);display:flex;flex-direction:column;gap:12px;padding:20px;text-align:center}
+#pvGate h2{font-family:var(--f-display);font-weight:400;font-size:22px;margin:0}
 #rep textarea{width:100%;resize:vertical;font:inherit;padding:10px 12px;border-radius:12px;border:1px solid var(--line2);background:var(--field);color:var(--ink)}
 #repWhy label{min-width:120px}
 .alist{list-style:none;margin:0;padding:0;display:flex;flex-direction:column;gap:8px}
@@ -1967,6 +2040,45 @@ body.rgpx #rgRanks .rtab td.nm,body.rgpx #rgRanks .rtab td.nm *{font-family:var(
       <div id="peopleBody"></div>
     </div>
   </div>
+<!--OPS-HTML-BEGIN-->
+  <div id="turnCue" aria-hidden="true"></div><div id="turnPill" aria-hidden="true"></div>
+  <div id="opts" hidden>
+    <div class="panel" role="dialog" aria-labelledby="optsTitle">
+      <div class="row" style="align-items:center"><h2 id="optsTitle" style="flex:1">설정</h2><button id="optsClose" class="btn ghost small" type="button">닫기</button></div>
+      <ul class="optl">
+        <li><label class="ot" for="optFast"><b>빠른 연출</b><small id="optFastNote">움직이는 장면이 빨리 지나가요. 제한 시간과 규칙은 그대로예요.</small></label><input id="optFast" type="checkbox"></li>
+        <li><label class="ot" for="optAsk"><b>큰 결정은 한 번 더 묻기</b><small id="optAskNote">되돌릴 수 없는 큰 결정 앞에서 "정말이에요?" 하고 물어봐요.</small></label><input id="optAsk" type="checkbox"></li>
+        <li id="optVibRow"><label class="ot" for="optVib"><b>내 차례 진동</b><small>내 차례가 오면 폰이 짧게 떨려요. (진동이 되는 폰에서만)</small></label><input id="optVib" type="checkbox"></li>
+        <li><label class="ot" for="optBg"><b>배경 움직임</b><small id="optBgNote">끄면 배경 그림이 멈춰서 배터리를 아껴요. 켜 두어도 배터리가 20% 아래면 알아서 멈춰요.</small></label><input id="optBg" type="checkbox"></li>
+      </ul>
+      <button id="optOpn" class="btn block" type="button">의견 보내기</button>
+      <p class="opsnote">오류가 나면 오류 정보를 익명으로 모아요. 계정·별명·채팅은 모으지 않아요.</p>
+    </div>
+  </div>
+  <div id="opn" hidden>
+    <div class="panel" role="dialog" aria-labelledby="opnTitle">
+      <div class="row" style="align-items:center"><h2 id="opnTitle" style="flex:1">의견 보내기</h2><button id="opnClose" class="btn ghost small" type="button">닫기</button></div>
+      <p class="note" style="margin:0">불편한 점이나 바라는 점을 적어 주세요. 운영자만 볼 수 있어요. 이름 없이 보내져요.</p>
+      <textarea id="opnBody" maxlength="500" placeholder="예: 카드가 너무 작아서 잘 안 보여요"></textarea>
+      <p class="opnmeta" id="opnMeta"></p>
+      <p id="opnMsg" class="note status" role="status" style="margin:0"></p>
+      <div class="row"><button id="opnSend" class="btn" type="button">보내기</button><button id="opnCancel" class="btn ghost" type="button">취소</button></div>
+    </div>
+  </div>
+  <div id="ask" hidden>
+    <div class="panel" role="alertdialog" aria-labelledby="askText">
+      <p id="askText"></p>
+      <div class="row"><button id="askNo" class="btn ghost" type="button">아니요</button><button id="askYes" class="btn" type="button">네</button></div>
+    </div>
+  </div>
+<!--OPS-HTML-END-->
+  <div id="pvGate"><div class="panel" role="dialog" aria-labelledby="pvTitle">
+    <h2 id="pvTitle">미리보기 페이지</h2>
+    <p class="note" style="margin:0">새 기능을 먼저 확인하는 곳이에요. 관리자 계정으로 로그인해야 열려요.</p>
+    <p id="pvMsg" class="note status" role="status" style="margin:0">확인하는 중…</p>
+    <div class="row" style="justify-content:center"><button id="pvLogin" class="btn" type="button" hidden>로그인</button><a class="btn ghost" href="https://magnetgit.github.io/">실제 사이트로 가기</a></div>
+  </div></div>
+  <div id="pvTag" aria-hidden="true">미리보기</div>
   <div id="toast" role="status" aria-live="polite"></div>
 </div>
 
@@ -2219,7 +2331,8 @@ function netReady(){return typeof window.Peer==="function"}
 function openTable(c,asHost,pw,hostWait){
   pw=pw||"";
   return new Promise((resolve,reject)=>{
-    const hostId=PFX+c.toLowerCase();
+    if(PREVIEW&&!ACC.admin){reject({code:"net"});return}
+    const hostId=PFX+(PREVIEW?"pv-":"")+c.toLowerCase();   // preview rooms: their own ids, so a real-site code never opens one
     let peer;try{peer=asHost?new Peer(hostId,PEER_OPTS):new Peer(PEER_OPTS)}catch(e){reject({code:"net"});return}
     const pres={},conns=new Map(),heard=new Map(),lastTo=new Map();
     let lastSent=0;
@@ -2355,7 +2468,7 @@ function newCode(){const A="ABCDEFGHJKLMNPQRSTUVWXYZ23456789";let s="";for(let i
    Every member of a table announces it to every keeper it can reach, so a room shows up as long
    as anyone in it gets through. The "hub2" ids also keep older versions of the page apart. */
 // test hook: ?hubns=abc uses a separate set of room-list slots, so tests don't touch the real list
-const HUBNS=(new URLSearchParams(location.search).get("hubns")||"").replace(/[^a-z0-9]/g,"").slice(0,12);
+const HUBNS=(new URLSearchParams(location.search).get("hubns")||(PREVIEW?"pv":"")).replace(/[^a-z0-9]/g,"").slice(0,12);   // the preview build always has its own room list
 const HUBS=[0,1,2,3,4,5].map(i=>PFX+"hub2-"+(HUBNS?HUBNS+"-":"")+i);
 const Dir={cpeer:null,hpeer:null,hubSlot:-1,hubConns:new Map(),reg:null,rooms:null,shown:"",timer:null,gen:0,claimAt:0,noHubSince:0,
   slots:HUBS.map((id,i)=>({i,id,conn:null,heard:0,retryAt:0,free:0,deadUntil:0,rooms:[],lastReg:0,regSent:""}))};
@@ -3543,10 +3656,10 @@ function faceVals(up,target){
 }
 function d3Draw(a,now){
   if(a.tick){a.tick(now);d3Blit(a);return}
-  const k=Math.min(a.frames.length-1,Math.max(0,Math.floor((now-a.start)*60/1000))),f=a.frames[k];
+  const k=Math.min(a.frames.length-1,Math.max(0,Math.floor((now-a.start)*(a.rate||1)*60/1000))),f=a.frames[k];
   // thrown dice are never hidden by the cup: those out of it go on layer 1, drawn over everything
   a.meshes.forEach((m,i)=>{const p=f[i];m.position.set(p[0],p[1],p[2]);m.quaternion.set(p[3],p[4],p[5],p[6]);m.layers.set(p[7]===0?0:1)});
-  if(a.cupM)cupThrow(a.cupM,(now-a.start)/1000);
+  if(a.cupM)cupThrow(a.cupM,(now-a.start)*(a.rate||1)/1000);
   d3Blit(a,true);
   fxFrom3D(a,now);
 }
@@ -3636,15 +3749,15 @@ function d3Roll(v,b,idx){
   const pr=D3PR(),cv=document.createElement("canvas");
   cv.className="d3";cv.width=Math.round(W*pr);cv.height=Math.round(H*pr);v.tray.appendChild(cv);
   if(v.anim)v.anim.stop();
-  const a={v,hide:new Set(idx),scene,cam,meshes,cupM,frames:sim.frames,cv,ctx:cv.getContext("2d"),pr,W,H,start:performance.now(),dur:(sim.frames.length-1)*1000/60,done:false};
+  const a={v,hide:new Set(idx),scene,cam,meshes,cupM,frames:sim.frames,cv,ctx:cv.getContext("2d"),pr,W,H,start:performance.now(),rate:v.cid===myCid&&opsFast()?1.8:1,dur:0,done:false};a.dur=(sim.frames.length-1)*1000/60/a.rate;   // "빠른 연출": my own throw plays back faster (same dice, same result)
   a.stop=()=>{if(a.done)return;a.done=true;D3.anims.delete(a);if(v.anim===a)v.anim=null;flG.dispose();flM.dispose();L.dispose&&L.dispose();cv.style.opacity="0";setTimeout(()=>cv.remove(),220)};
   a.finish=()=>{if(a.done)return;a.stop();render()};
   setTimeout(a.finish,a.dur+600);   // in case frames stop (tab in the background)
   v.anim=a;D3.anims.add(a);d3Draw(a,a.start);
   if(!D3.loop){D3.loop=true;requestAnimationFrame(d3Loop)}
   // a clack for every real hit (die on die, floor or wall)
-  if(ready()){const t0=S.ctx.currentTime,vol=isMine(v.cid)?1:.4;let lt=-1;for(const h of sim.hits){if(h.t-lt<.04)continue;lt=h.t;clack(t0+h.t,Math.min(.6,h.s/16)*vol,2200+Math.random()*1300)}}
-  return {dur:a.dur,rest:rk*1000/60};
+  if(ready()){const t0=S.ctx.currentTime,vol=isMine(v.cid)?1:.4;let lt=-1;for(const h of sim.hits){if(h.t-lt<.04)continue;lt=h.t;clack(t0+h.t/a.rate,Math.min(.6,h.s/16)*vol,2200+Math.random()*1300)}}
+  return {dur:a.dur,rest:rk*1000/60/a.rate};
 }
 // Resting dice stay 3D: the last physics frame (or, for dice that did not just roll, a flat pose)
 // is drawn once onto a canvas that stays in the tray. The flat dice sit on top, invisible, so
@@ -3753,7 +3866,7 @@ function syncTray(v,b,act,away){
     el.style.visibility=v.anim&&v.anim.hide.has(i)?"hidden":"";
     if(landed&&b.mask[i]&&sim3){el.getAnimations().forEach(a=>a.cancel());face(el,b.dice[i]);maxDur=Math.max(maxDur,sim3.dur)}
     else if(landed&&b.mask[i]){
-      const dur=reduced?220:780+i*70;maxDur=Math.max(maxDur,dur);
+      const dur=reduced?220:Math.round((780+i*70)/(v.cid===myCid&&opsFast()?1.8:1));maxDur=Math.max(maxDur,dur);
       const dx=(0.14-p.x/100)*TR().width,dy=(0.5-p.y/100)*TR().height;
       const r0=p.r-360-Math.round(Math.random()*180);
       el.animate(reduced?[{opacity:0},{opacity:1}]:[
@@ -3770,7 +3883,7 @@ function syncTray(v,b,act,away){
       }else face(el,b.dice[i]);
     }else face(el,b.dice[i]);
   }
-  if(landed){busy.set(v.cid,true);setTimeout(()=>{busy.set(v.cid,false);render()},maxDur+40)}
+  if(landed){busy.set(v.cid,true);clearTimeout(v.busyT);v.busyT=setTimeout(()=>{busy.set(v.cid,false);render()},maxDur+40)}
   if(fly2d.length&&!reduced)fxFrom2D(v,fly2d,maxDur);
   if(landed&&!reduced&&skinOf(v)){const rid0=b.rollId;setTimeout(()=>landFx(v,b,rid0),Math.max(0,sim3?sim3.rest-60:maxDur-120))}
   if(rolling&&d3on()&&!(v.anim&&v.anim.live)){const idx=[];for(let i=0;i<5;i++)if(!b.held[i])idx.push(i);if(idx.length)d3Shake(v,b,idx)}
@@ -4111,7 +4224,7 @@ function renderSheet(){
    }else{$("sheet").innerHTML=h;sheetHead=head}
    try{const n=$("sheet").tHead.rows[0].cells.length-1,em=parseFloat(getComputedStyle($("sheet")).fontSize)||14;$("sheet").style.minWidth=Math.round(8.4*em+n*56)+"px"}catch(e){}}
   ps.forEach((p,i)=>{if(bs[i]&&bs[i].last)flashed.set(p.cid,bs[i].last.k)});
-  $("sheet").querySelectorAll("button.pot").forEach(b=>b.onclick=()=>pick(b.dataset.cid,+b.dataset.c));
+  $("sheet").querySelectorAll("button.pot").forEach(b=>b.onclick=()=>opsPick(b.dataset.cid,+b.dataset.c));
   renderStandings();
 }
 // Who is ahead right now, by current total (ties share a place). Shown under the score table.
@@ -4933,7 +5046,7 @@ function lcStart(){
   LC.ch.on("broadcast",{event:"freq"},m=>frOnSay("freq",m&&m.payload));
   LC.ch.on("broadcast",{event:"fok"},m=>frOnSay("fok",m&&m.payload));
   LC.ch.on("broadcast",{event:"look"},m=>{const u=m&&m.payload&&m.payload.uid;if(!isUUID(u))return;const c=winsCache.get(u);if(c)c.t=0;winsOf(u)});
-  LC.ch.on("postgres_changes",{event:"INSERT",schema:"public",table:"lobby_chat"},p=>{const r=p.new;if(r&&!LC.msgs.some(m=>m.id===r.id)){LC.msgs.push(r);if(LC.msgs.length>80)LC.msgs.shift();lcRender(true)}});
+  LC.ch.on("postgres_changes",{event:"INSERT",schema:"public",table:"lobby_chat"},p=>{const r=p.new;if(r&&!LC.msgs.some(m=>m.id===r.id)){LC.msgs.push(r);if(LC.msgs.length>80)LC.msgs.shift();lcRender(true);opsLcIn(r)}});
   LC.ch.on("postgres_changes",{event:"DELETE",schema:"public",table:"lobby_chat"},p=>{const id=p.old&&p.old.id;if(id){LC.msgs=LC.msgs.filter(m=>m.id!==id);lcRender()}});
   LC.ch.subscribe(st=>{if(st==="SUBSCRIBED"){LC.last="";lcTrack();lcLoad()}});
   lcInputState();
@@ -4958,8 +5071,8 @@ function lcInputState(){
   const on=!!(ACC.sb&&ACC.uid&&!BAN.info);$("lcInput").disabled=!on;$("lcSend").disabled=!on;
   $("lcInput").placeholder=!ACC.sb?"채팅 서버에 연결하지 못했어요":!ACC.uid?"로그인하면 채팅할 수 있어요":BAN.info?"이용이 제한된 상태예요":"메시지를 입력해 주세요";
 }
-async function lcSend(){
-  if(LC.busy||!ACC.uid)return;const inp=$("lcInput"),raw=inp.value.replace(/\s+/g," ").trim().slice(0,100);if(!raw)return;
+async function lcSend(from){
+  if(LC.busy||!ACC.uid)return;const inp=from&&from.nodeType===1?from:$("lcInput"),raw=inp.value.replace(/\s+/g," ").trim().slice(0,100);if(!raw)return;
   const why=spamWhy(raw);if(why&&why!=="abuse"){toast(SPAM_MSG[why]);return}
   const body=maskBad(raw);if(body!==raw)toast("욕설이나 비속어는 *로 가려서 보내요.");
   LC.busy=true;
@@ -5108,6 +5221,7 @@ function achShow(){
 async function achSection(uid,mine){
   try{
     if(!ACH.catalog){const r=await ACC.sb.from("achievements").select("id,name,descr,hidden,points,sort").eq("game","yacht").order("sort");if(r.error)throw r.error;ACH.catalog=r.data||[]}
+    if(mine)await opsAchLoad();
     // how many of all users earned each one (re-read at most every 5 minutes); shown only on the ones earned
     const [u]=await Promise.all([ACC.sb.from("user_achievements").select("ach_id,at").eq("user_id",uid),
       ACH.rates&&Date.now()-ACH.ratesT<300000?null:ACC.sb.rpc("ach_rates",{g:ACH_GAME}).then(r=>{if(!r.error&&r.data&&typeof r.data==="object"){ACH.rates=r.data;ACH.ratesT=Date.now()}},()=>{})]);if(u.error)throw u.error;
@@ -5116,7 +5230,7 @@ async function achSection(uid,mine){
     const list=mine?all:all.filter(a=>got.has(a.id));
     const hiddenLeft=all.filter(a=>a.hidden&&!got.has(a.id)).length;
     return`<h3>업적 ${got.size} / ${all.length}</h3>${list.length?`<ul class="achl">${list.map(a=>{const on=got.has(a.id),secret=a.hidden&&!on;
-      return`<li class="${on?"on":""}${a.hidden?" hid":""}"><span class="ai" aria-hidden="true">${on?"🏆":secret?"❔":"🔒"}</span><span class="at"><b>${secret?"???":esc(a.name)}</b><small>${secret?"히든 업적 · 조건은 달성하면 공개돼요":esc(a.descr)}</small>${on?rateTxt(a.id):""}</span><span class="ap">${on?fmtDate(got.get(a.id)).slice(0,10):"+"+a.points+"P"}</span></li>`}).join("")}</ul>`:'<p class="note">아직 달성한 업적이 없어요.</p>'}${!mine&&hiddenLeft?`<p class="note" style="margin:0">숨겨진 업적이 ${hiddenLeft}개 더 있어요.</p>`:""}`;
+      return`<li class="${on?"on":""}${a.hidden?" hid":""}"><span class="ai" aria-hidden="true">${on?"🏆":secret?"❔":"🔒"}</span><span class="at"><b>${secret?"???":esc(a.name)}</b><small>${secret?"히든 업적 · 조건은 달성하면 공개돼요":esc(a.descr)}</small>${on?rateTxt(a.id):mine&&!secret?opsAchBar(a.id):""}</span><span class="ap">${on?fmtDate(got.get(a.id)).slice(0,10):"+"+a.points+"P"}</span></li>`}).join("")}</ul>`:'<p class="note">아직 달성한 업적이 없어요.</p>'}${!mine&&hiddenLeft?`<p class="note" style="margin:0">숨겨진 업적이 ${hiddenLeft}개 더 있어요.</p>`:""}`;
   }catch(e){return'<h3>업적</h3><p class="note">업적을 불러오지 못했어요.</p>'}
 }
 /* ---------- moderation: ban check, reports, admin panel ---------- */
@@ -5178,7 +5292,7 @@ let admTab="reports";
 function openAdmin(){$("admin").hidden=false;loadAdmin()}
 let admSeq=0;
 async function loadAdmin(){
-  const body=$("adminBody"),seq=++admSeq,tab=admTab;body.innerHTML='<p class="note">불러오는 중…</p>';
+  const body=$("adminBody"),seq=++admSeq,tab=admTab;if(opsAdmin(tab,body,()=>seq===admSeq))return;body.innerHTML='<p class="note">불러오는 중…</p>';
   try{
     const {data,error}=await ACC.sb.rpc(tab==="reports"?"admin_reports":"admin_bans");if(seq!==admSeq)return;if(error)throw error;
     body.innerHTML=tab==="reports"?admReportsHTML(data||[]):admBansHTML(data||[]);
@@ -5386,10 +5500,24 @@ async function voterId(){
   const r=await ACC.sb.auth.signInAnonymously();if(r.error)throw r.error;
   return r.data.user.id;
 }
+/* Preview door (preview build only). Admin = a row in the admins table for the logged-in account, the same test the
+   관리 button and the notice board use. Until that is confirmed the page stays covered and no table can be opened. */
+let pvBusy=0;
+function pvGate(){
+  if(!PREVIEW)return;
+  const ok=!!ACC.admin;document.documentElement.classList.toggle("pvlock",!ok);$("pvTag").textContent="미리보기 · "+PREVIEW+(ok?"":" · 잠김");
+  if(ok)return;
+  const wait=!ACC.failed&&(!ACC.ready||pvBusy>0);
+  $("pvMsg").textContent=ACC.failed?"서버에 연결하지 못했어요. 잠시 뒤 새로고침해 주세요.":wait?"확인하는 중…":ACC.uid?"지금 로그인한 계정("+(ACC.username||"")+")은 관리자 계정이 아니에요.":"관리자 계정으로 로그인해 주세요.";
+  const b=$("pvLogin");b.hidden=wait||ACC.failed;b.textContent=ACC.uid?"로그아웃":"로그인";
+}
+if(PREVIEW){$("pvLogin").onclick=()=>{if(!ACC.sb)return;if(ACC.uid)ACC.sb.auth.signOut().then(()=>{},()=>{});else openAcct()};setTimeout(pvGate,0);setInterval(pvGate,1500)}
 async function checkAdmin(){
   ACC.admin=false;
-  if(!ACC.sb||!ACC.uid)return;
-  try{const {data}=await ACC.sb.from("admins").select("user_id").eq("user_id",ACC.uid);ACC.admin=!!(data&&data.length)}catch(e){}
+  if(!ACC.sb||!ACC.uid){pvGate();return}
+  const uid=ACC.uid;pvBusy++;pvGate();
+  try{const {data}=await ACC.sb.from("admins").select("user_id").eq("user_id",uid);ACC.admin=!!(data&&data.length)&&ACC.uid===uid}catch(e){}
+  pvBusy--;pvGate();
   if(!$("board").hidden)renderBoard();
   if(!$("news").hidden)renderNewsBody();
   acctUI();
@@ -5543,6 +5671,21 @@ $("feedbackBtn").onclick=()=>openBoard("feedback");
    One line on the start screen shows the newest version ("2026.11.25 ver 1.6 업데이트 공지");
    clicking it lists what changed, newest first. Add an entry at the top for every release. */
 const CHANGELOG=[
+  {ver:"2.68",time:"11:53",date:"2026.12.03",items:[
+    "'설정' 버튼(톱니바퀴)이 생겼어요. 빠른 연출, 큰 결정은 한 번 더 묻기, 배경 움직임을 켜고 끌 수 있어요. 게임 규칙은 그대로예요.",
+    "설정 안에 '의견 보내기'가 생겼어요. 불편한 점이나 바라는 점을 적어 보내면 운영자가 읽어요. 글과 함께 버전, 화면 크기, 어느 게임·화면인지만 붙어요.",
+    "오류가 나면 오류 정보를 익명으로 모아요. 모으는 것은 오류 내용과 위치, 버전, 화면 크기, 브라우저 종류, 어느 게임·화면인지, 기기마다 아무렇게나 만든 번호예요. 계정, 별명, 채팅, IP는 모으지 않아요.",
+    "하루에 몇 번 방문했고 몇 판을 시작하고 끝냈는지, 날짜별 합계 숫자만 세요. 누가 했는지는 남기지 않아요.",
+    "방 안에서도 라운지 채팅을 할 수 있어요. 채팅 입력칸 옆의 '방/라운지' 버튼을 누르면 바뀌어요.",
+    "채팅 읽어주기는 지금 보고 있는 채팅(방 또는 라운지)만 읽어요. 라운지 채팅을 보는 동안 방에 새 채팅이 오면 '방 새 채팅'과 개수가 떠요.",
+    "내 프로필의 업적에 진행도가 보여요. 아직 못 딴 업적이 얼마나 남았는지 '3 / 10'처럼 나와요.",
+    "배터리가 20% 아래로 내려가면 배경 움직임이 알아서 멈춰요. 충전하면 다시 움직여요.",
+    "카카오톡 같은 곳에 링크를 보내면 게임 그림과 설명이 함께 보여요.",
+    "AI 수집 로봇이 사이트 내용을 가져가지 않도록 차단 요청을 넣었어요.",
+    "0점이 적히는 칸을 누르면 한 번 더 물어봐요. 설정에서 끌 수 있어요.",
+    "빠른 연출을 켜면 내 주사위가 더 빨리 굴러요. 3D 주사위가 구르는 동안 판을 누르면 바로 결과를 봐요. 나온 눈은 그대로예요.",
+    "요트 로그라이크를 하는 중에도 라운지 채팅을 보고 칠 수 있어요. 화면 아래 '라운지 채팅' 버튼을 누르면 돼요.",
+  ]},
   {ver:"2.67",time:"10:36",date:"2026.12.03",items:[
     "새 모드 '요트 로그라이크'가 생겼어요. 혼자 떠나는 주사위 항해예요. 첫 화면의 '항해 시작'을 누르면 돼요. 방을 만들거나 친구를 기다릴 필요가 없어요.",
     "스테이지마다 4턴 안에 목표 점수를 넘기면 통과예요. 통과하면 항구에서 금화로 유물, 특수 주사위, 족보 강화를 살 수 있어요. 점수는 '기본점 × 배수'라서 잘 모으면 숫자가 아주 커져요.",
@@ -8213,7 +8356,7 @@ function stLoop(now){
   ST.raf=0;if(!ST.scene||document.hidden)return;
   const playing=typeof G!=="undefined"&&G&&G.phase==="play",step=playing?(innerWidth<=700?1500:1000/15):1000/30;
   if(now-ST.last>=step-2){const dt=Math.min(.1,(now-ST.last)/1000||.033);ST.last=now;ST.t+=dt;try{ST.scene.draw(ST.ctx,ST.t,dt,ST.w,ST.h)}catch(e){}}
-  if(!matchMedia("(prefers-reduced-motion: reduce)").matches)ST.raf=requestAnimationFrame(stLoop);
+  if(!matchMedia("(prefers-reduced-motion: reduce)").matches&&!opsBgStill())ST.raf=requestAnimationFrame(stLoop);
 }
 function stKick(){if(!ST.raf&&ST.scene&&!document.hidden){ST.last=performance.now()-40;ST.raf=requestAnimationFrame(stLoop)}}
 document.addEventListener("visibilitychange",stKick);
@@ -8546,9 +8689,9 @@ function chatIngest(){
     for(const m of list.slice(-12))if(validMsg(m)&&!chat.seen.has(m.id)){
       {const why=spamWhy(m.x);if(why&&why!=="abuse"){chat.seen.add(m.id);continue}}   // an older page may still send links: don't show them
       // float only fresh messages, and not the backlog we receive right after joining
-      chatAdd({id:m.id,cid:c,name:peerName(p),t:m.t,x:m.x},chat.ready&&Date.now()-m.t<20000);
+      chatAdd({id:m.id,cid:c,name:peerName(p),t:m.t,x:m.x},chat.ready&&Date.now()-m.t<20000&&!opsChatLounge());
       if(chat.ready&&ready())blip(880,1320,.06,.07);
-      if(chat.ready&&Date.now()-m.t<20000)ttsSay(stkSay(maskBad(m.x)),p.presence.tv);   // read it out in the sender's voice
+      if(chat.ready&&Date.now()-m.t<20000){if(opsChatLounge())opsRoomNew();else ttsSay(stkSay(maskBad(m.x)),p.presence.tv)}   // read it out in the sender's voice
     }
   }
   chat.ready=true;
@@ -8577,6 +8720,8 @@ function chatFloat(m){
   setTimeout(()=>{d.classList.add("out");setTimeout(()=>d.remove(),650)},8000);
 }
 function chatRenderHist(){
+  if(opsChatLounge()&&!$("chatBar").hidden){opsLcHist();return}
+  $("chatHistTitle").textContent="채팅 내역";
   const ul=$("chatHistList");ul.innerHTML="";
   if(!chat.log.length){ul.innerHTML='<li class="empty">아직 대화가 없어요.</li>';return}
   for(const m of chat.log){
@@ -8597,8 +8742,8 @@ function chatBadge(){
 }
 // chat is shown in online rooms only (waiting room and game)
 function chatUI(){
-  const on=mode==="online"&&!!G;
-  $("chatBar").hidden=!on;$("chatFeed").hidden=!on;document.body.classList.toggle("chat-on",on);
+  const room=mode==="online"&&!!G,on=opsChatUI(room);   // (the bar also serves the lounge chat: see "chat bar" in the ops part)
+  $("chatBar").hidden=!on;$("chatFeed").hidden=!on;document.body.classList.toggle("chat-on",room);
   if(!on)$("chatHist").hidden=true;
   chatPlace();
 }
@@ -8615,8 +8760,8 @@ function chatPlace(){
 addEventListener("resize",chatPlace);try{landPhone.addEventListener("change",chatPlace)}catch(e){}
 // resting 3D dice are a picture of the tray, so redraw them once the size settles
 let rzT=0;addEventListener("resize",()=>{clearTimeout(rzT);rzT=setTimeout(()=>{if(views.size)render()},200)});
-$("chatBar").addEventListener("submit",e=>{e.preventDefault();chatSend()});
-stkPicker("chatInput",chatSend);stkPicker("lcInput",lcSend);
+$("chatBar").addEventListener("submit",e=>{e.preventDefault();opsChatSubmit()});
+stkPicker("chatInput",()=>opsChatSubmit());stkPicker("lcInput",lcSend);
 // open first, then fill: a hidden list can't be scrolled, so it used to open at the oldest message
 $("chatHistBtn").onclick=()=>{chat.unread=false;chatBadge();$("chatHist").hidden=false;chatRenderHist()};
 // a chat list that comes back into view (opened, or back from a game to the lobby) shows the newest message
@@ -9809,13 +9954,276 @@ render=function(){
 };
 rgHomeUI();
 /*RG-JS-END*/
+/*OPS-JS-BEGIN*/
+/* ---------- ops: settings, my-turn cue, faster effects, "are you sure", opinions, error reports, usage counts ----------
+   Shared by the four games (pasted into the yacht page by ops-src/paste.py; the card games inherit it).
+   What is sent to the server, and what never is:
+   - an error: its text and place, page version, screen size, browser kind, which game and screen, and a random
+     number made just for this (yd-eid). Never the account, the nickname, chat, the table code or the device/seat id.
+   - usage: "+1" to today's count of visits / games started / games finished for this game. Nothing about who.
+   - an opinion: the text the person wrote, plus version, screen size, browser kind, game and screen.
+   Test pages (?cid=zz…) send nothing unless ?ops is added, and then only as game "zztest". */
+const OPS_Q=new URLSearchParams(location.search),OPS_TEST=/^zz/.test(OPS_Q.get("cid")||"")||/^(localhost|127\.0\.0\.1|)$/.test(location.hostname);   // test pages: a zz device id, or a page opened from this computer
+const opsOn=()=>!!ACC.sb&&(!OPS_TEST||OPS_Q.has("ops"));
+const opsGame=()=>OPS_TEST?"zztest":ACH_GAME;
+function opsVer(){try{return APP_VER}catch(e){return"unknown"}}
+function opsScreen(){try{if(typeof RG!=="undefined"&&RG.on)return"rogue"}catch(e){}return !mode||!G?"home":G.phase==="lobby"?"lobby":G.phase==="over"?"over":"game"}
+function opsBr(){
+  const u=navigator.userAgent;let b="기타",m;
+  if(/KAKAOTALK/i.test(u))b="카카오톡";else if((m=/SamsungBrowser\/(\d+)/.exec(u)))b="삼성 인터넷 "+m[1];else if((m=/Whale\/(\d+)/.exec(u)))b="Whale "+m[1];
+  else if((m=/Edg(?:e|A|iOS)?\/(\d+)/.exec(u)))b="Edge "+m[1];else if((m=/(?:Chrome|CriOS)\/(\d+)/.exec(u)))b="Chrome "+m[1];
+  else if((m=/Firefox\/(\d+)/.exec(u)))b="Firefox "+m[1];else if((m=/Version\/(\d+).*Safari/.exec(u)))b="Safari "+m[1];
+  return b+" · "+(/Android/.test(u)?"Android":/iPhone|iPad|iPod/.test(u)?"iOS":/Windows/.test(u)?"Windows":/Mac OS X/.test(u)?"Mac":/Linux/.test(u)?"Linux":"기타");
+}
+// a random number only for error reports: not the seat id, not the account
+function opsDev(){let d=store.get("yd-eid");if(!d||!/^[a-z0-9]{10}$/.test(d)){d=Array.from(crypto.getRandomValues(new Uint8Array(10)),b=>(b%36).toString(36)).join("");store.set("yd-eid",d)}return OPS_TEST?"zz"+d.slice(2):d}
+
+/* ----- settings (kept on this device) ----- */
+const OPT={fast:store.get("yd-fast")==="on",ask:store.get("yd-ask")!=="off",vib:store.get("yd-vib")!=="off",bg:store.get("yd-bgmove")!=="off"};
+const opsFast=()=>OPT.fast;
+function optPaint(){
+  document.documentElement.classList.toggle("fast",OPT.fast);
+  $("optFast").checked=OPT.fast;$("optAsk").checked=OPT.ask;$("optVib").checked=OPT.vib;$("optBg").checked=OPT.bg;
+}
+function optOpen(){optPaint();$("opts").hidden=false}
+{
+  const card=ACH_GAME!=="yacht";
+  $("optVibRow").hidden=!card||typeof navigator.vibrate!=="function";
+  $("optFastNote").textContent=card?"카드가 움직이는 장면이 빨리 지나가요. 제한 시간과 규칙, 판 사이 쉬는 시간은 그대로예요.":"내 주사위가 더 빨리 굴러요. 구르는 동안 판을 누르면 바로 결과를 봐요. 나온 눈과 규칙은 그대로예요.";
+  $("optAskNote").textContent=ACH_GAME==="yacht"?"0점을 적게 되는 칸을 누르면 한 번 더 물어봐요.":ACH_GAME==="holdem"?"올인하기 전에 한 번 더 물어봐요.":ACH_GAME==="blackjack"?"칩을 전부 걸기 전에 한 번 더 물어봐요.":"되돌릴 수 없는 큰 결정 앞에서 한 번 더 물어봐요.";
+  if(ACH_GAME==="onecard")$("optAsk").closest("li").hidden=true;   // nothing to ask about in 원카드 yet
+  const bar=document.querySelector("header .soundbar");
+  if(bar){const b=document.createElement("button");b.id="optBtn";b.type="button";b.className="btn ghost small vbtn";b.setAttribute("aria-haspopup","dialog");b.setAttribute("aria-label","설정");b.title="설정 · 의견 보내기";
+    b.innerHTML='<svg viewBox="0 0 24 24" width="18" height="18" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true" style="pointer-events:none"><circle cx="12" cy="12" r="3.2"/><path d="M12 2.8v2.4M12 18.8v2.4M2.8 12h2.4M18.8 12h2.4M5.5 5.5l1.7 1.7M16.8 16.8l1.7 1.7M5.5 18.5l1.7-1.7M16.8 7.2l1.7-1.7"/></svg>';
+    b.onclick=optOpen;bar.appendChild(b)}
+  const set=(k,key,el,after)=>{el.addEventListener("change",()=>{OPT[k]=el.checked;store.set(key,el.checked?"on":"off");optPaint();if(after)after()})};
+  set("fast","yd-fast",$("optFast"));set("ask","yd-ask",$("optAsk"));set("vib","yd-vib",$("optVib"));
+  set("bg","yd-bgmove",$("optBg"),()=>{try{stKick()}catch(e){}});
+  $("optsClose").onclick=()=>{$("opts").hidden=true};$("opts").addEventListener("click",e=>{if(e.target.id==="opts")$("opts").hidden=true});
+  $("optOpn").onclick=()=>{$("opts").hidden=true;opnOpen()};
+  const home=$("home");if(home){const p=document.createElement("p");p.className="opsnote";p.textContent="오류가 나면 오류 정보를 익명으로 모아요(계정·별명·채팅은 모으지 않아요). 불편한 점은 위쪽 ⚙ 설정의 '의견 보내기'로 알려 주세요.";home.appendChild(p)}
+  optPaint();
+}
+/* ----- background saver: the moving theme background stands still when switched off, on a low battery
+   (20% or less and not charging) or when the browser asks to save data ----- */
+const PWR={low:false,told:false};
+function opsBgStill(){return !OPT.bg||PWR.low||!!(navigator.connection&&navigator.connection.saveData)}
+try{if(navigator.getBattery)navigator.getBattery().then(b=>{
+  const up=()=>{const low=!b.charging&&b.level<=.2;if(low===PWR.low)return;PWR.low=low;
+    if(low&&OPT.bg&&!PWR.told&&document.documentElement.dataset.site){PWR.told=true;toast("배터리가 적어서 배경 움직임을 멈췄어요.")}
+    try{stKick()}catch(e){}};
+  b.addEventListener("levelchange",up);b.addEventListener("chargingchange",up);up()},()=>{})}catch(e){}
+
+/* ----- "are you sure?" before a big decision. Only asks; what happens after "네" is exactly what the button did before ----- */
+let askRes=null;
+function askSure(text,yes){
+  if(!OPT.ask)return Promise.resolve(true);
+  if(askRes){askRes(false);askRes=null}
+  $("askText").textContent=text;$("askYes").textContent=yes||"네";$("ask").hidden=false;setTimeout(()=>$("askNo").focus(),30);
+  return new Promise(r=>{askRes=r});
+}
+function askDone(v){$("ask").hidden=true;const r=askRes;askRes=null;if(r)r(v)}
+$("askYes").onclick=()=>askDone(true);$("askNo").onclick=()=>askDone(false);
+$("ask").addEventListener("click",e=>{if(e.target.id==="ask")askDone(false)});
+document.addEventListener("keydown",e=>{if(e.key==="Escape"&&!$("ask").hidden){e.stopPropagation();askDone(false)}},true);
+// yacht: a box that would score 0 (my own click only; the bot and the rules do not come through here)
+function opsPick(cid,c){
+  let pts=1;try{const b=boardOf(cid);if(b&&!b.rolling&&b.rolls>=1&&b.scores[c]===null&&isMine(cid))pts=calc(b.dice,c)}catch(e){}
+  if(pts!==0){pick(cid,c);return}
+  const rid0=(boardOf(cid)||{}).rollId;
+  askSure(`'${CATS[c][0]}' 칸에 0점을 적어요. 한 번 적으면 바꿀 수 없어요. 적을까요?`,"0점 적기").then(ok=>{const b=boardOf(cid);if(ok&&b&&b.rollId===rid0)pick(cid,c)});
+}
+
+/* ----- my turn (card games): light around the screen, a short buzz, a counter for the last seconds, and the tab title
+   while the page is in the background. The sound was already there. ----- */
+const TURN={on:false,title:""};
+function opsMyTurn(){
+  try{
+    if(ACH_GAME==="yacht"||!G||G.phase!=="play"||!G.st||!mode)return null;
+    const st=G.st;if(!G.players.some(p=>p.cid===myCid)||(st.out&&st.out[myCid]))return null;
+    const on=ACH_GAME==="onecard"?st.turn===myCid:ACH_GAME==="holdem"?st.phase==="bet"&&st.turn===myCid:
+      (st.phase==="turn"&&st.turn===myCid)||(st.phase==="bet"&&Array.isArray(st.order)&&st.order.includes(myCid)&&!(st.bets&&st.bets[myCid]));
+    return on?{left:st.dl?st.dl-Date.now():null}:null;
+  }catch(e){return null}
+}
+setInterval(()=>{
+  const t=opsMyTurn(),on=!!t,low=on&&t.left!==null&&t.left<=10000,root=document.documentElement;
+  root.classList.toggle("myturn",on);root.classList.toggle("turnlow",low);
+  if(low)$("turnPill").textContent="내 차례 · "+Math.max(0,Math.ceil(t.left/1000))+"초";
+  const bar=$("tgBar");if(bar)bar.classList.toggle("low",low);
+  if(on&&!TURN.on&&OPT.vib){try{if(navigator.vibrate)navigator.vibrate([70,50,70])}catch(e){}}
+  if(on&&document.hidden){if(!TURN.title){TURN.title=document.title;document.title="● 내 차례예요! — "+TURN.title}}
+  else if(TURN.title){document.title=TURN.title;TURN.title=""}
+  TURN.on=on;
+},250);
+// yacht: while my thrown dice are still rolling, a tap on the tray shows the result at once (the dice were already decided)
+document.addEventListener("pointerdown",e=>{try{
+  if(typeof views==="undefined"||typeof busy==="undefined"||!busy.get(myCid))return;
+  const v=views.get(myCid);if(!v||!v.anim||v.anim.live||!v.tray.contains(e.target))return;
+  clearTimeout(v.busyT);busy.set(myCid,false);v.anim.finish();
+}catch(_){}},true);
+
+/* ----- opinions ----- */
+function opnMeta(){return{p_game:opsGame(),p_screen:opsScreen(),p_ver:opsVer(),p_vw:innerWidth|0,p_vh:innerHeight|0,p_br:opsBr()}}
+const OPS_GN={yacht:"요트 다이스",onecard:"원카드",blackjack:"블랙잭",holdem:"텍사스 홀덤",zztest:"테스트"},OPS_SN={home:"첫 화면",lobby:"대기실",game:"게임 중",over:"결과 화면",rogue:"로그라이크"};
+function opnOpen(){
+  const m=opnMeta();$("opnMeta").textContent=`같이 보내는 정보: ${OPS_GN[m.p_game]||m.p_game} · ${OPS_SN[m.p_screen]||m.p_screen} · 버전 ${m.p_ver} · 화면 ${m.p_vw}×${m.p_vh} · ${m.p_br}`;
+  $("opnMsg").textContent="";$("opn").hidden=false;setTimeout(()=>$("opnBody").focus(),30);
+}
+let opnBusy=false,opnLast=0;
+$("opnSend").onclick=async()=>{
+  if(opnBusy)return;const body=$("opnBody").value.trim();
+  if(body.length<2){$("opnMsg").textContent="내용을 적어 주세요.";$("opnBody").focus();return}
+  if(!opsOn()){$("opnMsg").textContent=ACC.sb?"테스트 화면에서는 보내지 않아요.":"서버에 아직 연결되지 않았어요. 잠시 뒤에 다시 눌러 주세요.";return}
+  if(Date.now()-opnLast<20000){$("opnMsg").textContent="방금 보냈어요. 잠시 뒤에 다시 보내 주세요.";return}
+  opnBusy=true;$("opnMsg").textContent="보내는 중…";
+  try{const {data,error}=await ACC.sb.rpc("opinion_put",Object.assign({p_body:body.slice(0,500)},opnMeta()));if(error)throw error;
+    if(data==="ok"){opnLast=Date.now();$("opnBody").value="";$("opn").hidden=true;toast("의견을 보냈어요. 고맙습니다!")}
+    else $("opnMsg").textContent=data==="busy"?"지금은 의견이 너무 많이 들어오고 있어요. 잠시 뒤에 다시 보내 주세요.":"보내지 못했어요. 내용을 확인해 주세요.";
+  }catch(e){$("opnMsg").textContent="보내지 못했어요. 잠시 뒤에 다시 해 주세요."}
+  opnBusy=false;
+};
+$("opnClose").onclick=$("opnCancel").onclick=()=>{$("opn").hidden=true};
+$("opn").addEventListener("click",e=>{if(e.target.id==="opn")$("opn").hidden=true});
+
+/* ----- error reports ----- */
+const ERR={n:0,seen:new Set(),q:[]};
+// keep only what describes the bug: no host, nothing after ? or # (a table code lives there), no Korean text
+// (nicknames, chat), and quoted pieces only when they look like a name in the code
+function opsClean(s){
+  return String(s==null?"":s).replace(/(https?:\/\/[^\s)?#]+)[?#][^\s):]*/g,"$1").replace(/https?:\/\/[^\/\s]+/g,"")
+    .replace(/[ᄀ-ᇿ㄰-㆏가-힯]+/g,"□").replace(/(["'`])((?:(?!\1).){0,200})\1/g,(m,q,x)=>/^[A-Za-z0-9_$.\-]{1,40}$/.test(x)?m:q+"…"+q);
+}
+function opsErr(msg,src,stack){
+  try{
+    if(ERR.n>=5)return;
+    msg=opsClean(msg).slice(0,300).trim();src=opsClean(src).slice(0,200);
+    if(!msg||(/^Script error\.?$/i.test(msg)&&!/\d/.test(src)))return;   // another site's script: the browser tells us nothing
+    const k=msg+"|"+src;if(ERR.seen.has(k))return;ERR.seen.add(k);ERR.n++;
+    ERR.q.push({p_game:opsGame(),p_screen:opsScreen(),p_ver:opsVer(),p_msg:msg,p_src:src||null,
+      p_stack:opsClean(stack).split("\n").slice(0,6).map(x=>x.trim()).join("\n").slice(0,600)||null,p_vw:innerWidth|0,p_vh:innerHeight|0,p_br:opsBr(),p_dev:opsDev()});
+    opsErrFlush();
+  }catch(e){}
+}
+function opsErrFlush(){if(!ERR.q.length||!ACC.sb)return;if(!opsOn()){ERR.q.length=0;return}for(const r of ERR.q.splice(0))try{ACC.sb.rpc("err_put",r).then(()=>{},()=>{})}catch(e){}}
+window.addEventListener("error",e=>{if(e&&e.message)opsErr(e.message,(e.filename||"")+":"+(e.lineno||0)+":"+(e.colno||0),e.error&&e.error.stack)});
+// promises: only real program errors (TypeError and the like). A server's answer ("duplicate nickname …") is not sent.
+window.addEventListener("unhandledrejection",e=>{const r=e&&e.reason;if(r instanceof Error&&r.name!=="AbortError")opsErr(r.name+": "+r.message,"",r.stack)});
+
+/* ----- usage counts: one visit a day per browser and game; a game started / finished is counted once, by the page
+   that runs the table (the owner, or me in a bot game), and only when it saw the game begin ----- */
+const USE={q:[],seen:(()=>{try{return JSON.parse(sessionStorage.getItem("yd-use")||"{}")}catch(e){return{}}})()};
+// (a count made before the server link is ready waits in USE.q, at most 6, and goes out when the link is up)
+function opsBump(kind){try{if(!ACC.sb){if(USE.q.length<6)USE.q.push(kind);return}if(opsOn())ACC.sb.rpc("stat_bump",{p_game:opsGame(),p_kind:kind}).then(()=>{},()=>{})}catch(e){}}
+setInterval(()=>{
+  try{
+    if(ACC.sb){opsErrFlush();for(const k of USE.q.splice(0))opsBump(k)}
+    if(ACC.sb&&!USE.visit){USE.visit=true;const d=new Date(),day=d.getFullYear()+"-"+(d.getMonth()+1)+"-"+d.getDate(),key="yd-vis-"+ACH_GAME;if(store.get(key)!==day||OPS_TEST){store.set(key,day);opsBump("visit")}}
+    if(!G||!mode)return;
+    const k=mode+":"+(code||""),was=USE.seen[k]||"",runs=mode!=="online"||ownerCid()===myCid;
+    if(G.phase===was)return;
+    // (a bot game has no waiting room: it counts when first seen. A room counts when it goes from waiting to playing.)
+    if(G.phase==="play"&&(was==="lobby"||was==="over"||(mode!=="online"&&!was))&&runs)opsBump("start");
+    if(G.phase==="over"&&was==="play"&&runs)opsBump("finish");
+    USE.seen[k]=G.phase;const ks=Object.keys(USE.seen);if(ks.length>30)delete USE.seen[ks[0]];
+    try{sessionStorage.setItem("yd-use",JSON.stringify(USE.seen))}catch(e){}
+  }catch(e){}
+},400);
+
+/* ----- achievements: how far along (my own list only) ----- */
+const APG={meta:null,val:null,t:0};
+async function opsAchLoad(){
+  try{
+    if(!APG.meta){const r=await ACC.sb.from("achievements").select("id,kind,metric,threshold");if(!r.error&&Array.isArray(r.data)){APG.meta={};for(const a of r.data)APG.meta[a.id]=a}}
+    if(ACC.uid&&Date.now()-APG.t>20000){const r=await ACC.sb.rpc("ach_progress");if(!r.error&&r.data&&typeof r.data==="object"){APG.val=r.data;APG.t=Date.now()}}
+  }catch(e){}
+}
+function opsAchBar(id){
+  const a=APG.meta&&APG.meta[id];if(!a||a.kind!=="auto"||!a.metric||!(a.threshold>1)||!APG.val||typeof APG.val[a.metric]!=="number")return"";
+  const v=Math.max(0,Math.min(a.threshold,APG.val[a.metric])),best=a.metric==="best";
+  return`<span class="apg" role="img" aria-label="진행 ${v} / ${a.threshold}"><i style="width:${Math.round(v/a.threshold*100)}%"></i></span><small class="apn">${best?"내 최고 "+v+"점 / "+a.threshold+"점":v+" / "+a.threshold}</small>`;
+}
+
+/* ----- admin: errors, usage, opinions (three more tabs in the 관리 window; the server checks the admin again) ----- */
+$("adminTabs").insertAdjacentHTML("beforeend",'<label><input type="radio" name="admtab" value="errors"><span>오류</span></label><label><input type="radio" name="admtab" value="usage"><span>이용 통계</span></label><label><input type="radio" name="admtab" value="opinions"><span>의견</span></label>');
+function opsAdmin(tab,body,live){
+  if(!["errors","usage","opinions"].includes(tab))return false;
+  body.innerHTML='<p class="note">불러오는 중…</p>';
+  ACC.sb.rpc(tab==="errors"?"admin_errors":tab==="usage"?"admin_usage":"admin_opinions",tab==="opinions"?{}:{days:14}).then(({data,error})=>{
+    if(!live())return;if(error)throw error;const list=data||[];
+    if(tab==="errors")body.innerHTML=list.length?`<p class="note" style="margin:0">최근 14일 · 같은 오류끼리 묶었어요. 계정·별명·채팅·IP는 모으지 않아요.</p><ul class="alist">${list.map(r=>`<li>
+      <div class="ah"><b>${esc(r.msg)}</b><span class="warnc">${r.n}번 · 기기 ${r.devices}대</span><span class="d">${fmtDate(r.last_at)}</span></div>
+      <div>${esc(OPS_GN[r.game]||r.game)} · ${esc(OPS_SN[r.screen]||r.screen||"")} · 버전 ${esc(r.ver||"")} · 화면 ${r.vw||"?"}×${r.vh||"?"} · ${esc(r.br||"")}</div>
+      ${r.src?`<div class="note">${esc(r.src)}</div>`:""}${r.stack?`<details><summary>호출 위치</summary><pre class="stk">${esc(r.stack)}</pre></details>`:""}</li>`).join("")}</ul>`:'<p class="note">최근 14일 동안 모인 오류가 없어요.</p>';
+    else if(tab==="usage"){
+      const days=[...new Set(list.map(r=>r.day))].sort().reverse(),gs=["yacht","onecard","blackjack","holdem"],at=(d,g,k)=>{const r=list.find(x=>x.day===d&&x.game===g&&x.kind===k);return r?r.n:0};
+      body.innerHTML=days.length?`<p class="note" style="margin:0">날짜별 합계 숫자만 있어요(누가 했는지는 남기지 않아요). 칸마다 방문 / 시작한 판 / 끝낸 판.</p><div class="uwrap"><table class="utab"><thead><tr><th>날짜</th>${gs.map(g=>`<th>${OPS_GN[g]}</th>`).join("")}<th>합계</th></tr></thead><tbody>${days.map(d=>`<tr><td>${esc(String(d).slice(5))}</td>${gs.map(g=>`<td>${at(d,g,"visit")} / ${at(d,g,"start")} / ${at(d,g,"finish")}</td>`).join("")}<td><b>${["visit","start","finish"].map(k=>gs.reduce((s,g)=>s+at(d,g,k),0)).join(" / ")}</b></td></tr>`).join("")}</tbody></table></div>`:'<p class="note">아직 모인 숫자가 없어요.</p>';
+    }else body.innerHTML=list.length?`<ul class="alist">${list.map(r=>`<li class="${r.done?"done":""}">
+      <div class="ah"><b>${esc(OPS_GN[r.game]||r.game)} · ${esc(OPS_SN[r.screen]||r.screen)}</b><span class="d">${fmtDate(r.at)}${r.done?" · 읽음":""}</span></div>
+      <div style="white-space:pre-wrap">${esc(r.body)}</div><div class="note">버전 ${esc(r.ver)} · 화면 ${r.vw||"?"}×${r.vh||"?"} · ${esc(r.br||"")}</div>
+      ${r.done?"":`<div class="acts"><button class="btn ghost small" type="button" data-opdone="${r.id}">읽음 표시</button></div>`}</li>`).join("")}</ul>`:'<p class="note">아직 들어온 의견이 없어요.</p>';
+  }).catch(()=>{if(live())body.innerHTML='<p class="note">불러오지 못했어요. 관리자 계정으로 로그인했는지 확인해 주세요.</p>'});
+  return true;
+}
+$("adminBody").addEventListener("click",e=>{const b=e.target.closest("[data-opdone]");if(!b||!ACC.sb)return;ACC.sb.rpc("admin_opinion_done",{op_id:+b.dataset.opdone}).then(()=>loadAdmin(),()=>toast("처리하지 못했어요."))});
+
+/* ----- chat bar: 방 / 라운지 switch next to the input (in a room), and lounge chat while playing 요트 로그라이크 -----
+   The bar at the bottom of a room can talk to the room (as before) or to the lounge (the same chat as on the first
+   screen). In the roguelike there is no room, so it is the lounge only, folded into one small button until tapped. */
+const CW={to:"room",open:false,rg:false,roomNew:0};
+// only the chat on screen is floated and read aloud. A room line that arrives while the bar shows the lounge is counted on the switch.
+function opsRoomNew(){CW.roomNew++;opsChatPaint()}
+const opsRogueOn=()=>{try{return typeof RG!=="undefined"&&!!RG.on&&!mode}catch(e){return false}};
+const opsChatLounge=()=>CW.rg||CW.to==="lounge";
+{
+  const b=document.createElement("button");b.id="chatWhere";b.type="button";b.className="btn ghost small";b.setAttribute("aria-label","채팅 보낼 곳 고르기");
+  $("chatBar").insertBefore(b,$("chatBar").firstChild);
+  b.onclick=()=>{if(CW.rg){CW.open=!CW.open}else{CW.to=CW.to==="room"?"lounge":"room";CW.roomNew=0;toast(CW.to==="lounge"?"라운지 채팅으로 바꿨어요. 사이트에 있는 모두가 봐요.":"방 채팅으로 바꿨어요. 이 방 사람들만 봐요.")}
+    opsChatPaint();if(!CW.rg||CW.open)$("chatInput").focus()};
+}
+function opsChatPaint(){
+  const b=$("chatWhere"),lg=opsChatLounge(),mini=CW.rg&&!CW.open;
+  document.body.classList.toggle("chatmini",mini);document.body.classList.toggle("chatlg",lg);
+  b.textContent=CW.rg?(CW.open?"접기":"라운지 채팅"):lg?"라운지":"방";
+  if(!CW.rg&&lg&&CW.roomNew>0){const n=document.createElement("span");n.className="cwn";n.textContent="방 새 채팅 "+(CW.roomNew>99?"99+":CW.roomNew);b.appendChild(n)}b.title=CW.rg?"라운지 채팅 열기/접기":"누르면 방 채팅 ↔ 라운지 채팅";
+  b.setAttribute("aria-pressed",String(lg));
+  $("chatInput").placeholder=!lg?"방 채팅 (Enter로 보내기)":!ACC.uid?"라운지 채팅은 로그인해야 칠 수 있어요":"라운지 채팅 (모두에게 보여요)";
+  if(!$("chatHist").hidden)chatRenderHist();
+}
+// called by chatUI(): is the bar on, and in which shape
+function opsChatUI(room){CW.rg=!room&&opsRogueOn();if(!CW.rg)CW.open=false;if(!room){CW.roomNew=0;if(!CW.rg)CW.to="room"}opsChatPaint();return room||CW.rg}
+setInterval(()=>{if(opsRogueOn()!==CW.rg||(CW.rg&&$("chatBar").hidden))try{chatUI()}catch(e){}},400);
+function opsChatSubmit(){
+  if(!opsChatLounge()){chatSend();return}
+  if(!ACC.uid){toast("라운지 채팅은 로그인해야 칠 수 있어요.");return}
+  if(typeof BAN!=="undefined"&&BAN.info){toast("이용이 제한된 상태라 보낼 수 없어요.");return}
+  lcSend($("chatInput"));
+}
+// a new lounge line: float it above the bar while the bar is set to the lounge
+function opsLcIn(r){
+  try{
+    if($("chatBar").hidden||!opsChatLounge()||!r)return;
+    const d=document.createElement("div");d.className="cbub lg"+(r.user_id===ACC.uid?" mine":"");
+    const b=document.createElement("b");b.textContent=maskBad(r.name||"손님");d.appendChild(b);d.insertAdjacentHTML("beforeend",msgHTML(maskBad(r.body)));
+    const feed=$("chatFeed");feed.appendChild(d);while(feed.children.length>6)feed.firstChild.remove();
+    setTimeout(()=>{d.classList.add("out");setTimeout(()=>d.remove(),650)},8000);
+    if(r.user_id!==ACC.uid){try{if(ready())blip(880,1320,.06,.07)}catch(e){}try{ttsSay(stkSay(maskBad(r.body)))}catch(e){}}   // read aloud, like room chat, while the lounge is the chat on screen
+    if(!$("chatHist").hidden)chatRenderHist();
+  }catch(e){}
+}
+function opsLcHist(){
+  const ul=$("chatHistList");$("chatHistTitle").textContent="라운지 채팅 내역";
+  ul.innerHTML=LC.msgs.length?LC.msgs.map(m=>{const d=new Date(m.created_at);return`<li class="${m.user_id===ACC.uid?"mine":""}"><div class="meta"><b>${esc(maskBad(m.name||"손님"))}</b><span>${p2(d.getHours())}:${p2(d.getMinutes())}</span></div><div class="txt">${msgHTML(maskBad(m.body))}</div></li>`}).join(""):'<li class="empty">아직 대화가 없어요.</li>';
+  ul.scrollTop=ul.scrollHeight;
+}
+/*OPS-JS-END*/
 const h=(location.hash||"").replace("#","").toUpperCase();
 if(/^[A-Z0-9]{4}$/.test(h)){$("joinCode").value=h;$("homeMsg").textContent="초대받은 테이블 코드("+h+")가 입력됐어요. 닉네임을 적고 입장을 눌러 주세요.";if(!myName)setTimeout(()=>$("nick").focus(),0)}
 $("netErr").hidden=netReady();
 renderRooms();dirStart();
 // New-version notice: every few minutes, compare our version with the one now on the site.
 // (Reloading mid-game is safe: the page rejoins the table and keeps the scores.)
-const APP_VER="2026-12-03k";
+const APP_VER="2026-12-03l";
 // version.txt (a few bytes, written on every deploy) instead of downloading the whole page
 function checkVersion(){
   if(!/^https?:$/.test(location.protocol)||document.hidden)return;
