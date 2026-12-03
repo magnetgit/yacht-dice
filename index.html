@@ -1127,6 +1127,72 @@ body.chatmini #chatWhere{background:var(--panel);color:var(--ink);border-color:v
 body.chatmini #chatFeed{bottom:calc(54px + env(safe-area-inset-bottom,0px))}
 #chatWhere{position:relative}
 #chatWhere .cwn{position:absolute;left:0;bottom:calc(100% + 6px);white-space:nowrap;padding:3px 10px;border-radius:999px;background:#e0533d;color:#fff;font-size:12px;font-weight:700;box-shadow:0 3px 10px rgba(0,0,0,.3);animation:turnCue .8s ease-in-out infinite alternate}
+
+/* second bundle: cards large */
+#zoom{position:fixed;inset:0;z-index:60;background:rgba(0,0,0,.78);display:flex;flex-direction:column;align-items:center;justify-content:center;gap:14px;padding:16px;--cw:min(30vw,132px);color:#fff;cursor:zoom-out}
+#zoom[hidden]{display:none}
+#zoom .zrow{display:flex;gap:8px;flex-wrap:nowrap;justify-content:center}
+#zoom .zrow[hidden]{display:none}
+#zoom .zrow.many{--cw:min(17.5vw,112px);gap:5px}
+#zoom .card{margin:0!important;transform:none!important;position:relative!important;inset:auto!important;animation:none!important;filter:none!important;opacity:1!important;flex:none}
+#zoomCap{margin:0;font:700 18px/1.3 var(--f-body,sans-serif);color:#ffe9a8}
+#zoom .zhint{margin:0;font-size:13px;opacity:.75}
+.myhand .scards,.board,.dcards,.seat .scards,#discPile{cursor:zoom-in}
+.optblk{margin:10px 0 0;font-size:14px}.optblk ul{list-style:none;margin:6px 0 0;padding:0;display:grid;gap:4px;max-height:140px;overflow:auto}.optblk li{display:flex;align-items:center;justify-content:space-between;gap:8px;padding:4px 8px;border-radius:10px;background:rgba(0,0,0,.05)}
+.sitem .trybtn{margin-top:4px}.sitem .trybtn.on{border-color:#e0533d;color:#e0533d}
+#tryChip{position:fixed;left:50%;bottom:calc(env(safe-area-inset-bottom,0px) + 122px);transform:translateX(-50%);z-index:29;display:flex;align-items:center;gap:8px;padding:5px 6px 5px 14px;border-radius:999px;background:rgba(20,26,24,.92);color:#fff;font:600 13px/1.3 var(--f-body,sans-serif);box-shadow:0 4px 14px rgba(0,0,0,.3);white-space:nowrap;max-width:calc(100vw - 16px)}
+#tryChip[hidden]{display:none}#tryChip .btn{padding:3px 10px;min-height:0;color:#fff;border-color:rgba(255,255,255,.5);background:transparent}
+.rsplit{display:grid;gap:8px}.rsplit .rfr{display:inline-flex;align-items:center;gap:6px;font-size:14px;cursor:pointer}.rsplit .rfr input{width:18px;height:18px}
+/* second bundle: result screen */
+#over .panel>.row{flex-wrap:wrap;gap:8px}
+#over .panel>.row #againBtn{flex:1 1 100%;order:-1;font-size:1.2em;padding:16px 18px;min-height:56px;box-shadow:0 6px 18px rgba(0,0,0,.18)}
+#over .panel>.row .btn.ghost{flex:1 1 0;padding:8px 6px;font-size:.92em;white-space:nowrap}
+#overHi{border-radius:14px;padding:10px 14px;background:color-mix(in srgb,var(--brass,#b8893b) 12%,transparent);border:1px solid color-mix(in srgb,var(--brass,#b8893b) 35%,transparent)}
+#overHi[hidden]{display:none}
+#overHi h3{margin:0 0 4px;font-size:14px;letter-spacing:.02em}
+#overHi ul{margin:0;padding-left:18px;display:grid;gap:2px;font-size:14px;line-height:1.45}
+.overgain{margin:0;display:flex;align-items:baseline;gap:10px;justify-content:center;font-size:14px}
+.overgain[hidden]{display:none}
+.overgain.got b{font-size:26px;color:#c8862a;animation:ovgain .7s cubic-bezier(.2,1.6,.4,1) both}
+.overgain.guest{opacity:.8;font-size:13px}
+@keyframes ovgain{from{transform:scale(.3);opacity:0}to{transform:none;opacity:1}}
+@media (prefers-reduced-motion:reduce){.overgain.got b{animation:none}}
+/* second bundle: first screen */
+.btn.quick{font-size:1.25em;padding:16px 18px;min-height:58px;box-shadow:0 6px 18px rgba(0,0,0,.18)}
+.quicknote{margin:-2px 0 0;font-size:13px;text-align:center}
+#homeMore{display:none}
+@media (max-width:860px){#homeMore{display:inline-flex;align-self:center}.home-grid.less .a-join,.home-grid.less .a-create{display:none}}
+/* points box: the long explanation opens only when asked */
+.ptsd{font-size:14px}
+.ptsd>summary{cursor:pointer;display:inline-flex;align-items:center;gap:6px;padding:6px 12px;border-radius:999px;border:1px solid color-mix(in srgb,currentColor 22%,transparent);font-weight:600;font-size:13.5px;list-style:none;user-select:none}
+.ptsd>summary::-webkit-details-marker{display:none}
+.ptsd>summary::after{content:"▾";font-size:12px;opacity:.7}
+.ptsd[open]>summary::after{content:"▴"}
+.ptsin{margin-top:10px;display:grid;gap:6px}
+.ptsin h4{margin:6px 0 0;font-size:13px;letter-spacing:.02em;opacity:.75}
+.ptsl,.ptsr{list-style:none;margin:0;padding:0;display:grid;gap:4px}
+.ptsl{grid-template-columns:repeat(auto-fill,minmax(140px,1fr))}
+.ptsl li{display:flex;justify-content:space-between;align-items:baseline;gap:8px;padding:6px 10px;border-radius:10px;background:color-mix(in srgb,currentColor 6%,transparent)}
+.ptsl small{opacity:.65;font-size:12px}.pts .ptsl b,.pts .ptsr b,.ptsl b,.ptsr b{font:700 14px/1.35 var(--f-body,inherit);letter-spacing:0;font-variant-numeric:tabular-nums}.ptsl b.neg{opacity:.7}
+.ptsr li{padding:6px 10px;border-radius:10px;background:color-mix(in srgb,currentColor 4%,transparent);line-height:1.45}
+.ptsr li b{display:block;font-size:13px}
+.ptsn{margin:2px 0 0;font-size:12.5px;opacity:.75}
+/* opinion / bug report: attached pictures */
+.opnshots{display:flex;flex-wrap:wrap;align-items:center;gap:8px}
+.opnshots .bthumbs{display:flex;gap:6px;flex-wrap:wrap}
+.opnshots .th{position:relative;width:74px;height:74px;border-radius:10px;overflow:hidden;border:1px solid var(--line2,rgba(0,0,0,.2));background:#fff}
+.opnshots .th.auto{width:96px;height:96px;border:2px solid #e0533d}
+.opnshots .th img{width:100%;height:100%;object-fit:cover;object-position:top;display:block}
+.opnshots .th .cap{position:absolute;left:0;right:0;bottom:0;font-size:11px;text-align:center;background:rgba(0,0,0,.6);color:#fff;padding:1px 0}
+.opnshots .th button{position:absolute;top:2px;right:2px;width:22px;height:22px;border-radius:50%;border:0;background:rgba(0,0,0,.65);color:#fff;font-size:14px;line-height:1;cursor:pointer}
+#opn .chk{display:flex;align-items:center;gap:6px;font-size:14px;cursor:pointer}#opn .chk small{opacity:.7}#opn .chk[hidden]{display:none}
+.opimgs{display:flex;gap:6px;flex-wrap:wrap;margin-top:6px}.opimgs img{width:120px;max-height:200px;object-fit:cover;object-position:top;border-radius:8px;border:1px solid rgba(0,0,0,.2);cursor:zoom-in}
+/* asking before error reports; admin: errors by environment */
+.errask{margin:12px 0 0;padding:12px 14px;font-size:13.5px;line-height:1.5;border:1px solid color-mix(in srgb,var(--brass,#b8893b) 45%,transparent)}
+.errask{display:flex;flex-wrap:wrap;align-items:center;gap:8px 12px}.errask>p{margin:0;flex:1 1 200px}.errask .row{gap:8px;margin:0}.errask details{flex:1 1 100%;font-size:12.5px;opacity:.9}.errask summary{cursor:pointer;min-height:28px;line-height:28px}.errask details p{margin:4px 0 0}
+.opterr{display:flex;gap:10px;align-items:flex-start;margin-top:10px;font-size:14px;cursor:pointer}.opterr input{width:20px;height:20px;flex:none;margin-top:2px}.opterr small{display:block;opacity:.75;font-size:12.5px;line-height:1.4}
+.envbox{border:1px solid var(--line2,rgba(0,0,0,.15));border-radius:12px;padding:10px 12px;margin:8px 0;font-size:14px}
+.envs{display:flex;flex-wrap:wrap;gap:5px;margin-top:5px}.envc{font-size:12.5px;padding:2px 9px;border-radius:999px;background:color-mix(in srgb,currentColor 8%,transparent)}
 /*OPS-CSS-END*/
 /* preview build only (html.pv): the tag that is always on screen, and the admin-only door */
 #pvTag,#pvGate{display:none}
@@ -1434,6 +1500,7 @@ img.rgpx{display:inline-block;vertical-align:middle;flex:none;-webkit-user-drag:
 .rg-b:disabled img{opacity:.45}
 #rogue .rg-b.lg{font-size:32px;line-height:32px;padding:10px 20px;display:flex;width:calc(100% - 4px)}
 .rg-b.ic{padding:6px;min-width:32px}
+#rgMus.off img{opacity:.4}
 .rg-b .i{display:inline-flex}.rg-b .i:empty{display:none}
 .rg-row{display:flex;gap:4px;flex-wrap:wrap;align-items:center}
 .rg-note{color:var(--s2)}
@@ -1560,6 +1627,33 @@ button.rg-c:focus-visible{outline:2px solid var(--s4);outline-offset:2px}
 .rg-rr{justify-content:flex-end}
 .rg-nextbox{padding:8px;background:var(--k);box-shadow:0 0 0 2px var(--n2);display:flex;flex-direction:column;gap:2px}
 .rg-nextbox b{color:var(--s4)}
+/* the achievements window: same idea as the ranking window (site look from the first screen, dots inside the mode) */
+#rgAch{position:fixed;inset:0;z-index:36;display:grid;place-items:center;padding:16px;background:rgba(8,14,12,.5);-webkit-backdrop-filter:blur(4px);backdrop-filter:blur(4px)}
+#rgAch[hidden]{display:none}
+#rgAch .panel{width:min(480px,100%);max-height:min(640px,calc(100vh - 32px));display:flex;flex-direction:column;gap:12px;padding:18px;overflow:auto}
+#rgAch h2{font-family:var(--f-display);font-weight:400;font-size:24px;margin:0}
+#rgAch .rg-asum{margin:0 0 8px}
+.rg-al{list-style:none;margin:0;padding:0;display:flex;flex-direction:column;gap:6px}
+.rg-al li{display:grid;grid-template-columns:1fr auto;gap:2px 10px;padding:8px 10px;border-radius:10px;background:color-mix(in srgb,currentColor 6%,transparent)}
+.rg-al li.got{background:color-mix(in srgb,#c8862a 18%,transparent)}
+.rg-al li.hid{opacity:.7}
+.rg-al .p{font-weight:700;font-variant-numeric:tabular-nums}
+.rg-al .d{grid-column:1;font-size:13px;opacity:.78}
+.rg-al .pg{grid-column:2;font-size:13px;opacity:.78;text-align:right;white-space:nowrap}
+.rg-newach li span{display:inline-flex;align-items:center;gap:6px}
+body.rgpx #rgAch{background:rgba(8,12,22,.82);-webkit-backdrop-filter:none;backdrop-filter:none;padding:8px;font-family:var(--rgf);font-size:16px;line-height:20px;color:var(--s3);-webkit-font-smoothing:none}
+body.rgpx #rgAch .panel{background:var(--n1);border:0;border-radius:0;padding:12px;gap:10px;color:var(--s3);width:min(520px,calc(100% - 4px));
+  box-shadow:0 -2px 0 0 var(--k),-2px 0 0 0 var(--k),2px 0 0 0 var(--k),0 2px 0 0 var(--k),0 6px 0 0 #080c16,inset 0 2px 0 0 var(--n2)}
+body.rgpx #rgAch h2{font-family:var(--rgf);font-size:32px;line-height:32px;color:var(--s4)}
+body.rgpx #rgAch .note{font:inherit;color:var(--s2)}
+body.rgpx #rgAch .btn{font:inherit;letter-spacing:0;border:0;border-radius:0;color:var(--s4);background:var(--n3);padding:6px 10px;margin:2px 2px 6px;
+  box-shadow:0 -2px 0 0 var(--k),-2px 0 0 0 var(--k),2px 0 0 0 var(--k),0 2px 0 0 var(--k),0 6px 0 0 var(--k),inset 0 2px 0 0 var(--t4),inset 0 -2px 0 0 var(--n2)}
+body.rgpx .rg-al{gap:8px;padding:2px}
+body.rgpx .rg-al li{border-radius:0;background:var(--k);box-shadow:0 0 0 2px var(--n2);padding:6px 8px}
+body.rgpx .rg-al li.got{background:var(--n2);box-shadow:0 0 0 2px var(--g3)}
+body.rgpx .rg-al li.got .n,body.rgpx .rg-al .p{color:var(--g3);font-weight:400}
+body.rgpx .rg-al .n{font-weight:400;color:var(--s4)}
+body.rgpx .rg-al .d,body.rgpx .rg-al .pg{font-size:16px;opacity:1;color:var(--s2)}
 /* the ranking window: dots only when it is opened from inside the mode (from the first screen it keeps the site's look) */
 #rgRanks{position:fixed;inset:0;z-index:36;display:grid;place-items:center;padding:16px;background:rgba(8,14,12,.5);-webkit-backdrop-filter:blur(4px);backdrop-filter:blur(4px)}
 #rgRanks .panel{width:min(480px,100%);max-height:min(640px,calc(100vh - 32px));display:flex;flex-direction:column;gap:12px;padding:18px;overflow:auto}
@@ -1596,6 +1690,7 @@ body.rgpx #rgRanks .rtab td.nm,body.rgpx #rgRanks .rtab td.nm *{font-family:var(
   .rg-slot{width:32px;height:32px}.rg-slots{gap:4px}.rg-slot img{width:28px!important;height:28px!important}.rg-slots .gap{height:28px}
   .rg-hud .rg-b .t{display:none}.rg-hud .rg-b{padding:6px;min-width:32px}
   .rg-next .x{display:none}
+  .rg-st #rgShipIc{display:none}
   .pboard.rgb{padding:6px;gap:4px;--d:32px}
   .pboard.rgb .tray{--td:32px;aspect-ratio:auto;height:156px}
   .pboard.rgb .controls .note{display:none}
@@ -1659,7 +1754,7 @@ body.rgpx #rgRanks .rtab td.nm,body.rgpx #rgRanks .rtab td.nm *{font-family:var(
           <div class="card-h"><span class="ic"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.1" stroke-linecap="round" stroke-linejoin="round"><path d="M12 3v13M12 4l6 9h-6M12 7l-4 6h4M4 17h16l-2 3H6z"/></svg></span><h2>요트 로그라이크 <b class="nw">NEW</b></h2></div>
           <p class="note">혼자 떠나는 주사위 항해예요. 목표 점수를 넘기고, 항구에서 유물을 사서 점점 더 큰 점수를 만들어요.</p>
           <p class="note rg-best" id="rgHomeBest" hidden></p>
-          <div class="rg-homebtns"><button id="rgStartBtn" class="btn" type="button">항해 시작</button><button id="rgNewBtn" class="btn ghost" type="button" hidden>새 항해</button><button id="rgRankBtn" class="btn ghost" type="button">순위</button></div>
+          <div class="rg-homebtns"><button id="rgStartBtn" class="btn" type="button">항해 시작</button><button id="rgNewBtn" class="btn ghost" type="button" hidden>새 항해</button><button id="rgRankBtn" class="btn ghost" type="button">순위</button><button id="rgAchBtn" class="btn ghost" type="button">업적</button></div>
         </div>
 <!--RG-HOME-END-->
         <div class="panel stack a-ai">
@@ -1793,6 +1888,7 @@ body.rgpx #rgRanks .rtab td.nm,body.rgpx #rgRanks .rtab td.nm *{font-family:var(
       <span class="sp"></span>
       <span class="rg-gold" id="rgGold"></span>
       <button id="rgSnd" class="rg-b ic" type="button" aria-label="소리 켜고 끄기" title="소리 켜고 끄기"></button>
+      <button id="rgMus" class="rg-b ic" type="button" aria-label="음악 고르기" title="음악 고르기"></button>
       <button id="rgRankBtn2" class="rg-b" type="button" aria-label="순위"><span class="i"></span><span class="t">순위</span></button>
       <button id="rgQuit" class="rg-b" type="button" aria-label="나가기"><span class="i"></span><span class="t">나가기</span></button>
     </div>
@@ -1834,10 +1930,17 @@ body.rgpx #rgRanks .rtab td.nm,body.rgpx #rgRanks .rtab td.nm *{font-family:var(
         <h2 id="rgOverTitle">항해가 끝났어요</h2>
         <div id="rgOverBody"></div>
         <p class="rg-note" id="rgOverRec" style="margin:0"></p>
-        <div class="rg-row"><button id="rgOverAgain" class="rg-b go" type="button">새 항해</button><button id="rgOverSend" class="rg-b" type="button" hidden>순위에 올리기</button><button id="rgOverRanks" class="rg-b" type="button">순위</button><button id="rgOverLeave" class="rg-b" type="button">나가기</button></div>
+        <div class="rg-row"><button id="rgOverAgain" class="rg-b go" type="button">새 항해</button><button id="rgOverSend" class="rg-b" type="button" hidden>순위에 올리기</button><button id="rgOverRanks" class="rg-b" type="button">순위</button><button id="rgOverAch" class="rg-b" type="button">업적</button><button id="rgOverLeave" class="rg-b" type="button">나가기</button></div>
       </div>
     </div>
   </section>
+  <div id="rgAch" hidden>
+    <div class="panel" role="dialog" aria-labelledby="rgAchTitle">
+      <div class="row" style="align-items:center"><h2 id="rgAchTitle" style="flex:1">요트 로그라이크 업적</h2><button id="rgAchClose" class="btn ghost small" type="button">닫기</button></div>
+      <div id="rgABody"><p class="note">불러오는 중…</p></div>
+      <p class="note" style="margin:0">판 포인트: 항해를 끝내면 통과한 스테이지 1개에 1P, 폭풍 스테이지(3·6·9…)를 넘을 때마다 2P를 더 받아요. 한 판에 최대 30P, 하루에 최대 40P예요. 로그인하고 한 항해만 받아요.</p>
+    </div>
+  </div>
   <div id="rgRanks" hidden>
     <div class="panel" role="dialog" aria-labelledby="rgRanksTitle">
       <div class="row" style="align-items:center"><h2 id="rgRanksTitle" style="flex:1">요트 로그라이크 순위</h2><button id="rgRanksClose" class="btn ghost small" type="button">닫기</button></div>
@@ -2051,18 +2154,23 @@ body.rgpx #rgRanks .rtab td.nm,body.rgpx #rgRanks .rtab td.nm *{font-family:var(
         <li id="optVibRow"><label class="ot" for="optVib"><b>내 차례 진동</b><small>내 차례가 오면 폰이 짧게 떨려요. (진동이 되는 폰에서만)</small></label><input id="optVib" type="checkbox"></li>
         <li><label class="ot" for="optBg"><b>배경 움직임</b><small id="optBgNote">끄면 배경 그림이 멈춰서 배터리를 아껴요. 켜 두어도 배터리가 20% 아래면 알아서 멈춰요.</small></label><input id="optBg" type="checkbox"></li>
       </ul>
-      <button id="optOpn" class="btn block" type="button">의견 보내기</button>
+      <button id="optOpn" class="btn block" type="button">의견·버그 보내기</button>
+      <label class="opterr"><input id="optErr" type="checkbox"> <span><b>오류 정보 익명으로 보내기</b><small>오류 내용·위치, 버전, 화면 크기, 브라우저 종류만 보내요. 계정·별명·채팅은 보내지 않아요.</small></span></label>
+      <div id="optBlkBox" class="optblk" hidden><b>채팅을 가린 사람</b><ul id="optBlk"></ul></div>
       <p class="opsnote">오류가 나면 오류 정보를 익명으로 모아요. 계정·별명·채팅은 모으지 않아요.</p>
     </div>
   </div>
   <div id="opn" hidden>
     <div class="panel" role="dialog" aria-labelledby="opnTitle">
-      <div class="row" style="align-items:center"><h2 id="opnTitle" style="flex:1">의견 보내기</h2><button id="opnClose" class="btn ghost small" type="button">닫기</button></div>
-      <p class="note" style="margin:0">불편한 점이나 바라는 점을 적어 주세요. 운영자만 볼 수 있어요. 이름 없이 보내져요.</p>
-      <textarea id="opnBody" maxlength="500" placeholder="예: 카드가 너무 작아서 잘 안 보여요"></textarea>
+      <div class="row" style="align-items:center"><h2 id="opnTitle" style="flex:1">의견·버그 보내기</h2><button id="opnClose" class="btn ghost small" type="button">닫기</button></div>
+      <p class="note" style="margin:0">불편한 점, 버그, 바라는 점을 적어 주세요. 방금 보던 화면이 자동으로 함께 담겨요. 운영자만 볼 수 있고 이름 없이 보내져요.</p>
+      <textarea id="opnBody" maxlength="500" placeholder="예: 이 화면에서 버튼을 눌러도 반응이 없어요"></textarea>
+      <div class="opnshots"><div class="bthumbs" id="opnThumbs"></div><label class="btn ghost small" id="opnFileBtn">사진 붙이기<input id="opnFile" type="file" accept="image/*" multiple hidden></label><span class="note" id="opnShotNote"></span></div>
       <p class="opnmeta" id="opnMeta"></p>
+      <label class="chk"><input type="checkbox" id="opnPub"> 피드백 게시판에도 공개로 올리기 <small>(모두가 보고 추천할 수 있어요)</small></label>
+      <label class="chk" id="opnAnonRow" hidden><input type="checkbox" id="opnAnon"> 게시판에 익명으로 쓰기</label>
       <p id="opnMsg" class="note status" role="status" style="margin:0"></p>
-      <div class="row"><button id="opnSend" class="btn" type="button">보내기</button><button id="opnCancel" class="btn ghost" type="button">취소</button></div>
+      <div class="row"><button id="opnSend" class="btn" type="button">보내기</button><button id="opnCancel" class="btn ghost" type="button">취소</button><button id="opnBoard" class="btn ghost" type="button">게시판 보기</button></div>
     </div>
   </div>
   <div id="ask" hidden>
@@ -2071,6 +2179,8 @@ body.rgpx #rgRanks .rtab td.nm,body.rgpx #rgRanks .rtab td.nm *{font-family:var(
       <div class="row"><button id="askNo" class="btn ghost" type="button">아니요</button><button id="askYes" class="btn" type="button">네</button></div>
     </div>
   </div>
+
+  <div id="zoom" hidden role="dialog" aria-label="카드 크게 보기"><div class="zrow" id="zoomA"></div><div class="zrow" id="zoomB"></div><p id="zoomCap"></p><p class="zhint">아무 데나 누르면 닫혀요</p></div>
 <!--OPS-HTML-END-->
   <div id="pvGate"><div class="panel" role="dialog" aria-labelledby="pvTitle">
     <h2 id="pvTitle">미리보기 페이지</h2>
@@ -4306,7 +4416,7 @@ function adminTag(uid){return isUUID(uid)&&ADMINS.has(uid)?'<span class="adm" ti
 function loadAdmins(){if(!ACC.sb)return;ACC.sb.from("admins").select("user_id").then(({data})=>{if(!Array.isArray(data))return;ADMINS.clear();for(const r of data)if(isUUID(r.user_id))ADMINS.add(r.user_id);try{render();if(LC){lcRender();lcRenderWho()}if(!$("ranks").hidden)setRMode(rMode)}catch(e){}},()=>{})}
 // keep known wins but make sure the cosmetics get fetched too
 function setW(uid,w){const c=winsCache.get(uid);winsCache.set(uid,c?Object.assign({},c,{w}):{w,t:0,lk:null})}
-function lookOfUid(uid){if(!isUUID(uid))return null;winsOf(uid);const c=winsCache.get(uid);return c&&c.lk||null}
+function lookOfUid(uid){if(!isUUID(uid))return null;winsOf(uid);const c=winsCache.get(uid);return opsTryLook(uid,c&&c.lk||null)}
 function lookOfCid(cid){
   if(mode==="local"||cid===BOT_CID)return null;
   const uid=uidOf(cid);if(!isUUID(uid))return null;
@@ -4989,8 +5099,8 @@ async function loadRanks(p){
   if(!ACC.sb){body.innerHTML='<p class="note">전적 서버에 연결하지 못했어요.</p>';return}
   body.innerHTML='<p class="note">불러오는 중…</p>';
   try{
-    const {data,error}=await ACC.sb.rpc("leaderboard",{period:p});if(error)throw error;
-    if(rPeriod!==p)return;
+    const rq=opsRankQ(p),{data,error}=await (rq?rq.q:ACC.sb.rpc("leaderboard",{period:p}));if(error)throw error;
+    if(rPeriod!==p||(rq&&rq.k!==opsRankKey()))return;
     if(!data||!data.length){body.innerHTML='<p class="note">아직 기록이 없어요. 로그인한 친구들과 한 판 해 보세요!</p>';return}
     for(const r of data)setW(r.user_id,r.total_wins);
     body.innerHTML=`<table class="rtab"><thead><tr><th>#</th><th>이름</th><th class="num">1등</th><th class="num">판</th><th class="num">평균 등수</th></tr></thead><tbody>${data.map((r,i)=>`<tr class="${r.user_id===ACC.uid?"mine":""}"><td class="num">${i+1}</td><td class="nm">${plink(r.user_id,r.name)}${medalHTML(r.total_wins)}${adminTag(r.user_id)}</td><td class="num">${r.wins}</td><td class="num">${r.games}</td><td class="num">${Number(r.avg_rank).toFixed(1)}</td></tr>`).join("")}</tbody></table>`;
@@ -5030,17 +5140,17 @@ let profSeq=0;
    Who is online comes from Realtime presence; messages are rows in lobby_chat (the database checks
    words, links, numbers and flooding; we also mask words before sending and when showing). */
 var LC={ch:null,msgs:[],people:[],busy:false,last:"",trackT:0};
-function lcTrackInfo(){let away=false;try{away=FR.away}catch(e){}return{name:(myName||$("nick").value.trim()||"손님").slice(0,12),uid:ACC.uid||null,where:mode==="online"?"게임 중":mode==="ai"?"봇전 중":"로비",g:ACH_GAME,away,at:Date.now()}}
+function lcTrackInfo(){let away=false;try{away=FR.away}catch(e){}return{name:(myName||$("nick").value.trim()||"손님").slice(0,12),uid:ACC.uid||null,where:opsOnVoyage()?"요트 로그라이크 플레이 중":mode==="online"?"게임 중":mode==="ai"?"봇전 중":"로비",g:ACH_GAME,away,rc:opsRoomCode(),ns:HUBNS,at:Date.now()}}
 // the presence update is remembered as sent only when the server says ok (it can time out while
 // the connection re-joins, e.g. right after logging in); otherwise it is tried again
-function lcTrack(){if(!LC.ch||LC.trackT)return;LC.trackT=setTimeout(()=>{LC.trackT=0;const inf=lcTrackInfo(),k=JSON.stringify([inf.name,inf.uid,inf.where,inf.away]);if(k===LC.last)return;LC.last=k;
+function lcTrack(){if(!LC.ch||LC.trackT)return;LC.trackT=setTimeout(()=>{LC.trackT=0;const inf=lcTrackInfo(),k=JSON.stringify([inf.name,inf.uid,inf.where,inf.away,inf.rc]);if(k===LC.last)return;LC.last=k;
   Promise.resolve(LC.ch.track(inf)).then(r=>{if(r!=="ok"){if(LC.last===k)LC.last="";setTimeout(lcTrack,3000)}},()=>{if(LC.last===k)LC.last="";setTimeout(lcTrack,3000)})},400)}
 function lcStart(){
   if(!ACC.sb||LC.ch)return;
   LC.ch=ACC.sb.channel("lounge",{config:{presence:{key:myCid}}});
   LC.ch.on("presence",{event:"sync"},()=>{
     const st=LC.ch.presenceState(),list=[];
-    for(const [k,arr] of Object.entries(st)){const x=arr[arr.length-1];if(x)list.push({cid:k,name:maskBad(String(x.name||"손님").slice(0,12)),uid:isUUID(x.uid)?x.uid:null,where:typeof x.where==="string"?x.where.slice(0,8):"",g:typeof x.g==="string"?x.g.slice(0,12):"yacht",away:x.away===true})}
+    for(const [k,arr] of Object.entries(st)){const x=arr[arr.length-1];if(x)list.push({cid:k,name:maskBad(String(x.name||"손님").slice(0,12)),uid:isUUID(x.uid)?x.uid:null,where:typeof x.where==="string"?x.where.slice(0,16):"",g:typeof x.g==="string"?x.g.slice(0,12):"yacht",away:x.away===true,rc:typeof x.rc==="string"&&/^[A-Z0-9]{4}$/.test(x.rc)&&(x.ns||"")===HUBNS?x.rc:""})}
     LC.people=list.sort((a,b)=>(b.cid===myCid)-(a.cid===myCid)||a.name.localeCompare(b.name));lcRenderWho();
   });
   LC.ch.on("broadcast",{event:"freq"},m=>frOnSay("freq",m&&m.payload));
@@ -5059,7 +5169,7 @@ async function lcLoad(){
 function lcRender(stick){
   const ul=$("lcMsgs");if(!ul)return;const atEnd=ul.scrollHeight-ul.scrollTop-ul.clientHeight<40;
   if(!LC.msgs.length){ul.innerHTML='<li class="empty">아직 대화가 없어요. 먼저 인사해 보세요!</li>';return}
-  ul.innerHTML=LC.msgs.map(m=>{const d=new Date(m.created_at),t=`${p2(d.getHours())}:${p2(d.getMinutes())}`;
+  ul.innerHTML=LC.msgs.filter(m=>!opsBlocked(m.user_id)).map(m=>{const d=new Date(m.created_at),t=`${p2(d.getHours())}:${p2(d.getMinutes())}`;
     return`<li class="${m.user_id===ACC.uid?"mine":""}"><span class="n">${plink(m.user_id,maskBad(m.name||"손님"))}${lvHTML(lvOfUid(m.user_id))}${medalHTML(winsOf(m.user_id))}${adminTag(m.user_id)}</span>${msgHTML(maskBad(m.body))}<span class="t">${t}</span>${ACC.admin?`<button class="del" type="button" data-lcdel="${m.id}" title="지우기">✕</button>`:""}</li>`}).join("");
   if(stick||atEnd)ul.scrollTop=ul.scrollHeight;
 }
@@ -5342,7 +5452,7 @@ $("adminClose").onclick=()=>{$("admin").hidden=true};
 $("admin").addEventListener("click",e=>{if(e.target.id==="admin")$("admin").hidden=true});
 const SHOP={kind:"nick",items:null,owned:new Set(),eq:{},pts:null,busy:false};
 const SLOT_COL={nick:"eq_nick",title:"eq_title",dice:"eq_dice",felt:"eq_felt",theme:"eq_theme",bgm:"eq_bgm"};
-function ptsHTML(pt){if(!pt)return"<span>포인트를 불러오지 못했어요.</span>";const n=x=>x||0;return`<span>내 포인트</span><b>${pt.balance}P</b><span class="how">요트 대전 ${n(pt.games)}판 ${n(pt.win_pts)}P · 원카드 대전 ${n(pt.oc_games)}판 ${n(pt.oc_win_pts)}P${pt.tg_games?` · 블랙잭·홀덤 대전 ${n(pt.tg_games)}판 ${n(pt.tg_win_pts)}P`:""} · 매일 첫 판 ${n(pt.daily_pts)}P · 봇전 ${n(pt.bot_pts)+n(pt.oc_bot_pts)+n(pt.tg_bot_pts)}P${pt.ach_pts?` · 업적 ${pt.ach_pts}P`:""}${pt.att_days?` · 출석 ${pt.att_days}일 ${n(pt.att_pts)}P${pt.level?` · 레벨 ${pt.level} 달성 ${n(pt.lv_pts)}P`:""}`:""}${pt.spent?` · 사용 ${pt.spent}P`:""}</span><span class="how">온라인 판마다 참가 3P에 1등 +15P, 2등 +7P(3명 이상), 3등 +3P(4명 이상). 하루 첫 온라인 판 +10P. 봇전 승리 쉬움 3P·보통 5P·어려움 8P(게임마다 하루 최대 40P). 업적 보상도 있어요. 누적 출석 3·7·15·30·50·100일에 보너스(30~800P), 그 뒤로 50일마다 400P. 레벨이 오를 때마다 20P, 5의 배수 레벨에서는 50P를 더 받아요. 요트 다이스와 원카드가 같은 포인트예요.</span>`}
+function ptsHTML(pt){if(!pt)return"<span>포인트를 불러오지 못했어요.</span>";const n=x=>x||0,rows=[["요트 대전",n(pt.games)+"판",n(pt.win_pts)],["원카드 대전",n(pt.oc_games)+"판",n(pt.oc_win_pts)]];if(pt.tg_games)rows.push(["블랙잭·홀덤 대전",n(pt.tg_games)+"판",n(pt.tg_win_pts)]);rows.push(["매일 첫 판","",n(pt.daily_pts)],["봇전","",n(pt.bot_pts)+n(pt.oc_bot_pts)+n(pt.tg_bot_pts)]);if(pt.ach_pts)rows.push(["업적","",pt.ach_pts]);if(pt.att_days){rows.push(["출석",pt.att_days+"일",n(pt.att_pts)]);if(pt.level)rows.push(["레벨 "+pt.level+" 달성","",n(pt.lv_pts)])}if(pt.spent)rows.push(["상점에서 사용","",-pt.spent]);return`<span>내 포인트</span><b>${pt.balance}P</b><details class="how ptsd"><summary>포인트는 어떻게 모으나요?</summary><div class="ptsin"><h4>지금까지 받은 포인트</h4><ul class="ptsl">${rows.map(r=>`<li><span>${r[0]}${r[1]?` <small>${r[1]}</small>`:""}</span><b class="${r[2]<0?"neg":""}">${r[2]<0?"":"+"}${r[2]}P</b></li>`).join("")}</ul><h4>받는 방법</h4><ul class="ptsr"><li><b>온라인 대전</b>판마다 참가 3P · 1등 +15P · 2등 +7P(3명 이상) · 3등 +3P(4명 이상)</li><li><b>하루 첫 온라인 판</b>+10P</li><li><b>봇전 승리</b>쉬움 3P · 보통 5P · 어려움 8P (게임마다 하루 최대 40P)</li><li><b>업적</b>달성하면 보상을 받아요</li><li><b>출석</b>누적 3·7·15·30·50·100일에 보너스(30~800P), 그 뒤로 50일마다 400P</li><li><b>레벨</b>오를 때마다 20P, 5의 배수 레벨에서는 50P 더</li></ul><p class="ptsn">요트 다이스와 원카드가 같은 포인트예요.</p></div></details>`}
 async function openShop(){
   $("shop").hidden=false;$("shopPts").innerHTML='<span>포인트 불러오는 중…</span>';
   if(!ACC.sb||!ACC.uid){$("shopPts").innerHTML='<span>로그인하면 포인트를 모으고 꾸미기를 살 수 있어요.</span>';}
@@ -5390,7 +5500,7 @@ function renderShop(){
       :lvq?`<button class="btn ghost small" type="button" disabled>레벨 ${lvq} 달성 시 획득</button>`
       :`<button class="btn small" type="button" data-buy="${it.id}" ${bal<it.price?"disabled":""}>${bal<it.price?`${it.price-bal}P 부족`:"사기"}</button>`;
     const tr=tierOf(it),hot=SHOP.hot&&SHOP.hot.has(it.id);
-    return`<div class="sitem t-${tr}${on?" on":""}${lvq?" lvr":""}"><span class="tierb">${lvq?"레벨 보상":ITEM_TIERS[tr]}</span>${hot?'<span class="hotb">HOT</span>':""}${itemPreview(it)}<div class="nm2"><span>${esc(it.name)}</span><span class="pr">${own?"보유":lvq?"Lv "+lvq:it.price+"P"}</span></div>${btn}</div>`}).join("")}</div>`;
+    return`<div class="sitem t-${tr}${on?" on":""}${lvq?" lvr":""}"><span class="tierb">${lvq?"레벨 보상":ITEM_TIERS[tr]}</span>${hot?'<span class="hotb">HOT</span>':""}${itemPreview(it)}<div class="nm2"><span>${esc(it.name)}</span><span class="pr">${own?"보유":lvq?"Lv "+lvq:it.price+"P"}</span></div>${btn}${opsTryBtn(it,own)}</div>`}).join("")}</div>`;
   for(const pv of $("shopBody").querySelectorAll("[data-pvfx]"))fxPreview(pv,pv.dataset.pvfx);
   themeThumbs($("shopBody"));
 }
@@ -5482,7 +5592,7 @@ async function openProfile(uid){
     const ps=$("profShop");if(ps)ps.onclick=()=>{$("prof").hidden=true;openShop()};
     wireVoicePane(body);if(mine){loadTitlePane(body);loadAttPane(body)}else frProfileBtn(body,d.id);
     achSection(d.id,mine).then(h=>{if(seq===profSeq){const a=body.querySelector('[data-pane="ach"]');if(a)a.innerHTML=h;const n=/업적 (\d+)/.exec(h);const t=body.querySelector('[data-ptab="ach"]');if(n&&t)t.textContent="업적 "+n[1]}});
-    if(!mine){const rb=document.createElement("button");rb.className="btn ghost small repb";rb.type="button";rb.textContent="이 사람 신고하기";rb.style.alignSelf="flex-start";rb.onclick=()=>openReport({uid:d.id,name:d.name+" (@"+d.username+")"});body.appendChild(rb)}
+    if(!mine){const rb=document.createElement("button");rb.className="btn ghost small repb";rb.type="button";rb.textContent="이 사람 신고하기";rb.style.alignSelf="flex-start";rb.onclick=()=>openReport({uid:d.id,name:d.name+" (@"+d.username+")"});body.appendChild(rb);opsBlockBtn(body,d.id,d.name)}
   }catch(e){if(seq===profSeq)body.innerHTML='<p class="note">프로필을 불러오지 못했어요. 잠시 후 다시 해 주세요.</p>'}
 }
 document.addEventListener("click",e=>{const b=e.target.closest("[data-prof]");if(b){e.preventDefault();openProfile(b.dataset.prof)}});
@@ -5671,6 +5781,26 @@ $("feedbackBtn").onclick=()=>openBoard("feedback");
    One line on the start screen shows the newest version ("2026.11.25 ver 1.6 업데이트 공지");
    clicking it lists what changed, newest first. Add an entry at the top for every release. */
 const CHANGELOG=[
+  {ver:"2.69",time:"13:51",date:"2026.12.03",items:[
+    "첫 화면에 큰 '바로 하기' 버튼이 생겼어요. 기다리는 공개방이 있으면 들어가고, 없으면 봇과 바로 시작해요. 휴대폰에서는 '방 직접 만들기 · 코드로 입장'을 눌러야 나머지가 펼쳐져요.",
+    "게임이 끝나면 이번 판에서 눈에 띈 장면과 받은 포인트를 보여주고, '다시 하기' 버튼이 가장 크게 나와요.",
+    "친구 목록에 '같이 하기' 버튼이 생겼어요. 친구가 비밀번호 없는 공개방에 있으면 그 방으로 바로 가요. 다른 게임을 하고 있어도 그 게임으로 옮겨 가요.",
+    "순위를 게임별로, 그리고 '친구만' 따로 볼 수 있어요. 블랙잭과 홀덤 화면에서도 순위 버튼이 보여요.",
+    "상점에서 사기 전에 '입어 보기'를 할 수 있어요. 내 화면에서만 바뀌어 보이고, 다른 사람에게는 보이지 않아요.",
+    "채팅에서 보기 싫은 사람을 '차단'할 수 있어요. 차단하면 그 사람의 방 채팅과 라운지 채팅이 내 화면에 안 보여요. 설정에서 풀 수 있어요. 차단 목록은 이 브라우저에만 저장돼요.",
+    "한 사람이 10초 안에 채팅을 너무 많이 올리면 넘친 줄은 내 화면에 안 보여요.",
+    "'의견 남기기'와 설정의 '의견 보내기'를 '의견·버그 보내기' 하나로 합쳤어요. 누르면 지금 화면이 자동으로 찍혀서 붙고, 설명만 쓰면 돼요. 찍힌 화면은 뺄 수 있고, 사진을 따로 붙일 수도 있어요. 운영자에게만 보낼지, 의견 게시판에 올릴지 고를 수 있어요.",
+    "오류 정보를 보내도 되는지 먼저 물어봐요. '보낼게요'를 누른 경우에만 익명으로 보내요. 설정에서 언제든 바꿀 수 있어요. 보내는 내용은 전과 같아요(계정, 별명, 채팅, IP는 보내지 않아요).",
+    "상점의 포인트 설명을 접어 두었어요. '포인트는 어떻게 모으나요?'를 누르면 펼쳐져요.",
+    "라운지 접속자 목록에서 요트 로그라이크를 하는 사람은 '요트 로그라이크 플레이 중'이라고 보여요.",
+    "요트 로그라이크에 전용 음악이 생겼어요. 8비트 게임기 느낌의 곡 8개예요: 잔잔한 항해풍 2곡, 신나는 오락실풍 2곡, 해적풍 2곡, 그리고 항구(상점)와 폭풍 스테이지 전용 곡이에요.",
+    "모드 위쪽의 ♪ 단추를 누를 때마다 '자동 → 잔잔 → 오락실 → 해적 → 끄기'로 바뀌어요. 자동은 스테이지마다 곡이 달라져요.",
+    "로그라이크 전용 효과음도 생겼어요. 점수를 낼 때 배수가 클수록 소리가 더 높이 올라가요. 금화, 유물 구매, 스테이지 통과, 폭풍 시작에도 소리가 나요.",
+    "이 음악은 로그라이크 모드 안에서만 나와요. 나가면 원래 듣던 사이트 음악으로 돌아가요.",
+    "요트 로그라이크에 업적 17개가 생겼어요. 첫 화면 카드와 항해가 끝난 화면의 '업적' 단추에서 목록과 내 진행도를 볼 수 있어요. 숨은 업적도 있어요.",
+    "요트 로그라이크 항해를 끝내면 포인트를 받아요. 통과한 스테이지 1개에 1P, 폭풍 스테이지(3·6·9…)를 넘을 때마다 2P를 더 받아요. 한 판에 최대 30P, 하루에 최대 40P예요.",
+    "업적과 포인트는 로그인하고 끝낸 항해만 받아요. 이 기능이 생기기 전에 끝낸 항해에는 포인트가 붙지 않아요.",
+  ]},
   {ver:"2.68",time:"11:53",date:"2026.12.03",items:[
     "'설정' 버튼(톱니바퀴)이 생겼어요. 빠른 연출, 큰 결정은 한 번 더 묻기, 배경 움직임을 켜고 끌 수 있어요. 게임 규칙은 그대로예요.",
     "설정 안에 '의견 보내기'가 생겼어요. 불편한 점이나 바라는 점을 적어 보내면 운영자가 읽어요. 글과 함께 버전, 화면 크기, 어느 게임·화면인지만 붙어요.",
@@ -6229,7 +6359,7 @@ function renderPeople(players,specs){
     let tags=(p.cid===myCid?'<span class="tag">나</span>':"")+(p.cid===own?'<span class="tag host">방장</span>':"");
     if(isPlayer&&p.away)tags+='<span class="tag bad">연결 끊김</span>';
     else if(isPlayer&&lobby&&p.cid!==own){const gp=G.players.find(x=>x.cid===p.cid);tags+=gp&&gp.ready?'<span class="tag ok">준비 완료</span>':'<span class="tag">대기 중</span>'}
-    const kb=(p.cid!==myCid?`<button class="btn ghost small repb" type="button" data-rep="${esc(p.cid)}">신고</button>`:"")+(canKick&&p.cid!==myCid?`<button class="btn ghost small" type="button" data-kick="${esc(p.cid)}">내보내기</button>`:"");
+    const kb=(p.cid!==myCid?`<button class="btn ghost small repb" type="button" data-rep="${esc(p.cid)}">신고</button>`+(p.bot?"":`<button class="btn ghost small" type="button" data-blk="${esc(p.cid)}">${opsBlocked(uidOf(p.cid),p.cid)?"가리기 풀기":"채팅 가리기"}</button>`):"")+(canKick&&p.cid!==myCid?`<button class="btn ghost small" type="button" data-kick="${esc(p.cid)}">내보내기</button>`:"");
     return `<li class="${isPlayer&&p.away?"away":""}"><span class="av" aria-hidden="true">${esc([...p.name][0]||"?")}</span><b data-pcid="${esc(p.cid)}">${nickHTML(p.name,lookOfCid(p.cid))}${medalOfCid(p.cid)}</b>${titleHTML(lookOfCid(p.cid))}${tags}<span class="sp" style="flex:1"></span>${kb}</li>`;
   };
   const html=`<h3>플레이어 ${players.length}명</h3><ul class="pplist">${players.map(p=>item(p,true)).join("")}</ul>`
@@ -6237,6 +6367,7 @@ function renderPeople(players,specs){
   if(html===peopleShown)return;peopleShown=html;
   const body=$("peopleBody");body.innerHTML=html;
   body.querySelectorAll("button[data-kick]").forEach(b=>b.onclick=()=>kick(b.dataset.kick));
+  body.querySelectorAll("button[data-blk]").forEach(b=>b.onclick=()=>{const c=b.dataset.blk,pr=peerByCid(c),u=uidOf(c);opsBlockSet(u,c,pr?peerName(pr):(G.players.find(x=>x.cid===c)||{}).name,!opsBlocked(u,c))});
   body.querySelectorAll("button[data-rep]").forEach(b=>b.onclick=()=>{const c=b.dataset.rep,pr=peerByCid(c);openReport({cid:c,uid:uidOf(c),name:pr?peerName(pr):(G.players.find(x=>x.cid===c)||{}).name||"손님"})});
 }
 $("peopleBtn").onclick=()=>{peopleShown="";$("people").hidden=false;peopleUI()};
@@ -6700,7 +6831,7 @@ function frStatus(uid){
   if(!here.length)return{k:"off",t:"오프라인"};
   const on=here.find(x=>!x.away);
   if(!on)return{k:"away",t:"자리비움"};
-  return{k:"on",t:`온라인(${GAME_NAME[on.g]||"요트다이스"})`};
+  return{k:"on",t:`온라인(${GAME_NAME[on.g]||"요트다이스"})`,g:on.g,rc:on.rc||""};
 }
 function frBadge(){
   const b=$("frBtn");if(!b)return;
@@ -6743,7 +6874,7 @@ function frRender(){
   const order={on:0,away:1,off:2};
   const fl=FR.list.map(f=>({f,s:frStatus(f.id)})).sort((a,b)=>order[a.s.k]-order[b.s.k]||String(a.f.name).localeCompare(String(b.f.name)));
   const rows=fl.map(({f,s})=>`<li><i class="frdot ${s.k}" aria-hidden="true"></i><span class="frn">${plink(f.id,maskBad(f.name||"?"))}${f.memo?`<em class="frmemo">${esc(f.memo)}</em>`:""}</span><span class="frs ${s.k}">${s.t}</span>
-      <button class="btn ghost small" type="button" data-frmemo="${f.id}" title="메모">메모</button><button class="btn ghost small frx" type="button" data-frdel="${f.id}" data-name="${esc(f.name||"")}" title="친구 지우기" aria-label="친구 지우기">✕</button></li>`).join("");
+      ${s.rc&&!(s.g===ACH_GAME&&mode==="online"&&code===s.rc)?`<button class="btn small frgo" type="button" data-frgo="${f.id}" title="친구가 있는 방으로 들어가요">같이 하기</button>`:""}<button class="btn ghost small" type="button" data-frmemo="${f.id}" title="메모">메모</button><button class="btn ghost small frx" type="button" data-frdel="${f.id}" data-name="${esc(f.name||"")}" title="친구 지우기" aria-label="친구 지우기">✕</button></li>`).join("");
   box.innerHTML=(inc?`<h3>받은 요청</h3><ul class="frul">${inc}</ul>`:"")+`<h3>친구 ${FR.list.length}명</h3>`+(rows?`<ul class="frul">${rows}</ul>`:'<p class="note">아직 친구가 없어요. 라운지나 순위에서 닉네임을 누르면 친구 추가를 할 수 있어요.</p>');
   $("frAway").checked=FR.away;
 }
@@ -6781,6 +6912,7 @@ function frProfileBtn(body,uid){
     if(t.id==="frClose"){frClose();return}
     if((b=t.closest("[data-fracc]"))){b.disabled=true;await frRespond(b.dataset.fracc,true);return}
     if((b=t.closest("[data-frdec]"))){b.disabled=true;await frRespond(b.dataset.frdec,false);return}
+    if((b=t.closest("[data-frgo]"))){opsFollow(b.dataset.frgo);return}
     if((b=t.closest("[data-frdel]"))){await frRemove(b.dataset.frdel,b.dataset.name);return}
     if((b=t.closest("[data-frmemo]"))){const f=FR.list.find(x=>x.id===b.dataset.frmemo);const v=prompt(`${f?f.name:""}님 메모 (10자까지, 나만 보여요)`,f&&f.memo||"");if(v!==null)frMemo(b.dataset.frmemo,v);return}
   });
@@ -8687,7 +8819,8 @@ function chatIngest(){
     const c=peerCid(p),list=p.presence&&p.presence.chat;
     if(!c||banned.has(c)||!Array.isArray(list))continue;
     for(const m of list.slice(-12))if(validMsg(m)&&!chat.seen.has(m.id)){
-      {const why=spamWhy(m.x);if(why&&why!=="abuse"){chat.seen.add(m.id);continue}}   // an older page may still send links: don't show them
+      {const why=spamWhy(m.x);if(why&&why!=="abuse"){chat.seen.add(m.id);continue}}
+      if(opsChatDrop(c,m)){chat.seen.add(m.id);continue}   // someone I hid, or a flood   // an older page may still send links: don't show them
       // float only fresh messages, and not the backlog we receive right after joining
       chatAdd({id:m.id,cid:c,name:peerName(p),t:m.t,x:m.x},chat.ready&&Date.now()-m.t<20000&&!opsChatLounge());
       if(chat.ready&&ready())blip(880,1320,.06,.07);
@@ -8724,7 +8857,7 @@ function chatRenderHist(){
   $("chatHistTitle").textContent="채팅 내역";
   const ul=$("chatHistList");ul.innerHTML="";
   if(!chat.log.length){ul.innerHTML='<li class="empty">아직 대화가 없어요.</li>';return}
-  for(const m of chat.log){
+  for(const m of chat.log){if(opsBlocked(uidOf(m.cid),m.cid))continue;
     const li=document.createElement("li");if(m.cid===myCid)li.className="mine";
     const meta=document.createElement("div");meta.className="meta";
     const b=document.createElement("b");b.dataset.pcid=m.cid;b.innerHTML=nickHTML(m.name||"손님",lookOfCid(m.cid))+lvHTML(lvOfUid(uidOf(m.cid)));
@@ -9406,6 +9539,23 @@ snd:`
 ................
 ................
 ................`,
+note:`
+................
+......pppppppp..
+......pppppppp..
+......p......p..
+......p......p..
+......p......p..
+......p......p..
+......p......p..
+......p......p..
+...pppp...pppp..
+..ppppp..ppppp..
+..ppppp..ppppp..
+...ppp....ppp...
+................
+................
+................`,
 rank:`
 ................
 ..000000000000..
@@ -9559,6 +9709,178 @@ mute:`
     return c;
   }
 };
+/* ===== 요트 로그라이크: 전용 음악과 효과음 (8비트 칩튠) =====
+   Nothing is recorded: every tune is played live by the browser (WebAudio) with three "chip" voices
+   (a pulse lead, a pulse/triangle accompaniment, a triangle bass) and noise drums. The lead melodies are
+   written out by hand below (all original); bass, chords and drums follow the track's chord row and style.
+   Music is separate from the site's ♪ music: while this mode is open the site's music is paused and this
+   plays instead (same music volume). The dice clacks stay the classic ones (they belong to the physics).
+   lead notation: one string per bar, tokens "note[:steps]" ("-" = rest); spb = steps per bar. */
+const RGM={style:"auto",key:"",tr:null,timer:0,next:0,step:0,out:null,bus:null,hush:0,
+  names:{auto:"자동 (스테이지마다 바뀜)",calm:"잔잔한 항해풍",arcade:"신나는 오락실풍",pirate:"해적풍",off:"끄기"},
+  sets:{calm:["calm1","calm2"],arcade:["arc1","arc2"],pirate:["pir1","pir2"],auto:["calm1","pir1","arc1","calm2","pir2","arc2"]},
+  TR:{
+    calm1:{n:"잔잔한 항해",bpm:84,spb:8,div:2,style:"arp",duty:.5,lv:.085,
+      ch:["C","Am","F","G","C","Em","F","G"],
+      lead:["e5:2 g5:2 c6:3 -:1","a5:2 e5:2 c5:3 -:1","f5:2 a5:2 c6:2 a5:2","g5:3 d5:1 g5:4","e5:2 g5:2 e6:3 -:1","d6:2 b5:2 g5:3 -:1","a5:2 c6:2 f5:2 a5:2","g5:6 -:2"]},
+    calm2:{n:"달빛 바다",bpm:56,spb:6,div:3,style:"lull",duty:.5,lv:.085,
+      ch:["Am","F","C","G","Am","F","E","Am"],
+      lead:["e5:3 a5:3","c6:2 a5:1 f5:3","g5:3 e5:2 g5:1","d5:3 b4:3","e5:2 a5:1 c6:3","a5:2 f5:1 a5:3","g#5:3 b5:2 g#5:1","a5:5 -:1"]},
+    arc1:{n:"신나는 출항",bpm:150,spb:16,div:4,style:"arcade",duty:.25,lv:.09,
+      ch:["G","D","Em","C","G","D",["C","D"],"G"],
+      lead:["g5:2 b5:2 d6:2 b5:2 g5:2 b5:2 d6:4","f#5:2 a5:2 d6:2 a5:2 f#5:2 a5:2 d6:4","e5:2 g5:2 b5:2 e6:4 d6:2 b5:2 g5:2","c6:2 e6:2 g6:4 e6:2 c6:2 e6:4",
+            "g5:2 b5:2 d6:2 g6:4 f#6:2 e6:2 d6:2","a5:2 d6:2 f#6:4 e6:2 d6:2 c#6:2 a5:2","c6:2 e6:2 g6:2 e6:2 d6:2 f#6:2 a6:4","g6:6 d6:2 g6:4 -:4"]},
+    arc2:{n:"금화 사냥",bpm:138,spb:16,div:4,style:"arcade",duty:.125,lv:.1,
+      ch:["Am","Am","F","G","Am","Am",["F","G"],"Am"],
+      lead:["a5:2 c6:2 e6:2 a5:2 c6:2 e6:2 a6:4","g6:2 e6:2 c6:2 a5:2 g5:2 a5:2 c6:4","f5:2 a5:2 c6:2 f6:4 e6:2 c6:2 a5:2","g5:2 b5:2 d6:2 g6:4 f6:2 d6:2 b5:2",
+            "a5:1 a5:1 c6:2 e6:2 a6:2 e6:2 c6:2 e6:4","a6:2 g6:2 e6:2 c6:2 d6:2 e6:2 a5:4","f6:2 c6:2 a5:2 f5:2 g5:2 b5:2 d6:4","a5:4 e6:4 a6:4 -:4"]},
+    pir1:{n:"해적 깃발",bpm:116,spb:6,div:3,style:"jig",duty:.25,lv:.095,
+      ch:["Dm","Dm","C","Dm","F","C",["Gm","A"],"Dm","Bb","F","C","Dm","Bb","F","A","Dm"],
+      lead:["d5:2 a5:1 a5:2 f5:1","g5:1 a5:1 g5:1 f5:2 d5:1","e5:2 g5:1 c6:2 g5:1","f5:1 e5:1 d5:1 d5:3","f5:2 a5:1 c6:2 a5:1","g5:1 e5:1 c5:1 e5:2 g5:1","g5:1 a5:1 a#5:1 a5:2 e5:1","d5:3 -:1 a4:1 d5:1",
+            "d6:2 a#5:1 f5:2 a#5:1","c6:2 a5:1 f5:2 a5:1","e5:1 g5:1 c6:1 e6:2 c6:1","d6:2 a5:1 f5:2 d5:1","a#5:1 d6:1 f6:1 d6:2 a#5:1","a5:1 c6:1 f6:1 c6:2 a5:1","a5:1 c#6:1 e6:1 c#6:2 a5:1","d6:3 d5:3"]},
+    pir2:{n:"럼주 통 춤",bpm:132,spb:8,div:2,style:"shanty",duty:.25,lv:.095,
+      ch:["Em","G","D","Em","Em","G",["D","B"],"Em"],
+      lead:["e5:2 b5:1 b5:1 a5:1 g5:1 a5:2","g5:2 b5:2 d6:2 b5:2","a5:1 f#5:1 d5:2 f#5:1 a5:1 d6:2","b5:2 g5:1 e5:1 e5:4","e6:2 d6:1 b5:1 g5:2 b5:2","d6:1 b5:1 g5:1 b5:1 d6:2 g6:2","f#6:2 d6:1 a5:1 b5:2 d#6:2","e6:3 b5:1 e5:4"]},
+    harbor:{n:"항구 장터",bpm:100,spb:8,div:2,style:"harbor",duty:.5,lv:.08,
+      ch:["F","Dm","Bb","C","F","Dm",["Gm","C"],"F"],
+      lead:["a5:1 c6:1 f6:2 c6:1 a5:1 c6:2","f5:1 a5:1 d6:2 a5:2 f5:2","d5:1 f5:1 a#5:2 d6:2 a#5:2","c6:2 e6:1 g6:1 e6:2 c6:2","a5:1 c6:1 f6:2 a6:2 f6:2","d6:2 f6:1 d6:1 a5:2 d6:2","a#5:1 d6:1 g6:2 e6:1 g6:1 c6:2","f6:4 c6:2 f5:2"]},
+    storm:{n:"폭풍 속으로",bpm:160,spb:16,div:4,style:"storm",duty:.25,lv:.09,
+      ch:["Cm","Cm","Ab","G","Cm","Eb",["Ab","G"],"Cm"],
+      lead:["c5:2 d#5:2 g5:4 c5:2 d#5:2 g5:4","c6:2 a#5:2 g5:4 d#5:2 f5:2 g5:4","g#5:2 c6:2 d#6:4 c6:2 g#5:2 d#5:4","g5:2 b5:2 d6:4 b5:2 g5:2 d6:4",
+            "c6:2 d#6:2 g6:4 f6:2 d#6:2 c6:4","a#5:2 d#6:2 g6:4 a#6:4 g6:4","g#6:2 d#6:2 c6:4 b5:2 d6:2 g6:4","c6:8 -:4 g5:2 b5:2"]}
+  }
+};
+const RGM_N={c:0,d:2,e:4,f:5,g:7,a:9,b:11};
+function rgmNote(s){const m=/^([a-g])(#|b)?(\d)$/.exec(s);return 12*(+m[3]+1)+RGM_N[m[1]]+(m[2]==="#"?1:m[2]==="b"?-1:0)}
+function rgmChord(s){const m=/^([A-G])(#|b)?(m)?(7)?$/.exec(s),r=(RGM_N[m[1].toLowerCase()]+(m[2]==="#"?1:m[2]==="b"?-1:0)+12)%12;return{r,t:[0,m[3]?3:4,7].concat(m[4]?[10]:[])}}
+function rgmBuild(tr){
+  if(tr.at)return tr;
+  const spb=tr.spb;tr.at={};tr.bad="";
+  tr.lead.forEach((bar,bi)=>{let s=bi*spb;for(const tok of bar.split(" ")){const [n,l]=tok.split(":"),len=+(l||1);if(n!=="-")tr.at[s]=[rgmNote(n),len];s+=len}if(s!==(bi+1)*spb)tr.bad+=" bar"+(bi+1)+"="+(s-bi*spb)});
+  tr.len=tr.lead.length*spb;tr.chs=tr.ch.map(x=>(Array.isArray(x)?x:[x]).map(rgmChord));tr.sd=60/tr.bpm/tr.div;
+  return tr;
+}
+function rgmWave(c,d){
+  if(!c._rgw)c._rgw={};if(c._rgw[d])return c._rgw[d];
+  const n=32,re=new Float32Array(n),im=new Float32Array(n);for(let i=1;i<n;i++)re[i]=2/(i*Math.PI)*Math.sin(i*Math.PI*d);
+  return c._rgw[d]=c.createPeriodicWave(re,im);
+}
+// one chip note. o.duty: pulse width (none = triangle), o.dec: plucked (dies away), o.vib: vibrato on long notes, o.slide: glide by semitones
+function rgmTone(c,out,t,m,dur,vol,o){
+  o=o||{};dur=Math.max(.03,dur);
+  const os=c.createOscillator(),g=c.createGain(),f=440*Math.pow(2,(m-69)/12);
+  if(o.duty)os.setPeriodicWave(rgmWave(c,o.duty));else os.type="triangle";
+  os.frequency.setValueAtTime(f,t);if(o.slide)os.frequency.exponentialRampToValueAtTime(440*Math.pow(2,(m+o.slide-69)/12),t+dur);
+  if(o.vib&&dur>.3){const l=c.createOscillator(),lg=c.createGain();l.frequency.value=6;lg.gain.setValueAtTime(0,t);lg.gain.setValueAtTime(f*.008,t+.18);l.connect(lg);lg.connect(os.frequency);l.start(t);l.stop(t+dur+.05)}
+  g.gain.setValueAtTime(0,t);g.gain.linearRampToValueAtTime(vol,t+.004);
+  if(o.dec)g.gain.exponentialRampToValueAtTime(Math.max(.0001,vol*.08),t+dur-.006);
+  else{g.gain.setValueAtTime(vol,t+dur*.55);g.gain.linearRampToValueAtTime(vol*.55,t+dur-.008)}
+  g.gain.linearRampToValueAtTime(0,t+dur);
+  os.connect(g);g.connect(out);os.start(t);os.stop(t+dur+.02);
+}
+function rgmNoise(c){
+  if(c._rgn)return c._rgn;
+  const len=Math.floor(c.sampleRate*.5),b=c.createBuffer(1,len,c.sampleRate),d=b.getChannelData(0);let s=12345;
+  for(let i=0;i<len;i++){s=(s*1103515245+12345)&0x7fffffff;d[i]=s/0x3fffffff-1}
+  return c._rgn=b;
+}
+// drums: k kick, s snare, h closed hat, t tambourine / splash
+function rgmHit(c,out,t,kind,vol){
+  if(kind==="k"){const os=c.createOscillator(),g=c.createGain();os.type="triangle";os.frequency.setValueAtTime(170,t);os.frequency.exponentialRampToValueAtTime(45,t+.11);g.gain.setValueAtTime(vol,t);g.gain.exponentialRampToValueAtTime(.0001,t+.14);os.connect(g);g.connect(out);os.start(t);os.stop(t+.16);return}
+  const src=c.createBufferSource(),f=c.createBiquadFilter(),g=c.createGain();src.buffer=rgmNoise(c);
+  const [type,fr,len]=kind==="s"?["bandpass",1900,.11]:kind==="h"?["highpass",7000,.035]:["highpass",5000,.1];
+  f.type=type;f.frequency.value=fr;g.gain.setValueAtTime(vol,t);g.gain.exponentialRampToValueAtTime(.0001,t+len);
+  src.connect(f);f.connect(g);g.connect(out);src.start(t,(t*7.3)%.3,len+.02);
+}
+// everything that sounds on one step of a track (lead from the written melody, the rest from chord + style)
+function rgmStep(c,out,tr,step,t){
+  const sd=tr.sd,spb=tr.spb,p=step%spb,cs=tr.chs[Math.floor(step/spb)%tr.chs.length],ch=cs[Math.min(cs.length-1,Math.floor(p/spb*cs.length))];
+  const e=tr.at[step%tr.len];if(e)rgmTone(c,out,t,e[0],e[1]*sd*.94,tr.lv,{duty:tr.duty,vib:1});
+  const root=36+ch.r+(ch.r<4?12:0),T=k=>60+ch.r+ch.t[k%ch.t.length]+12*Math.floor(k/ch.t.length)-(ch.r>6?12:0);
+  const bass=(m,len,v)=>rgmTone(c,out,t,m,len*sd,v||.17,{}),arp=(k,v,d)=>rgmTone(c,out,t,T(k),sd*.9,v,{duty:d||.5,dec:1});
+  const stab=(len,v)=>{for(let k=0;k<3;k++)rgmTone(c,out,t,T(k),len*sd,v,{duty:.5,dec:1})},hit=(k,v)=>rgmHit(c,out,t,k,v);
+  switch(tr.style){
+    case"arp":if(p===0)bass(root,3.6);if(p===4)bass(root+7,3.2,.12);arp([0,1,2,3,2,1,2,1][p],.034);break;
+    case"lull":if(p===0)bass(root,5.4);arp([0,2,3,4,3,2][p],.036);if(p===0)hit("t",.012);break;
+    case"arcade":if(p%2===0)bass(root+(p%4===2?12:0),1.6);arp(3+[0,1,2,1][p%4],.026,.125);
+      if(p===0||p===8||(p===10&&(step/spb|0)%2))hit("k",.26);if(p===4||p===12)hit("s",.1);if(p%2===0)hit("h",p%4===2?.045:.02);break;
+    case"jig":if(p===0)bass(root,2.4);if(p===3)bass(root+7,2.2,.14);if(p===2||p===5)stab(.8,.03);
+      if(p===0)hit("k",.24);if(p===3)hit("s",.09);hit("t",p%3===0?.03:.014);break;
+    case"shanty":if(p===0)bass(root,3.2);if(p===4)bass(root+7,3,.14);if(p===2||p===6){stab(.9,.03);hit("s",.085)}
+      if(p===0||p===4)hit("k",.25);if(p%2)hit("h",.022);break;
+    case"harbor":if(p%2===0)bass(root+[0,ch.t[1],7,ch.t[1]][p/2],1.7,.14);if(p===3||p===7)stab(.8,.026);if(p===0)hit("k",.14);if(p%2)hit("h",.02);break;
+    case"storm":bass(root+(p%4===3?12:0),.8,.12);if(p%2===0)arp(3+[0,2,1,2][(p/2)%4],.026,.125);
+      if(p===0||p===6||p===8)hit("k",.27);if(p===4||p===12)hit("s",.11);hit("h",p%2?.016:.03);break;
+  }
+}
+/* ---------- playing it in the game ---------- */
+try{const v=store.get("yd-rogue-bgm");if(v&&RGM.names[v])RGM.style=v}catch(e){}
+function rgmWant(){
+  const R=RG.run;if(!RG.on||!R||RGM.style==="off"||Date.now()<RGM.hush)return"";
+  const ph=R.phase;if(ph==="over")return"";if(ph==="shop"||ph==="clear")return"harbor";
+  const L=RGM.sets[RGM.style]||RGM.sets.auto;let h=0;for(let i=0;i<R.id.length;i++)h=(h*31+R.id.charCodeAt(i))>>>0;
+  if(ph==="ship")return L[h%L.length];
+  if(R.st&&R.st.storm)return"storm";
+  return L[(h+R.stage)%L.length];
+}
+function rgmTick(){
+  const c=S.ctx,tr=RGM.tr;if(!c||!tr)return;
+  if(RGM.next<c.currentTime)RGM.next=c.currentTime+.05;
+  while(RGM.next<c.currentTime+.35){try{rgmStep(c,RGM.out,tr,RGM.step,RGM.next)}catch(e){}RGM.next+=tr.sd;RGM.step++}
+}
+function rgmStop(){
+  clearInterval(RGM.timer);RGM.timer=0;RGM.key="";RGM.tr=null;
+  const o=RGM.out;RGM.out=null;if(o&&S.ctx){try{o.gain.cancelScheduledValues(S.ctx.currentTime);o.gain.setTargetAtTime(.0001,S.ctx.currentTime,.06);setTimeout(()=>{try{o.disconnect()}catch(e){}},900)}catch(e){}}
+}
+function rgmStart(key){
+  const tr=RGM.TR[key],c=S.ctx;if(!tr||!c)return;
+  rgmStop();rgmBuild(tr);
+  if(!RGM.bus){RGM.bus=c.createGain();RGM.bus.connect(c.destination)}
+  RGM.bus.gain.value=.85*BG.vol;
+  RGM.out=c.createGain();RGM.out.gain.value=.0001;RGM.out.gain.setTargetAtTime(.9,c.currentTime,.12);RGM.out.connect(RGM.bus);
+  RGM.key=key;RGM.tr=tr;RGM.step=0;RGM.next=c.currentTime+.15;
+  RGM.timer=setInterval(rgmTick,100);rgmTick();
+}
+// called whenever something that matters changed (phase, stage, sound switch, tab hidden, leaving the mode)
+function rgMusicSync(){
+  const want=rgmWant(),can=!!want&&ready()&&!document.hidden;
+  if(!can){if(RGM.timer)rgmStop();return}
+  if(RGM.bus)RGM.bus.gain.value=.85*BG.vol;
+  if(!RGM.timer||RGM.key!==want)rgmStart(want);
+}
+function rgMusicCycle(){
+  const ks=Object.keys(RGM.names),k=ks[(ks.indexOf(RGM.style)+1)%ks.length];
+  RGM.style=k;store.set("yd-rogue-bgm",k);unlock();rgMusicSync();
+  const now=RGM.key&&RGM.TR[RGM.key]?" · ♪ "+RGM.TR[RGM.key].n:"";
+  toast("음악: "+RGM.names[k]+(k==="off"?"":now)+(S.on?"":" (소리가 꺼져 있어요)"));
+}
+// a short gap in the music so a jingle can be heard
+function rgMusicHush(ms){RGM.hush=Date.now()+ms;rgMusicSync();setTimeout(rgMusicSync,ms+30)}
+/* ---------- effects (same chip voices, through the effects volume) ---------- */
+function rgSfx(k,a){
+  if(!ready())return;
+  const c=S.ctx,o=S.master,t=c.currentTime+.01,n=(dt,m,d,v,duty)=>rgmTone(c,o,t+dt,m,d,v||.11,{duty:duty||.25,dec:1});
+  switch(k){
+    case"pick":n(0,76,.06);n(.06,83,.1);break;
+    case"hold":n(0,a?79:72,.06,.09,.125);break;
+    case"coin":n(0,83,.05,.1,.5);n(.06,88,.18,.1,.5);break;
+    case"buy":n(0,71,.05);n(.05,76,.05);n(.1,83,.16);rgmHit(c,o,t,"k",.2);break;
+    case"sell":n(0,83,.05);n(.05,76,.05);n(.1,71,.14);break;
+    case"up":[60,64,67,72,76].forEach((m,i)=>n(i*.045,m+12,.08,.09,.125));break;
+    case"reroll":[72,79,74,81,76,84].forEach((m,i)=>n(i*.035,m,.045,.07,.125));break;
+    case"die":n(0,64,.05);n(.05,71,.05);n(.1,76,.05);n(.15,83,.16);break;
+    case"zero":rgmTone(c,o,t,50,.24,.12,{duty:.5,slide:-7});break;
+    case"score":{ // the bigger the multiplier, the longer the run of notes climbs
+      const st=Math.max(2,Math.min(8,2+Math.floor(Math.log2(Math.max(1,a||1))))),sc=[0,4,7,12,16,19,24,28];
+      for(let i=0;i<st;i++)n(i*.055,67+sc[i],i===st-1?.24:.06,.1,i===st-1?.5:.25);
+      if(st>=6)rgmHit(c,o,t+st*.055,"t",.12);break}
+    case"clear":[[0,72,.1],[.1,76,.1],[.2,79,.1],[.3,84,.2],[.5,79,.1],[.6,84,.5]].forEach(([d,m,l])=>{rgmTone(c,o,t+d,m,l,.11,{duty:.25,vib:1});rgmTone(c,o,t+d,m-12,l,.07,{duty:.5})});
+      rgmHit(c,o,t+.3,"t",.12);rgmHit(c,o,t+.6,"t",.14);break;
+    case"over":[[0,69,.22],[.24,65,.22],[.48,62,.22],[.72,57,.7]].forEach(([d,m,l])=>{rgmTone(c,o,t+d,m,l,.11,{duty:.25,vib:1});rgmTone(c,o,t+d,m-12,l,.08,{})});break;
+    case"storm":rgmTone(c,o,t,38,.9,.16,{slide:-5});rgmHit(c,o,t,"k",.3);rgmHit(c,o,t+.02,"t",.2);[60,63,66].forEach(m=>rgmTone(c,o,t+.1,m,.7,.06,{duty:.5,dec:1}));rgmHit(c,o,t+.45,"k",.25);break;
+    case"sail":n(0,67,.08);n(.09,72,.08);n(.18,76,.22);break;
+  }
+}
 /* ===== 요트 로그라이크: 화면과 조작 =====
    Solo only: no room, no peers. It lives in its own <section id="rogue"> and has its own board view
    (the same .pboard as the classic game, so the 3D dice, cup, skins, sounds and combo calls are the
@@ -9596,7 +9918,7 @@ function rgOpen(fresh){
   let r=fresh?null:(RG.run||rgStored());
   if(r&&r.phase==="over")r=null;
   if(!r){r=rgNewRun();RG.rec=""}
-  RG.run=r;RG.on=true;RG.sheet="";RG.side="";RG.diePick=false;RG.info=null;RGT.seen=undefined;RGT.land=null;RGT.parts=[];rgFont();rgSave();
+  RG.run=r;RG.on=true;RG.sheet="";RG.side="";RG.diePick=false;RG.info=null;RGT.seen=undefined;RGT.land=null;RGT.parts=[];rgFont();rgSave();bgmRefresh();
   if(RG.v){if(trayRO)trayRO.unobserve(RG.v.tray);RG.v.el.remove();RG.v=null}
   busy.set(myCid,false);
   try{window.scrollTo(0,0)}catch(e){}
@@ -9606,7 +9928,7 @@ function rgClose(){
   const v=RG.v;if(v&&v.anim)v.anim.stop();
   if(RG.run&&RG.run.st&&RG.run.st.b)RG.run.st.b.rolling=false;
   stopPending.delete(myCid);RG.on=false;rgSave();stopRattle();
-  $("rogue").hidden=true;document.body.classList.remove("rgpx");render();
+  $("rogue").hidden=true;document.body.classList.remove("rgpx");render();bgmRefresh();
 }
 function rgView(){
   if(RG.v)return RG.v;
@@ -9656,17 +9978,29 @@ function rgCommit(pre){
 function rgHold(i){
   if(!rgPlaying())return;const R=RG.run,b=R.st.b;
   if(b.rolling||busy.get(myCid)||b.rolls<1||b.rolls>=rgRollsOf(R))return;
-  b.held[i]=!b.held[i];sfxHold(b.held[i]);rgSave();render();
+  b.held[i]=!b.held[i];rgSfx("hold",b.held[i]);rgSave();render();
 }
 function rgDoPick(c){
   if(!rgPlaying()||busy.get(myCid))return;
   const R=RG.run,r=rgPick(R,c);if(!r)return;
-  sfxScore(r.total);rgPop(r);
-  if(R.phase==="clear"){fanfare(1);const v=RG.v;if(v)setTimeout(()=>{if(RG.on&&v.el.isConnected)celebrate(v,{id:"rgclear",text:"통과!",say:"",fireworks:true,color:"#ffd54a",edge:"#7a1d10",size:.2},true);rgTrayKick()},60)}
-  if(R.phase==="over")rgEnd();
+  rgFeat(R,r);
+  if(r.total)rgSfx("score",r.mult*r.x);else rgSfx("zero");if(r.coin)setTimeout(()=>rgSfx("coin"),260);rgPop(r);
+  if(R.phase==="clear"){rgMusicHush(1700);setTimeout(()=>rgSfx("clear"),420);const v=RG.v;if(v)setTimeout(()=>{if(RG.on&&v.el.isConnected)celebrate(v,{id:"rgclear",text:"통과!",say:"",fireworks:false,color:"#ffd54a",edge:"#7a1d10",size:.2},true);rgTrayKick()},60)}
+  if(R.phase==="over"){rgEnd();setTimeout(()=>rgSfx("over"),450)}
   // let the score pop (and the fireworks) be seen before the result window covers the board
   if(R.phase!=="play"&&!reduced){const ms=R.phase==="clear"?1500:1000;RG.hold=Date.now()+ms;setTimeout(()=>{if(RG.on)render()},ms+20)}
   rgSave();render();
+}
+// things that happened in this run and count for an achievement; sent with the result (server keeps only names it knows)
+function rgFeat(R,r){
+  const f=Array.isArray(R.feats)?R.feats:(R.feats=[]),add=k=>{if(!f.includes(k))f.push(k)};
+  if(R.relics.length)R.hadRel=1;
+  if(R.gold>=30)add("rich");
+  if(r&&R.phase==="clear"){
+    if(r.c===11&&r.total>0)add("yacht");
+    if(R.reward&&R.reward.stage>=4&&R.st.turn===1)add("oneturn");
+    if(R.cleared===3&&!R.relics.length&&!R.hadRel)add("bare");
+  }
 }
 function rgPop(r){
   const v=RG.v;if(!v||!v.el.isConnected)return;
@@ -9687,15 +10021,25 @@ async function rgSubmit(){
   if(RG.rec==="saving")return;
   RG.rec="saving";
   try{
-    const {error}=await ACC.sb.rpc("rogue_submit",{p_key:R.id,p_stage:R.cleared,p_score:Math.round(R.total),p_ship:R.ship||"",p_relics:R.relics.map(x=>x.id)});
+    const a={p_key:R.id,p_stage:R.cleared,p_score:Math.round(R.total),p_ship:R.ship||"",p_relics:R.relics.map(x=>x.id)};
+    // rogue_finish = the same record + points for this run + achievements (older servers only know rogue_submit)
+    let {data,error}=await ACC.sb.rpc("rogue_finish",Object.assign({p_feats:(Array.isArray(R.feats)?R.feats:[]).slice(0,8)},a));
+    if(error&&(error.code==="PGRST202"||error.code==="42883"))({data,error}=await ACC.sb.rpc("rogue_submit",a));
     if(error)throw error;
-    R.sent=true;RG.rec="ok";if(RG.run===R)rgSave();
+    R.sent=true;RG.rec="ok";
+    if(data&&isInt(data.pts,0,999)){
+      R.pts=data.pts;R.day=isInt(data.day,0,9999)?data.day:null;R.dayMax=isInt(data.day_max,1,9999)?data.day_max:40;
+      const got=Array.isArray(data.ach)?data.ach.filter(x=>x&&typeof x.name==="string"&&isInt(x.points,0,1000)):[];
+      R.ach=got.map(x=>({name:x.name,points:x.points}));RG.acat=null;
+      if(!data.dup){for(const x of got)ACH.queue.push(x);achShow()}
+    }
+    if(RG.run===R)rgSave();
   }catch(e){RG.rec=/too fast/.test(String(e&&e.message||""))?"fast":"fail"}
   if(RG.on)render();
 }
 function rgRecNote(){
   const R=RG.run;if(R&&R.sent)return"순위에 기록했어요.";
-  return({saving:"기록하는 중…",anon:"로그인하면 다음 항해부터 순위에 올라가요. 이 기기의 내 최고 기록에는 남겼어요.",off:"전적 서버에 연결하지 못해 순위에는 올리지 못했어요.",fast:"너무 빨리 끝난 항해라 순위에는 올리지 않았어요.",fail:"순위에 올리지 못했어요. 인터넷 연결을 확인해 주세요."})[RG.rec]||"";
+  return({saving:"기록하는 중…",anon:"로그인하면 다음 항해부터 순위에 올라가고, 포인트와 업적도 받아요. 이 기기의 내 최고 기록에는 남겼어요.",off:"전적 서버에 연결하지 못해 순위에는 올리지 못했어요.",fast:"너무 빨리 끝난 항해라 순위에는 올리지 않았어요.",fail:"순위에 올리지 못했어요. 인터넷 연결을 확인해 주세요."})[RG.rec]||"";
 }
 /* ---------- drawing ---------- */
 const rgIc=(name,scale)=>RGPX.img(name,scale||2);
@@ -9715,12 +10059,12 @@ function rgSea(){
   if(c.width===w&&c.height===h)return;
   const s=RGPX.sea(w,h);c.width=w;c.height=h;c.style.width=w*2+"px";c.style.height=h*2+"px";c.getContext("2d").drawImage(s,0,0);
 }
-function rgSndUI(){if(!RG.hudIc){RG.hudIc=1;$("rgRankBtn2").querySelector(".i").innerHTML=rgIc("rank",1);$("rgQuit").querySelector(".i").innerHTML=rgIc("exit",1)}const b=$("rgSnd"),on=$("soundBtn").getAttribute("aria-pressed")==="true",k=on?"snd":"mute";if(b.dataset.k!==k){b.dataset.k=k;b.innerHTML=rgIc(k,1)}}
+function rgSndUI(){if(!RG.hudIc){RG.hudIc=1;$("rgMus").innerHTML=rgIc("note",1);$("rgRankBtn2").querySelector(".i").innerHTML=rgIc("rank",1);$("rgQuit").querySelector(".i").innerHTML=rgIc("exit",1)}const b=$("rgSnd"),on=$("soundBtn").getAttribute("aria-pressed")==="true",k=on?"snd":"mute";if(b.dataset.k!==k){b.dataset.k=k;b.innerHTML=rgIc(k,1)}$("rgMus").classList.toggle("off",RGM.style==="off"||!on)}
 function rgRender(){
   const R=RG.run;
   for(const s of["home","lobby","game"])$(s).hidden=true;
   $("over").hidden=true;$("ended").hidden=true;$("codeChip").hidden=true;$("rogue").hidden=false;
-  document.body.classList.add("rgpx");rgSea();rgSndUI();
+  document.body.classList.add("rgpx");rgSea();rgSndUI();rgMusicSync();
   const ph=R.phase;
   const hold=Date.now()<RG.hold;
   $("rgShip").hidden=ph!=="ship";$("rgClear").hidden=ph!=="clear"||hold;$("rgShop").hidden=ph!=="shop";$("rgOver").hidden=ph!=="over"||hold;
@@ -9811,9 +10155,17 @@ function rgShopUI(){
   h+=`<div class="rg-nextbox"><span>다음: <b>스테이지 ${R.stage}</b> · 목표 <span class="gd">${rgN(tg)}</span></span>${storm?`<span class="rg-storm">폭풍 · ${rgStormHTML(storm)}</span>`:""}</div>`;
   $("rgShopBody").innerHTML=h;
 }
+// under the result list: today's total and any achievement this run unlocked
+function rgGainHTML(R){
+  if(!R.sent||!isInt(R.pts,0,999))return"";
+  const max=R.dayMax||40,full=isInt(R.day,0,9999)&&R.day>=max;
+  let h=isInt(R.day,0,9999)?`<p class="rg-note" style="margin:0">오늘 로그라이크로 받은 포인트 ${R.day} / ${max}P${full?" · 오늘 받을 수 있는 만큼 다 받았어요":""}</p>`:"";
+  if(Array.isArray(R.ach)&&R.ach.length)h+=`<ul class="rg-rw rg-newach">${R.ach.map(a=>`<li><span>${rgIc("rank",1)} 새 업적 · ${esc(a.name)}</span><b>+${a.points}P</b></li>`).join("")}</ul>`;
+  return h;
+}
 function rgOverUI(){
   const R=RG.run,b=rgBest();
-  $("rgOverBody").innerHTML=`<p class="rg-big">스테이지 ${R.cleared}개 통과</p><ul class="rg-rw"><li><span>멈춘 곳</span><b>스테이지 ${R.stage} (${rgN(R.st.score)} / ${rgN(R.st.target)})</b></li><li><span>총점</span><b>${rgN(R.total)}</b></li><li><span>한 번에 낸 최고 점수</span><b>${rgN(R.best||0)}</b></li><li><span>배</span><b>${esc((rgBy(RGD.ships,R.ship)||{n:""}).n)}</b></li>${b?`<li><span>내 최고 기록</span><b>${b.stage}개 통과 · ${rgN(b.score)}</b></li>`:""}</ul>`;
+  $("rgOverBody").innerHTML=`<p class="rg-big">스테이지 ${R.cleared}개 통과</p><ul class="rg-rw"><li><span>멈춘 곳</span><b>스테이지 ${R.stage} (${rgN(R.st.score)} / ${rgN(R.st.target)})</b></li><li><span>총점</span><b>${rgN(R.total)}</b></li><li><span>한 번에 낸 최고 점수</span><b>${rgN(R.best||0)}</b></li><li><span>배</span><b>${esc((rgBy(RGD.ships,R.ship)||{n:""}).n)}</b></li>${b?`<li><span>내 최고 기록</span><b>${b.stage}개 통과 · ${rgN(b.score)}</b></li>`:""}${R.sent&&isInt(R.pts,0,999)?`<li class="sum"><span>받은 포인트</span><b>+${R.pts}P</b></li>`:""}</ul>${rgGainHTML(R)}`;
   $("rgOverRec").textContent=rgRecNote();
   $("rgOverSend").hidden=!(!R.sent&&ACC.uid&&ACC.sb&&RG.rec!=="saving"&&RG.rec!=="fast"&&RG.rec!=="");
 }
@@ -9907,7 +10259,36 @@ async function rgRanksLoad(p){
     body.innerHTML=`<table class="rtab"><thead><tr><th>#</th><th>이름</th><th class="num">통과</th><th class="num">총점</th><th class="num">날짜</th></tr></thead><tbody>${data.map((r,i)=>`<tr class="pl${i+1}${r.user_id===ACC.uid?" mine":""}"><td class="num rk">${i+1}</td><td class="nm">${plink(r.user_id,r.name)}</td><td class="num big">${r.stage}</td><td class="num">${rgN(Number(r.score))}</td><td class="num when">${shortWhen(r.best_at,"all")}</td></tr>`).join("")}</tbody></table>`;
   }catch(e){if(seq===RG.rseq)body.innerHTML='<p class="note">순위를 불러오지 못했어요. 잠시 후 다시 해 주세요.</p>'}
 }
+/* ---------- achievements window ----------
+   The list is public (table achievements, game = rogue). What I have unlocked and my numbers need a login.
+   Everything is decided by the server from my saved runs; this window only shows it. */
+function rgAchOpen(){$("rgAch").hidden=false;rgAchLoad()}
+async function rgAchLoad(){
+  const body=$("rgABody"),seq=RG.aseq=(RG.aseq||0)+1;
+  if(!ACC.sb){body.innerHTML='<p class="note">'+(ACC.failed?"전적 서버에 연결하지 못했어요.":"전적 서버에 연결하는 중이에요. 잠시 후 다시 열어 주세요.")+"</p>";return}
+  body.innerHTML='<p class="note">불러오는 중…</p>';
+  try{
+    if(!RG.acat){const r=await ACC.sb.from("achievements").select("id,name,descr,hidden,points,metric,threshold,sort").eq("game","rogue").order("sort");if(r.error)throw r.error;RG.acat=r.data||[]}
+    let mine=new Set(),pg=null;
+    if(ACC.uid){
+      const [u,p]=await Promise.all([ACC.sb.from("user_achievements").select("ach_id").eq("user_id",ACC.uid),ACC.sb.rpc("rogue_progress")]);
+      if(!u.error&&Array.isArray(u.data))mine=new Set(u.data.map(x=>x.ach_id));
+      if(!p.error&&p.data&&typeof p.data==="object")pg=p.data;
+    }
+    if(seq!==RG.aseq)return;
+    const cat=RG.acat;if(!cat.length){body.innerHTML='<p class="note">아직 업적이 없어요.</p>';return}
+    const n=cat.filter(a=>mine.has(a.id)).length,sum=cat.filter(a=>mine.has(a.id)).reduce((s,a)=>s+a.points,0);
+    const head=ACC.uid?`<p class="note rg-asum">업적 ${n} / ${cat.length}개 · 업적으로 받은 포인트 ${sum}P${pg&&isInt(Number(pg.day_pts),0,9999)?` · 오늘 판 포인트 ${Number(pg.day_pts)} / 40P`:""}</p>`:'<p class="note rg-asum">로그인하고 항해를 끝내면 업적과 포인트를 받아요.</p>';
+    body.innerHTML=head+`<ul class="rg-al">${cat.map(a=>{
+      const got=mine.has(a.id),hid=a.hidden&&!got,cur=pg?Math.max(0,Number(pg[a.metric])||0):0,th=a.threshold||1;
+      const prog=!got&&!hid&&ACC.uid&&pg&&th>1?`<span class="pg">${rgN(Math.min(cur,th))} / ${rgN(th)}</span>`:"";
+      return`<li class="${got?"got":""}${hid?" hid":""}"><b class="n">${got?"✔ ":""}${hid?"???":esc(a.name)}</b><span class="p">+${a.points}P</span><span class="d">${hid?"숨겨진 업적이에요. 달성하면 보여요.":esc(a.descr)}</span>${prog}</li>`}).join("")}</ul>`;
+  }catch(e){if(seq===RG.aseq)body.innerHTML='<p class="note">업적을 불러오지 못했어요. 잠시 후 다시 해 주세요.</p>'}
+}
 /* ---------- wiring ---------- */
+$("rgAchBtn").onclick=rgAchOpen;$("rgOverAch").onclick=rgAchOpen;
+$("rgAchClose").onclick=()=>{$("rgAch").hidden=true};
+$("rgAch").addEventListener("click",e=>{if(e.target.id==="rgAch")$("rgAch").hidden=true});
 $("rgStartBtn").onclick=()=>rgOpen(false);
 $("rgNewBtn").onclick=()=>{
   if(Date.now()-RG.newArm<4000){RG.newArm=0;rgOpen(true);return}
@@ -9920,23 +10301,24 @@ $("rgRTabs").addEventListener("change",e=>{if(e.target.name==="rgperiod")rgRanks
 $("rgQuit").onclick=rgClose;$("rgShipBack").onclick=rgClose;$("rgShopQuit").onclick=rgClose;$("rgOverLeave").onclick=rgClose;
 $("rgOverAgain").onclick=()=>rgOpen(true);
 $("rgOverSend").onclick=()=>{RG.rec="";rgSubmit();render()};
-$("rgShipList").addEventListener("click",e=>{const b=e.target.closest("[data-ship]");if(b&&RG.run&&rgChooseShip(RG.run,b.dataset.ship)){blip(620,1180,.09,.14);rgSave();render()}});
-$("rgSide").addEventListener("click",e=>{const b=e.target.closest("[data-rel],[data-die]");if(!b)return;const k=b.dataset.rel||("d"+b.dataset.die);RG.info=RG.info===k?null:k;blip(700,900,.05,.08);render()});
+$("rgShipList").addEventListener("click",e=>{const b=e.target.closest("[data-ship]");if(b&&RG.run&&rgChooseShip(RG.run,b.dataset.ship)){rgSfx("sail");rgSave();render()}});
+$("rgSide").addEventListener("click",e=>{const b=e.target.closest("[data-rel],[data-die]");if(!b)return;const k=b.dataset.rel||("d"+b.dataset.die);RG.info=RG.info===k?null:k;rgSfx("pick");render()});
 $("rgSnd").onclick=()=>{$("soundBtn").click();rgSndUI()};
+$("rgMus").onclick=()=>{rgMusicCycle();rgSndUI()};
 window.addEventListener("resize",()=>{if(RG.on)rgSea()});
 $("rgSheet").addEventListener("click",e=>{const b=e.target.closest("button[data-c]");if(b)rgDoPick(+b.dataset.c)});
-$("rgClearGo").onclick=()=>{if(RG.run&&rgEnterShop(RG.run)){RG.diePick=false;rgSave();render();try{$("rgShop").querySelector(".panel").scrollTop=0}catch(e){}}};
-$("rgShopGo").onclick=()=>{if(RG.run&&rgLeaveShop(RG.run)){RG.diePick=false;rgSave();render();try{window.scrollTo(0,0)}catch(e){}}};
+$("rgClearGo").onclick=()=>{if(RG.run&&rgEnterShop(RG.run)){RG.diePick=false;rgSave();render();try{$("rgShop").querySelector(".rg-dlg").scrollTop=0}catch(e){}}};
+$("rgShopGo").onclick=()=>{if(RG.run&&rgLeaveShop(RG.run)){rgSfx(RG.run.st&&RG.run.st.storm?"storm":"sail");RG.diePick=false;rgSave();render();try{window.scrollTo(0,0)}catch(e){}}};
 $("rgShopBody").addEventListener("click",e=>{
   const R=RG.run,b=e.target.closest("button");if(!R||!b)return;
   const k=b.dataset.buy;let ok=false;
   if(k==="rr")ok=rgReroll(R),RG.diePick=false;
   else if(k==="d"){RG.diePick=true;rgShopUI();return}
-  else if(k&&k[0]==="r")ok=rgBuyRelic(R,+k.slice(1));
+  else if(k&&k[0]==="r"){ok=rgBuyRelic(R,+k.slice(1));if(ok)R.hadRel=1}
   else if(k&&k[0]==="u")ok=rgBuyUp(R,+k.slice(1));
   else if(b.dataset.slot!==undefined){if(b.dataset.slot==="x"){RG.diePick=false;rgShopUI();return}ok=rgBuyDie(R,+b.dataset.slot);if(ok)RG.diePick=false}
   else if(b.dataset.sell)ok=rgSellRelic(R,b.dataset.sell);
-  if(ok){blip(880,1320,.08,.13,"triangle");rgSave();render()}
+  if(ok){rgSfx(k==="rr"?"reroll":k&&k[0]==="u"?"up":b.dataset.sell?"sell":b.dataset.slot!==undefined?"die":"buy");rgSave();render()}
 });
 document.addEventListener("keydown",e=>{
   if(!rgPlaying()||e.target.tagName==="INPUT"||e.target.tagName==="TEXTAREA"||!$("rgRanks").hidden)return;
@@ -9949,8 +10331,14 @@ document.addEventListener("keydown",e=>{
 const rgBaseRender=render;
 render=function(){
   if(RG.on&&!mode&&RG.run){rgRender();return}
-  if(RG.on){RG.on=false;rgSave()}
-  $("rogue").hidden=true;document.body.classList.remove("rgpx");rgBaseRender();rgHomeUI();
+  const was=RG.on;if(was){RG.on=false;rgSave()}
+  $("rogue").hidden=true;document.body.classList.remove("rgpx");if(was||RGM.timer)bgmRefresh();rgBaseRender();rgHomeUI();
+};
+// while the mode is open its own music plays and the site music waits; the site music setting is not changed
+const rgBaseBgm=bgmRefresh;
+bgmRefresh=function(){
+  if(RG.on){if(BG.timer)bgStop();rgMusicSync();rgSndUI();return}
+  if(RGM.timer)rgmStop();rgBaseBgm();
 };
 rgHomeUI();
 /*RG-JS-END*/
@@ -9967,6 +10355,10 @@ const OPS_Q=new URLSearchParams(location.search),OPS_TEST=/^zz/.test(OPS_Q.get("
 const opsOn=()=>!!ACC.sb&&(!OPS_TEST||OPS_Q.has("ops"));
 const opsGame=()=>OPS_TEST?"zztest":ACH_GAME;
 function opsVer(){try{return APP_VER}catch(e){return"unknown"}}
+// lounge "who is here" list: someone on a roguelike voyage is shown as such (the list is refreshed when the voyage starts or ends)
+function opsOnVoyage(){try{return typeof RG!=="undefined"&&!!RG.on}catch(e){return false}}
+try{if(window.__yd)window.__yd.lcInfo=()=>lcTrackInfo()}catch(e){}
+let opsRgWas=false;setInterval(()=>{const on=opsOnVoyage();if(on!==opsRgWas){opsRgWas=on;try{lcTrack()}catch(e){}}},700);
 function opsScreen(){try{if(typeof RG!=="undefined"&&RG.on)return"rogue"}catch(e){}return !mode||!G?"home":G.phase==="lobby"?"lobby":G.phase==="over"?"over":"game"}
 function opsBr(){
   const u=navigator.userAgent;let b="기타",m;
@@ -9985,7 +10377,7 @@ function optPaint(){
   document.documentElement.classList.toggle("fast",OPT.fast);
   $("optFast").checked=OPT.fast;$("optAsk").checked=OPT.ask;$("optVib").checked=OPT.vib;$("optBg").checked=OPT.bg;
 }
-function optOpen(){optPaint();$("opts").hidden=false}
+function optOpen(){optPaint();try{$("optErr").checked=store.get("yd-errok")==="on"}catch(e){}try{opsBlockList()}catch(e){}$("opts").hidden=false}
 {
   const card=ACH_GAME!=="yacht";
   $("optVibRow").hidden=!card||typeof navigator.vibrate!=="function";
@@ -10000,8 +10392,8 @@ function optOpen(){optPaint();$("opts").hidden=false}
   set("fast","yd-fast",$("optFast"));set("ask","yd-ask",$("optAsk"));set("vib","yd-vib",$("optVib"));
   set("bg","yd-bgmove",$("optBg"),()=>{try{stKick()}catch(e){}});
   $("optsClose").onclick=()=>{$("opts").hidden=true};$("opts").addEventListener("click",e=>{if(e.target.id==="opts")$("opts").hidden=true});
-  $("optOpn").onclick=()=>{$("opts").hidden=true;opnOpen()};
-  const home=$("home");if(home){const p=document.createElement("p");p.className="opsnote";p.textContent="오류가 나면 오류 정보를 익명으로 모아요(계정·별명·채팅은 모으지 않아요). 불편한 점은 위쪽 ⚙ 설정의 '의견 보내기'로 알려 주세요.";home.appendChild(p)}
+  $("optOpn").onclick=()=>opnOpen();
+  const home=$("home");if(home){const p=document.createElement("p");p.className="opsnote";p.textContent="오류 정보는 허락한 경우에만 익명으로 모아요(계정·별명·채팅은 모으지 않아요). 설정에서 언제든 바꿀 수 있어요. 불편한 점은 위쪽 ⚙ 설정의 '의견·버그 보내기'로 알려 주세요.";home.appendChild(p)}
   optPaint();
 }
 /* ----- background saver: the moving theme background stands still when switched off, on a low battery
@@ -10066,23 +10458,80 @@ document.addEventListener("pointerdown",e=>{try{
 /* ----- opinions ----- */
 function opnMeta(){return{p_game:opsGame(),p_screen:opsScreen(),p_ver:opsVer(),p_vw:innerWidth|0,p_vh:innerHeight|0,p_br:opsBr()}}
 const OPS_GN={yacht:"요트 다이스",onecard:"원카드",blackjack:"블랙잭",holdem:"텍사스 홀덤",zztest:"테스트"},OPS_SN={home:"첫 화면",lobby:"대기실",game:"게임 중",over:"결과 화면",rogue:"로그라이크"};
-function opnOpen(){
-  const m=opnMeta();$("opnMeta").textContent=`같이 보내는 정보: ${OPS_GN[m.p_game]||m.p_game} · ${OPS_SN[m.p_screen]||m.p_screen} · 버전 ${m.p_ver} · 화면 ${m.p_vw}×${m.p_vh} · ${m.p_br}`;
-  $("opnMsg").textContent="";$("opn").hidden=false;setTimeout(()=>$("opnBody").focus(),30);
+/* One way to send an opinion or a bug report, from any screen: the screen as it was when the button was pressed is attached
+   (it can be removed), photos can be added, and it goes to the operator only — or, if the box is ticked, to the public board. */
+const OPN={files:[],busy:false,last:0};
+// the page as it looks now, as a jpeg: the document is copied into an SVG image (styles are all inside the page; each canvas shows its picture as a background)
+async function opsShot(){
+  try{
+    const W=innerWidth,H=innerHeight,root=document.documentElement,doc=root.cloneNode(true);
+    const src=root.querySelectorAll("canvas"),dst=doc.querySelectorAll("canvas");
+    src.forEach((c,i)=>{const d=dst[i];if(!d)return;try{if(c.width&&c.height)d.setAttribute("style",(c.getAttribute("style")||"")+";background:url("+c.toDataURL("image/png")+") 0 0/100% 100% no-repeat")}catch(e){}});
+    doc.querySelectorAll("script,link,iframe,audio,video,noscript,object,embed").forEach(e=>e.remove());
+    doc.querySelectorAll("img").forEach(e=>{if(!/^data:/.test(e.getAttribute("src")||""))e.removeAttribute("src")});
+    const lv=root.querySelectorAll("input,textarea"),cv=doc.querySelectorAll("input,textarea");
+    lv.forEach((e,i)=>{const d=cv[i];if(!d)return;if(e.type==="password"){d.setAttribute("value","");return}if(e.tagName==="TEXTAREA")d.textContent=e.value;else if(e.type==="checkbox"||e.type==="radio"){if(e.checked)d.setAttribute("checked","");else d.removeAttribute("checked")}else d.setAttribute("value",e.value)});
+    const body=doc.querySelector("body");if(body&&scrollY)body.style.marginTop=(-scrollY)+"px";
+    const svg=document.createElementNS("http://www.w3.org/2000/svg","svg");svg.setAttribute("width",W);svg.setAttribute("height",H);
+    for(const a of root.attributes)if(a.name!=="xmlns")try{svg.setAttribute(a.name,a.value)}catch(e){}   // theme classes on the page root must also be on the picture's root
+    const fo=document.createElementNS("http://www.w3.org/2000/svg","foreignObject");fo.setAttribute("width","100%");fo.setAttribute("height","100%");fo.appendChild(doc);svg.appendChild(fo);
+    const url="data:image/svg+xml;charset=utf-8,"+encodeURIComponent(new XMLSerializer().serializeToString(svg));
+    const img=await new Promise((ok,no)=>{const i=new Image();i.onload=()=>ok(i);i.onerror=no;i.src=url;setTimeout(no,6000)});
+    const k=Math.min(2,Math.max(1,devicePixelRatio||1),1600/Math.max(W,H)),c=document.createElement("canvas");c.width=Math.round(W*k);c.height=Math.round(H*k);
+    const x=c.getContext("2d");x.fillStyle="#fff";x.fillRect(0,0,c.width,c.height);x.drawImage(img,0,0,c.width,c.height);
+    return await new Promise(r=>c.toBlob(b=>r(b&&b.size>3000?b:null),"image/jpeg",.8));
+  }catch(e){return null}
 }
-let opnBusy=false,opnLast=0;
+function opnThumbs(){
+  $("opnThumbs").innerHTML=OPN.files.map((f,i)=>`<div class="th${f.auto?" auto":""}"><img src="${f.url}" alt="${f.auto?"자동으로 담은 화면":"붙인 사진 "+(i+1)}">${f.auto?'<span class="cap">방금 화면</span>':""}<button type="button" data-rm="${i}" aria-label="빼기">×</button></div>`).join("");
+  $("opnFileBtn").style.display=OPN.files.length>=4?"none":"";
+  $("opnShotNote").textContent=OPN.files.some(f=>f.auto)?"화면에 보이던 별명·채팅도 그대로 담겨요. 빼려면 ×를 눌러요.":OPN.files.length?OPN.files.length+"/4장":"";
+}
+function opnClear(){for(const f of OPN.files)URL.revokeObjectURL(f.url);OPN.files=[];opnThumbs()}
+function opnPaint(){const pub=$("opnPub").checked;$("opnAnonRow").hidden=!(pub&&ACC.uid);const m=opnMeta();
+  $("opnMeta").textContent=`같이 보내는 정보: ${OPS_GN[m.p_game]||m.p_game} · ${OPS_SN[m.p_screen]||m.p_screen} · 버전 ${m.p_ver} · 화면 ${m.p_vw}×${m.p_vh} · ${m.p_br}`+(pub?" (게시판 글 끝에 붙어요)":"")}
+// shot: take a picture of the screen first (the dialogs that are open now are closed before it). pub: start with the public box ticked.
+async function opnOpen(o){
+  o=o||{};if(!$("opn").hidden)return;
+  $("opts").hidden=true;OPN.meta=opnMeta();opnClear();
+  if(o.shot!==false){await new Promise(r=>requestAnimationFrame(()=>requestAnimationFrame(r)));const b=await opsShot();if(b)OPN.files.push({blob:b,url:URL.createObjectURL(b),auto:true})}
+  $("opnPub").checked=!!o.pub;$("opnMsg").textContent="";opnThumbs();opnPaint();$("opn").hidden=false;setTimeout(()=>$("opnBody").focus(),30);
+}
+$("opnPub").onchange=opnPaint;
+$("opnThumbs").addEventListener("click",e=>{const b=e.target.closest("button[data-rm]");if(!b)return;const f=OPN.files.splice(+b.dataset.rm,1)[0];if(f)URL.revokeObjectURL(f.url);opnThumbs()});
+$("opnFile").addEventListener("change",async e=>{const list=[...e.target.files].filter(f=>/^image\//.test(f.type));e.target.value="";
+  for(const f of list){if(OPN.files.length>=4){toast("사진은 4장까지 붙일 수 있어요.");break}try{const blob=await shrinkImage(f);if(!blob)throw 0;OPN.files.push({blob,url:URL.createObjectURL(blob)})}catch(err){toast("이 사진은 열 수 없어요.")}}
+  opnThumbs()});
+$("opnBoard").onclick=()=>{$("opn").hidden=true;openBoard("feedback")};
+const opnName=()=>"u/"+Date.now().toString(36)+"-"+Array.from(crypto.getRandomValues(new Uint8Array(8)),b=>(b%36).toString(36)).join("")+".jpg";
 $("opnSend").onclick=async()=>{
-  if(opnBusy)return;const body=$("opnBody").value.trim();
+  if(OPN.busy)return;const body=$("opnBody").value.trim(),pub=$("opnPub").checked,m=OPN.meta||opnMeta();
   if(body.length<2){$("opnMsg").textContent="내용을 적어 주세요.";$("opnBody").focus();return}
   if(!opsOn()){$("opnMsg").textContent=ACC.sb?"테스트 화면에서는 보내지 않아요.":"서버에 아직 연결되지 않았어요. 잠시 뒤에 다시 눌러 주세요.";return}
-  if(Date.now()-opnLast<20000){$("opnMsg").textContent="방금 보냈어요. 잠시 뒤에 다시 보내 주세요.";return}
-  opnBusy=true;$("opnMsg").textContent="보내는 중…";
-  try{const {data,error}=await ACC.sb.rpc("opinion_put",Object.assign({p_body:body.slice(0,500)},opnMeta()));if(error)throw error;
-    if(data==="ok"){opnLast=Date.now();$("opnBody").value="";$("opn").hidden=true;toast("의견을 보냈어요. 고맙습니다!")}
-    else $("opnMsg").textContent=data==="busy"?"지금은 의견이 너무 많이 들어오고 있어요. 잠시 뒤에 다시 보내 주세요.":"보내지 못했어요. 내용을 확인해 주세요.";
+  if(Date.now()-OPN.last<20000){$("opnMsg").textContent="방금 보냈어요. 잠시 뒤에 다시 보내 주세요.";return}
+  if(pub&&!ACC.admin){const why=spamWhy(body);if(why){$("opnMsg").textContent=SPAM_MSG[why];return}}
+  OPN.busy=true;$("opnMsg").textContent=OPN.files.length?"사진 올리는 중…":"보내는 중…";
+  try{
+    if(pub){
+      const urls=[];for(const f of OPN.files){const name=opnName();const {error}=await ACC.sb.storage.from("feedback").upload(name,f.blob,{contentType:"image/jpeg",upsert:false});if(error)throw error;urls.push(ACC.sb.storage.from("feedback").getPublicUrl(name).data.publicUrl)}
+      const info=`\n\n(자동 정보: ${OPS_GN[m.p_game]||m.p_game} · ${OPS_SN[m.p_screen]||m.p_screen} · 버전 ${m.p_ver} · 화면 ${m.p_vw}×${m.p_vh} · ${m.p_br})`;
+      const row={board:"feedback",title:body.split("\n")[0].slice(0,40),body:(body+info).slice(0,2000)};if(ACC.uid&&!$("opnAnon").checked)row.author=ACC.uid;if(urls.length)row.images=urls;
+      const {error}=await ACC.sb.from("posts").insert(row);if(error)throw error;
+      OPN.last=Date.now();$("opnBody").value="";opnClear();$("opn").hidden=true;toast("피드백 게시판에 올렸어요. 고맙습니다!");
+    }else{
+      const paths=[];for(const f of OPN.files){const name=opnName();const {error}=await ACC.sb.storage.from("reports").upload(name,f.blob,{contentType:"image/jpeg",upsert:false});if(error)throw error;paths.push(name)}
+      $("opnMsg").textContent="보내는 중…";
+      const {data,error}=await ACC.sb.rpc("opinion_put2",Object.assign({p_body:body.slice(0,500),p_images:paths.length?paths:null},m));if(error)throw error;
+      if(data==="ok"){OPN.last=Date.now();$("opnBody").value="";opnClear();$("opn").hidden=true;toast("보냈어요. 고맙습니다!")}
+      else $("opnMsg").textContent=data==="busy"?"지금은 의견이 너무 많이 들어오고 있어요. 잠시 뒤에 다시 보내 주세요.":"보내지 못했어요. 내용을 확인해 주세요.";
+    }
   }catch(e){$("opnMsg").textContent="보내지 못했어요. 잠시 뒤에 다시 해 주세요."}
-  opnBusy=false;
+  OPN.busy=false;
 };
+// the two old ways in (home "피드백 남기기", the board's 글쓰기) now open this same form
+try{const fb=$("feedbackBtn");if(fb){fb.textContent="의견·버그 보내기";fb.onclick=()=>opnOpen()}}catch(e){}
+try{const bw=$("bWriteBtn"),old=bw.onclick;bw.onclick=e=>{if(BD.board==="feedback"){$("board").hidden=true;opnOpen({shot:false,pub:true})}else old.call(bw,e)}}catch(e){}
+try{if(window.__yd)window.__yd.shot=()=>opsShot()}catch(e){}
 $("opnClose").onclick=$("opnCancel").onclick=()=>{$("opn").hidden=true};
 $("opn").addEventListener("click",e=>{if(e.target.id==="opn")$("opn").hidden=true});
 
@@ -10105,7 +10554,8 @@ function opsErr(msg,src,stack){
     opsErrFlush();
   }catch(e){}
 }
-function opsErrFlush(){if(!ERR.q.length||!ACC.sb)return;if(!opsOn()){ERR.q.length=0;return}for(const r of ERR.q.splice(0))try{ACC.sb.rpc("err_put",r).then(()=>{},()=>{})}catch(e){}}
+function opsErrFlush(){if(!ERR.q.length||!ACC.sb)return;const okk=store.get("yd-errok");if(!opsOn()||okk==="off"){ERR.q.length=0;return}if(okk!=="on")return;   // not answered yet: the few waiting reports stay in this page until the person answers
+for(const r of ERR.q.splice(0))try{ACC.sb.rpc("err_put",r).then(()=>{},()=>{})}catch(e){}}
 window.addEventListener("error",e=>{if(e&&e.message)opsErr(e.message,(e.filename||"")+":"+(e.lineno||0)+":"+(e.colno||0),e.error&&e.error.stack)});
 // promises: only real program errors (TypeError and the like). A server's answer ("duplicate nickname …") is not sent.
 window.addEventListener("unhandledrejection",e=>{const r=e&&e.reason;if(r instanceof Error&&r.name!=="AbortError")opsErr(r.name+": "+r.message,"",r.stack)});
@@ -10149,18 +10599,21 @@ $("adminTabs").insertAdjacentHTML("beforeend",'<label><input type="radio" name="
 function opsAdmin(tab,body,live){
   if(!["errors","usage","opinions"].includes(tab))return false;
   body.innerHTML='<p class="note">불러오는 중…</p>';
-  ACC.sb.rpc(tab==="errors"?"admin_errors":tab==="usage"?"admin_usage":"admin_opinions",tab==="opinions"?{}:{days:14}).then(({data,error})=>{
-    if(!live())return;if(error)throw error;const list=data||[];
-    if(tab==="errors")body.innerHTML=list.length?`<p class="note" style="margin:0">최근 14일 · 같은 오류끼리 묶었어요. 계정·별명·채팅·IP는 모으지 않아요.</p><ul class="alist">${list.map(r=>`<li>
+  ACC.sb.rpc(tab==="errors"?"admin_errors2":tab==="usage"?"admin_usage":"admin_opinions2",tab==="opinions"?{}:{days:14}).then(({data,error})=>{
+    if(!live())return;if(error)throw error;const list=tab==="errors"?(data&&data.groups)||[]:data||[],envs=tab==="errors"?(data&&data.by_env)||[]:[];
+    const envLine=a=>(a||[]).map(x=>`<span class="envc">${esc(x.br||"모름")} · ${esc(x.size||"")} <b>${x.n}건</b>${x.devices>1?` (기기 ${x.devices}대)`:""}</span>`).join("");
+    if(tab==="errors")body.innerHTML=list.length?`<p class="note" style="margin:0">최근 14일 · 같은 오류끼리 묶었어요. 보내기를 허락한 사람의 것만 모여요. 계정·별명·채팅·IP는 모으지 않아요.</p>
+      <div class="envbox"><b>어떤 환경에서 오류가 많이 났나</b><div class="envs">${envs.map(x=>`<span class="envc">${esc(x.br||"모름")} · ${esc(x.size||"")} <b>${x.n}건</b> (기기 ${x.devices}대, 오류 ${x.kinds}종류)</span>`).join("")}</div></div><ul class="alist">${list.map(r=>`<li>
       <div class="ah"><b>${esc(r.msg)}</b><span class="warnc">${r.n}번 · 기기 ${r.devices}대</span><span class="d">${fmtDate(r.last_at)}</span></div>
       <div>${esc(OPS_GN[r.game]||r.game)} · ${esc(OPS_SN[r.screen]||r.screen||"")} · 버전 ${esc(r.ver||"")} · 화면 ${r.vw||"?"}×${r.vh||"?"} · ${esc(r.br||"")}</div>
+      <div class="envs">${envLine(r.envs)}</div>${(r.vers||[]).length>1?`<div class="note">난 버전: ${r.vers.map(esc).join(", ")}</div>`:""}${(r.envs||[]).length===1&&r.n>=3?`<div class="note"><b>이 환경에서만 났어요.</b></div>`:""}
       ${r.src?`<div class="note">${esc(r.src)}</div>`:""}${r.stack?`<details><summary>호출 위치</summary><pre class="stk">${esc(r.stack)}</pre></details>`:""}</li>`).join("")}</ul>`:'<p class="note">최근 14일 동안 모인 오류가 없어요.</p>';
     else if(tab==="usage"){
       const days=[...new Set(list.map(r=>r.day))].sort().reverse(),gs=["yacht","onecard","blackjack","holdem"],at=(d,g,k)=>{const r=list.find(x=>x.day===d&&x.game===g&&x.kind===k);return r?r.n:0};
       body.innerHTML=days.length?`<p class="note" style="margin:0">날짜별 합계 숫자만 있어요(누가 했는지는 남기지 않아요). 칸마다 방문 / 시작한 판 / 끝낸 판.</p><div class="uwrap"><table class="utab"><thead><tr><th>날짜</th>${gs.map(g=>`<th>${OPS_GN[g]}</th>`).join("")}<th>합계</th></tr></thead><tbody>${days.map(d=>`<tr><td>${esc(String(d).slice(5))}</td>${gs.map(g=>`<td>${at(d,g,"visit")} / ${at(d,g,"start")} / ${at(d,g,"finish")}</td>`).join("")}<td><b>${["visit","start","finish"].map(k=>gs.reduce((s,g)=>s+at(d,g,k),0)).join(" / ")}</b></td></tr>`).join("")}</tbody></table></div>`:'<p class="note">아직 모인 숫자가 없어요.</p>';
     }else body.innerHTML=list.length?`<ul class="alist">${list.map(r=>`<li class="${r.done?"done":""}">
       <div class="ah"><b>${esc(OPS_GN[r.game]||r.game)} · ${esc(OPS_SN[r.screen]||r.screen)}</b><span class="d">${fmtDate(r.at)}${r.done?" · 읽음":""}</span></div>
-      <div style="white-space:pre-wrap">${esc(r.body)}</div><div class="note">버전 ${esc(r.ver)} · 화면 ${r.vw||"?"}×${r.vh||"?"} · ${esc(r.br||"")}</div>
+      <div style="white-space:pre-wrap">${esc(r.body)}</div><div class="note">버전 ${esc(r.ver)} · 화면 ${r.vw||"?"}×${r.vh||"?"} · ${esc(r.br||"")}</div>${Array.isArray(r.images)&&r.images.length?`<div class="opimgs" data-opimgs="${esc(r.images.join(","))}"></div>`:""}
       ${r.done?"":`<div class="acts"><button class="btn ghost small" type="button" data-opdone="${r.id}">읽음 표시</button></div>`}</li>`).join("")}</ul>`:'<p class="note">아직 들어온 의견이 없어요.</p>';
   }).catch(()=>{if(live())body.innerHTML='<p class="note">불러오지 못했어요. 관리자 계정으로 로그인했는지 확인해 주세요.</p>'});
   return true;
@@ -10202,7 +10655,7 @@ function opsChatSubmit(){
 // a new lounge line: float it above the bar while the bar is set to the lounge
 function opsLcIn(r){
   try{
-    if($("chatBar").hidden||!opsChatLounge()||!r)return;
+    if($("chatBar").hidden||!opsChatLounge()||!r||opsBlocked(r.user_id))return;
     const d=document.createElement("div");d.className="cbub lg"+(r.user_id===ACC.uid?" mine":"");
     const b=document.createElement("b");b.textContent=maskBad(r.name||"손님");d.appendChild(b);d.insertAdjacentHTML("beforeend",msgHTML(maskBad(r.body)));
     const feed=$("chatFeed");feed.appendChild(d);while(feed.children.length>6)feed.firstChild.remove();
@@ -10213,17 +10666,222 @@ function opsLcIn(r){
 }
 function opsLcHist(){
   const ul=$("chatHistList");$("chatHistTitle").textContent="라운지 채팅 내역";
-  ul.innerHTML=LC.msgs.length?LC.msgs.map(m=>{const d=new Date(m.created_at);return`<li class="${m.user_id===ACC.uid?"mine":""}"><div class="meta"><b>${esc(maskBad(m.name||"손님"))}</b><span>${p2(d.getHours())}:${p2(d.getMinutes())}</span></div><div class="txt">${msgHTML(maskBad(m.body))}</div></li>`}).join(""):'<li class="empty">아직 대화가 없어요.</li>';
+  const ms=LC.msgs.filter(m=>!opsBlocked(m.user_id));ul.innerHTML=ms.length?ms.map(m=>{const d=new Date(m.created_at);return`<li class="${m.user_id===ACC.uid?"mine":""}"><div class="meta"><b>${esc(maskBad(m.name||"손님"))}</b><span>${p2(d.getHours())}:${p2(d.getMinutes())}</span></div><div class="txt">${msgHTML(maskBad(m.body))}</div></li>`}).join(""):'<li class="empty">아직 대화가 없어요.</li>';
   ul.scrollTop=ul.scrollHeight;
 }
+
+
+/* ===== second bundle ===== */
+/* ----- cards large: tap cards on the table to see them big (hold'em: the board and my two cards with my hand name;
+   blackjack: a seat or the dealer; one card: the card on top of the pile). Tap anywhere to close. Display only. ----- */
+document.addEventListener("click",e=>{
+  const z=$("zoom");if(!z)return;
+  if(!z.hidden){z.hidden=true;e.stopPropagation();return}
+  const t=e.target;if(!t||!t.closest||t.closest("button,a,input,select"))return;
+  const box=t.closest(".scards,.board,.dcards,#discPile");if(!box)return;
+  const face=el=>[...el.querySelectorAll(".card:not(.back):not(.slot)")],copy=(to,list)=>{to.textContent="";for(const c of list){const n=c.cloneNode(true);n.classList.remove("top","under","drop","deal","win","lose");n.removeAttribute("id");n.style.removeProperty("--rot");to.appendChild(n)}};
+  let a=[],b=[],cap="";
+  if(ACH_GAME==="holdem"&&(box.id==="boardCards"||box.id==="myCards")){a=$("boardCards")?face($("boardCards")):[];b=$("myCards")?face($("myCards")):[];cap=($("myHandName")||{}).textContent||""}
+  else if(box.id==="discPile"){const top=box.querySelector(".card.top:not(.back)");a=top?[top]:[]}
+  else a=face(box);
+  if(!a.length&&!b.length)return;
+  copy($("zoomA"),a);copy($("zoomB"),b);$("zoomA").classList.toggle("many",a.length>3);$("zoomB").hidden=!b.length;$("zoomCap").textContent=cap;z.hidden=false;
+},true);
+
+/* ----- chat: my own hide list (kept in this browser only; the other person is not told) and a flood limit on what I receive.
+   A hidden person's room chat and lounge chat are not shown and not read aloud on my screen. ----- */
+const BLK={list:(()=>{try{const a=JSON.parse(store.get("yd-block")||"[]");return Array.isArray(a)?a.filter(x=>x&&typeof x.k==="string").slice(-100):[]}catch(e){return[]}})(),fl:{},flT:0};
+function opsBlocked(uid,cid){if(!BLK.list.length)return false;return BLK.list.some(x=>(uid&&x.k==="u:"+uid)||(cid&&x.k==="c:"+cid))}
+function opsBlockRefresh(){try{peopleShown="";peopleUI()}catch(e){}try{lcRender()}catch(e){}try{if(!$("chatHist").hidden)chatRenderHist()}catch(e){}try{opsBlockList()}catch(e){}}
+function opsBlockSet(uid,cid,name,on){
+  const keys=[uid?"u:"+uid:"",cid?"c:"+cid:""].filter(Boolean);if(!keys.length)return;
+  BLK.list=BLK.list.filter(x=>!keys.includes(x.k));
+  if(on){BLK.list.push({k:keys[0],n:String(name||"손님").slice(0,20)});if(BLK.list.length>100)BLK.list.shift()}
+  store.set("yd-block",JSON.stringify(BLK.list));opsBlockRefresh();
+  toast(on?`${String(name||"손님").slice(0,12)}님의 채팅을 내 화면에서 가렸어요. 설정에서 풀 수 있어요.`:"가리기를 풀었어요.");
+}
+function opsBlockBtn(body,uid,name){try{const b=document.createElement("button");b.className="btn ghost small";b.type="button";b.style.alignSelf="flex-start";
+  const paint=()=>{b.textContent=opsBlocked(uid)?"채팅 가리기 풀기":"이 사람 채팅 가리기"};paint();b.onclick=()=>{opsBlockSet(uid,null,name,!opsBlocked(uid));paint()};body.appendChild(b)}catch(e){}}
+// room chat I receive: more than 5 lines from one person within 10 seconds are not shown (the lounge has its own limit on the server)
+function opsChatDrop(cid,m){
+  try{
+    if(opsBlocked(uidOf(cid),cid))return true;
+    if(!chat.ready)return false;
+    const now=Date.now(),a=BLK.fl[cid]=(BLK.fl[cid]||[]).filter(t=>now-t<10000);a.push(now);
+    if(a.length>5){if(now-BLK.flT>15000){BLK.flT=now;toast("채팅이 너무 빨리 올라와서 일부를 가렸어요.")}return true}
+  }catch(e){}
+  return false;
+}
+function opsBlockList(){const ul=$("optBlk");if(!ul)return;$("optBlkBox").hidden=!BLK.list.length;
+  ul.innerHTML=BLK.list.map((x,i)=>`<li><span>${esc(x.n)}</span><button class="btn ghost small" type="button" data-unblk="${i}">풀기</button></li>`).join("");
+  ul.querySelectorAll("[data-unblk]").forEach(b=>b.onclick=()=>{const x=BLK.list[+b.dataset.unblk];if(x){BLK.list=BLK.list.filter(y=>y!==x);store.set("yd-block",JSON.stringify(BLK.list));opsBlockRefresh();toast("가리기를 풀었어요.")}})}
+
+/* ----- follow a friend: my lounge presence carries my room code only while I am in a PUBLIC room without a password
+   (such rooms are already in the public room list). The friends panel then shows "같이 하기". ----- */
+function opsRoomCode(){try{return mode==="online"&&G&&G.pub&&!G.lock&&/^[A-Z0-9]{4}$/.test(code||"")?code:""}catch(e){return""}}
+const OPS_DIR={yacht:"yacht-dice",onecard:"onecard",blackjack:"blackjack",holdem:"holdem"};
+function opsFollow(uid){
+  try{
+    const s=frStatus(uid);if(!s.rc){toast("친구가 지금은 들어갈 수 있는 공개 방에 없어요.");frRender();return}
+    if(mode){toast("지금 있는 방에서 나간 뒤에 눌러 주세요.");return}
+    if(s.g===ACH_GAME){frClose();enterTable(s.rc,false);return}
+    if(!OPS_DIR[s.g])return;
+    if(!/\/$/.test(location.pathname)){toast(`친구는 ${GAME_NAME[s.g]||"다른 게임"}에 있어요. 그 게임으로 가서 코드 ${s.rc}로 들어가 주세요.`);return}   // (a local test file: no sibling game folders)
+    location.href="../"+OPS_DIR[s.g]+"/?fj=1#"+s.rc;
+  }catch(e){}
+}
+// arriving from "같이 하기" on another game's page: go straight in (a nickname is still needed; without one the code is already filled in)
+function opsFollowArrive(h){
+  try{
+    const q=new URLSearchParams(location.search);if(!q.has("fj"))return;
+    q.delete("fj");const rest=q.toString();history.replaceState(null,"",location.pathname+(rest?"?"+rest:"")+"#"+h);
+    setTimeout(()=>{try{if(!mode)enterTable(h,false)}catch(e){}},1500);
+  }catch(e){}
+}
+// my room code in presence follows the room I am in (joined, left, made public/private)
+let opsRcWas="";setInterval(()=>{const rc=opsRoomCode();if(rc!==opsRcWas){opsRcWas=rc;try{lcTrack()}catch(e){}}},1000);
+try{if(window.__yd)window.__yd.ops={get FR(){return FR},frRender:()=>frRender(),frOpen:()=>frOpen(),get BLK(){return BLK},get chat(){return chat},enter:(c)=>enterTable(c,false),myLook:()=>lookOfUid(ACC.uid)}}catch(e){}
+
+/* ----- shop: try an item on for one game. Only my own screen changes: other players' pages read what I really wear
+   from the server, so nothing is sent and nothing is saved. It ends when that game is over, or when I press 그만. ----- */
+const TRY={it:null,st:""};const TRY_KINDS=["dice","felt","nick","title","cback","cface"];
+function opsTryLook(uid,lk){try{if(TRY.it&&uid&&uid===ACC.uid)return Object.assign({},lk||{},{[TRY.it.kind]:TRY.it.data||{}})}catch(e){}return lk}
+function opsTryBtn(it,own){if(!ACC.uid||own||!TRY_KINDS.includes(it.kind))return"";const on=TRY.it&&TRY.it.id===it.id;return`<button class="btn ghost small trybtn${on?" on":""}" type="button" data-try="${esc(it.id)}">${on?"입어 보는 중 · 그만":"한 판 입어 보기"}</button>`}
+function opsTryRepaint(){try{renderShop()}catch(e){}try{peopleShown=""}catch(e){}try{render()}catch(e){}}
+function opsTrySet(it){TRY.it=it;TRY.st=it?(G&&G.phase==="play"?"play":"wait"):"";opsTryRepaint();const c=$("tryChip");if(c){c.hidden=!it;if(it)c.firstChild.textContent="입어 보는 중: "+it.name+" "}}
+$("shopBody").addEventListener("click",e=>{const b=e.target.closest&&e.target.closest("[data-try]");if(!b)return;
+  const it=(SHOP.items||[]).find(x=>x.id===b.dataset.try);if(!it)return;
+  if(TRY.it&&TRY.it.id===it.id){opsTrySet(null);toast("입어 보기를 그만뒀어요.");return}
+  opsTrySet(it);toast(`'${it.name}'을(를) 한 판 동안 입어 봐요. 내 화면에서만 보이고, 다른 사람에게는 원래 모습으로 보여요.`)});
+{const c=document.createElement("div");c.id="tryChip";c.hidden=true;c.innerHTML='<span></span><button type="button" class="btn ghost small">그만</button>';c.insertBefore(document.createTextNode(""),c.firstChild);document.body.appendChild(c);
+ c.querySelector("button").onclick=()=>{opsTrySet(null);toast("입어 보기를 그만뒀어요.")}}
+setInterval(()=>{try{
+  if(!TRY.it)return;
+  if(SHOP.owned&&SHOP.owned.has(TRY.it.id)){opsTrySet(null);return}   // bought it meanwhile
+  const ph=mode&&G?G.phase:"";
+  if(TRY.st==="wait"&&ph==="play")TRY.st="play";
+  else if(TRY.st==="play"&&ph==="over")TRY.st="over";
+  else if(TRY.st==="over"&&ph!=="over"){opsTrySet(null);toast("입어 보기가 끝났어요. 마음에 들면 상점에서 살 수 있어요.")}
+}catch(e){}},500);
+
+/* ----- ranking board split: by game (any of the four, from any page) and "friends only". The period tabs were already there.
+   My own game with everyone keeps the old query (yacht, one card); every other choice asks rank_board. ----- */
+const RK={g:ACH_GAME,fr:false};
+const opsRankKey=()=>RK.g+"|"+RK.fr;
+function opsRankQ(p){
+  try{
+    if(RK.fr&&!ACC.uid)RK.fr=false;
+    if(RK.g===ACH_GAME&&!RK.fr&&(ACH_GAME==="yacht"||ACH_GAME==="onecard"))return null;
+    const k=opsRankKey();
+    return{k,q:Promise.resolve(ACC.sb.rpc("rank_board",{p_game:RK.g,p_period:p,p_friends:RK.fr})).then(r=>{if(r&&Array.isArray(r.data))for(const x of r.data)x.total_wins=winsOf(x.user_id);return r})};
+  }catch(e){return null}
+}
+function opsRankPaint(){const fr=$("rFriends");if(!fr)return;fr.checked=RK.fr&&!!ACC.uid;fr.disabled=!ACC.uid;$("rFrNote").textContent=ACC.uid?"":"로그인하면 친구끼리 순위를 볼 수 있어요.";document.querySelectorAll("#rGame input").forEach(i=>i.checked=i.value===RK.g)}
+{const w=$("rWins"),tabs=$("rTabs");
+ if(w&&tabs){const d=document.createElement("div");d.className="rsplit";
+  d.innerHTML='<div class="vstyles" id="rGame">'+["yacht","onecard","blackjack","holdem"].map(g=>`<label><input type="radio" name="rgame" value="${g}"><span>${OPS_GN[g]}</span></label>`).join("")+'</div><label class="rfr"><input type="checkbox" id="rFriends"> 친구끼리만 보기</label><span class="note" id="rFrNote"></span>';
+  w.insertBefore(d,tabs);
+  d.addEventListener("change",e=>{if(e.target.name==="rgame")RK.g=e.target.value;else if(e.target.id==="rFriends")RK.fr=e.target.checked;else return;opsRankPaint();try{loadRanks(rPeriod)}catch(x){}});
+  opsRankPaint();new MutationObserver(()=>{if(!$("ranks").hidden)opsRankPaint()}).observe($("ranks"),{attributes:true,attributeFilter:["hidden"]})}}
+
+/* ----- result screen: highlights of the game, the points this game gave me, and the play-again button made the biggest.
+   Reads what the game already has (final list, score sheets, round history); nothing about scoring changes. ----- */
+const OVR={gid:"",p0:null,pg:"",t:[]};
+const OC_FEAT={oc_joker_end:"조커로 마지막 카드를 냈어요",oc_clean:"한 장도 뽑지 않고 끝냈어요",oc_quick:"다섯 차례 안에 끝냈어요",oc_comeback18:"카드를 18장 넘게 들었다가 다 냈어요",oc_comeback:"카드를 15장 넘게 들었다가 다 냈어요",oc_catch:"라스트 카드를 안 외친 사람을 잡았어요",oc_bomb15:"공격으로 15장 넘게 먹였어요",oc_attack10:"공격으로 10장 넘게 먹였어요",oc_finisher:"공격으로 상대를 파산시켰어요",oc_block:"3으로 공격을 막았어요",oc_counter3:"공격을 세 번 받아쳤어요",oc_seven5:"7을 다섯 번 냈어요",oc_king3:"K를 세 번 연달아 냈어요"};
+function opsHighlights(){
+  const out=[],f=(G&&G.final)||[],nm=c=>{const p=f.find(x=>x.cid===c)||(G.players||[]).find(x=>x.cid===c);return p&&p.name?p.name:"?"};
+  try{
+    if(ACH_GAME==="yacht"){
+      const rows=f.filter(x=>!x.away).map(x=>({x,sc:(boardOf(x.cid)||{}).scores||[]}));let big=null;
+      for(const r of rows){if(r.sc[11]===50)out.push(`${r.x.name}님이 요트(같은 눈 5개)를 했어요! +50`);r.sc.forEach((v,i)=>{if(i!==11&&v!=null&&(!big||v>big.v))big={v,i,n:r.x.name}})}
+      for(const r of rows)if(totals(r.sc).bonus>0)out.push(`${r.x.name}님이 상단 보너스 +35를 받았어요`);
+      if(big&&big.v>0)out.push(`가장 큰 한 칸: ${big.n}님 ${CATS[big.i][0]} ${big.v}점`);
+      const t=rows.map(r=>r.x.t).sort((a,b)=>b-a);if(t.length>1)out.push(t[0]===t[1]?"1등과 2등이 같은 점수예요":`1등과 2등 차이는 ${t[0]-t[1]}점`);
+    }else if(ACH_GAME==="onecard"){
+      for(const p of f){const fs=(p.feats||[]).filter(k=>OC_FEAT[k]&&!(k==="oc_comeback"&&p.feats.includes("oc_comeback18"))&&!(k==="oc_attack10"&&p.feats.includes("oc_bomb15")));for(const k of fs.slice(0,2))out.push(`${p.name}님이 ${OC_FEAT[k]}`)}
+      const most=f.filter(p=>p.rank!==1&&!p.bust).sort((a,b)=>b.cards-a.cards)[0];if(most&&most.cards>=8)out.push(`${most.name}님은 카드 ${most.cards}장을 들고 끝났어요`);
+      const b=f.filter(p=>p.bust);if(b.length)out.push(`${b.map(p=>p.name).join(", ")}님이 파산했어요`);
+    }else{
+      const h=(G.st&&G.st.hist)||[],unit=ACH_GAME==="holdem"?"판":"라운드";let up=null,dn=null;
+      h.forEach((r,i)=>{for(const c in r.d){const v=r.d[c];if(typeof v!=="number")continue;if(v>0&&(!up||v>up.v))up={v,c,i};if(v<0&&(!dn||v<dn.v))dn={v,c,i}}});
+      if(up)out.push(`가장 크게 딴 ${unit}: ${nm(up.c)}님 ${up.i+1}번째 ${unit} +${up.v}칩`);
+      if(dn)out.push(`가장 크게 잃은 ${unit}: ${nm(dn.c)}님 ${dn.i+1}번째 ${unit} ${dn.v}칩`);
+      const s=f.slice().sort((a,b)=>a.rank-b.rank);if(s.length>1&&s[0].chips!=null)out.push(s[0].chips===s[1].chips?"1등과 2등의 칩이 같아요":`1등과 2등 차이는 ${s[0].chips-s[1].chips}칩`);
+    }
+  }catch(e){}
+  return out.slice(0,5);
+}
+function opsPts(){try{if(!ACC.sb||!ACC.uid)return Promise.resolve(null);return Promise.resolve(ACC.sb.rpc("my_points")).then(r=>r&&!r.error&&r.data&&typeof r.data.balance==="number"?r.data.balance:null,()=>null)}catch(e){return Promise.resolve(null)}}
+function opsGainPaint(gid,n,bal){const g=$("overGain");if(!g||OVR.gid!==gid)return;
+  if(!ACC.uid){g.hidden=mode!=="online";g.className="overgain guest";g.textContent="로그인하면 판마다 기록과 포인트가 쌓여요.";return}
+  if(n>0){g.hidden=false;g.className="overgain got";g.innerHTML=`<b>+${n}P</b><span>이번 판으로 받은 포인트 · 지금 ${bal}P</span>`}else g.hidden=true}
+setInterval(()=>{try{
+  const ph=mode&&G?G.phase:"",gid=G&&G.gid||"";
+  if(ph==="play"&&OVR.pg!==gid){OVR.pg=gid;OVR.p0=null;opsPts().then(v=>{if(OVR.pg===gid)OVR.p0=v})}   // my points when the game began
+  const ov=$("over");if(!ov||ov.hidden||ph!=="over"){return}
+  if(OVR.gid===gid)return;OVR.gid=gid;for(const t of OVR.t)clearTimeout(t);OVR.t=[];
+  let hi=$("overHi");if(!hi){hi=document.createElement("div");hi.id="overHi";$("rank").insertAdjacentElement("afterend",hi);const g=document.createElement("p");g.id="overGain";g.hidden=true;hi.insertAdjacentElement("afterend",g)}
+  const hs=opsHighlights();hi.hidden=!hs.length;hi.innerHTML=hs.length?`<h3>이번 판 명장면</h3><ul>${hs.map(t=>`<li>${esc(t)}</li>`).join("")}</ul>`:"";
+  opsGainPaint(gid,0,0);
+  const p0=OVR.p0,ask=()=>opsPts().then(v=>{if(v!==null&&p0!==null&&v>p0)opsGainPaint(gid,v-p0,v)});
+  if(ACC.uid&&OVR.pg===gid)OVR.t=[setTimeout(ask,3500),setTimeout(ask,9000),setTimeout(ask,20000)];
+}catch(e){}},400);
+
+/* ----- first screen: one big "바로 하기" under the nickname. It joins a public room that is waiting for players; if there is
+   none it makes a public room, adds one bot (none in blackjack) and starts. On phones the make-a-room and enter-a-code
+   panels fold behind one button (open when an invite code is in the address, or once opened). ----- */
+const OQ={busy:false};
+function opsQuick(){
+  try{
+    if(mode||OQ.busy)return;OQ.busy=true;const done=()=>{OQ.busy=false};setTimeout(done,15000);
+    const rooms=(Dir.rooms||[]).filter(r=>r&&r.pub&&r.code&&!r.lock&&r.phase==="lobby"&&r.count<MAXP).sort((a,b)=>b.count-a.count);
+    if(rooms.length){Promise.resolve(enterTable(rooms[0].code,false)).then(r=>{done();if(r==="ok")toast("기다리는 방에 들어갔어요. '준비'를 눌러 주세요.")},done);return}
+    const pub=document.querySelector('input[name="vis"][value="pub"]');if(pub)pub.checked=true;try{paintVis()}catch(e){}if($("roomPw"))$("roomPw").value="";
+    const want=ACH_GAME==="blackjack"?0:1;
+    Promise.resolve(enterTable(newCode(),true)).then(r=>{
+      if(r!=="ok"){done();return}
+      let n=0;const t=setInterval(()=>{try{
+        n++;if(n>50||!G||mode!=="online"||G.phase!=="lobby"||!isOwner()){clearInterval(t);done();return}
+        if(G.players.filter(p=>p.bot).length<want){if(n%4===1)addBot();return}
+        const sb=$("startBtn");if(sb&&!sb.disabled&&!sb.hidden){clearInterval(t);done();sb.click();toast(want?"봇과 바로 시작했어요. 친구는 방 코드로 들어올 수 있어요.":"바로 시작했어요. 친구는 방 코드로 들어올 수 있어요.")}
+      }catch(e){clearInterval(t);done()}},300);
+    },done);
+  }catch(e){OQ.busy=false}
+}
+{const card=document.querySelector("#home .me-card"),nick=$("nick"),grid=document.querySelector("#home .home-grid");
+ if(card&&nick&&grid){
+  const b=document.createElement("button");b.id="quickBtn";b.type="button";b.className="btn quick";b.textContent="바로 하기";b.onclick=opsQuick;
+  const n=document.createElement("p");n.className="note quicknote";n.textContent=ACH_GAME==="blackjack"?"기다리는 방이 있으면 들어가고, 없으면 바로 시작해요.":"기다리는 방이 있으면 들어가고, 없으면 봇과 바로 시작해요.";
+  nick.insertAdjacentElement("afterend",b);b.insertAdjacentElement("afterend",n);
+  const m=document.createElement("button");m.id="homeMore";m.type="button";m.className="btn ghost small";card.appendChild(m);
+  const paint=()=>{const less=grid.classList.contains("less");m.textContent=less?"방 직접 만들기 · 코드로 입장 ▾":"방 만들기 · 코드 입장 접기 ▴";m.setAttribute("aria-expanded",String(!less))};
+  const inv=/^#[A-Za-z0-9]{4}$/.test(location.hash||"");
+  grid.classList.toggle("less",!(inv||OPS_Q.has("debug")||store.get("yd-homemore")==="1"));paint();
+  m.onclick=()=>{const less=!grid.classList.contains("less");grid.classList.toggle("less",less);store.set("yd-homemore",less?"":"1");paint()};
+ }}
+
+// admin: pictures attached to a report live in a private store; they are shown through short-lived links only an admin can get
+try{new MutationObserver(()=>{for(const d of $("adminBody").querySelectorAll("[data-opimgs]")){const list=d.dataset.opimgs.split(",").filter(x=>/^u\/[a-z0-9-]{8,40}\.jpg$/.test(x));d.removeAttribute("data-opimgs");
+  if(!list.length||!ACC.sb)continue;ACC.sb.storage.from("reports").createSignedUrls(list,3600).then(r=>{for(const x of (r&&r.data)||[])if(x&&x.signedUrl){const a=document.createElement("a");a.href=x.signedUrl;a.target="_blank";a.rel="noopener";const im=document.createElement("img");im.src=x.signedUrl;im.alt="첨부 사진";a.appendChild(im);d.appendChild(a)}},()=>{})}}).observe($("adminBody"),{childList:true,subtree:true})}catch(e){}
+
+/* ----- asking first: error reports are sent only after the person says yes (asked once on the first screen; the setting can be changed any time).
+   Usage counts are date totals with nothing about the device, and opinions are sent by hand, so they are not part of this question. ----- */
+function opsErrOk(on){store.set("yd-errok",on?"on":"off");const a=$("errAsk");if(a)a.remove();try{$("optErr").checked=on}catch(e){}if(!on)ERR.q.length=0;toast(on?"고마워요! 오류가 나면 익명으로 보낼게요.":"오류 정보를 보내지 않아요. 설정에서 바꿀 수 있어요.")}
+try{$("optErr").addEventListener("change",e=>opsErrOk(e.target.checked))}catch(e){}
+{const grid=document.querySelector("#home .home-grid");
+ if(grid&&!store.get("yd-errok")){const d=document.createElement("div");d.id="errAsk";d.className="panel errask";d.setAttribute("role","region");d.setAttribute("aria-label","오류 정보 보내기 묻기");
+  d.innerHTML='<p><b>오류가 나면 오류 정보를 익명으로 보내도 될까요?</b></p><div class="row"><button class="btn small" type="button" data-ok="1">보낼게요</button><button class="btn ghost small" type="button" data-ok="0">안 보낼게요</button></div><details><summary>무엇을 보내나요?</summary><p>보내는 것: 오류 내용과 위치, 버전, 화면 크기, 브라우저 종류, 어느 게임·화면인지, 기기마다 아무렇게나 만든 번호.<br><b>계정·별명·채팅·IP는 보내지 않아요.</b> 문제를 찾아 고치는 데만 써요. 설정에서 언제든 바꿀 수 있어요.</p></details>';
+  d.addEventListener("click",e=>{const b=e.target.closest("[data-ok]");if(b)opsErrOk(b.dataset.ok==="1")});grid.insertAdjacentElement("beforebegin",d)}}
+
+try{if(window.__yd)window.__yd.opsAdmin=(t,b,l)=>opsAdmin(t,b,l)}catch(e){}
 /*OPS-JS-END*/
 const h=(location.hash||"").replace("#","").toUpperCase();
-if(/^[A-Z0-9]{4}$/.test(h)){$("joinCode").value=h;$("homeMsg").textContent="초대받은 테이블 코드("+h+")가 입력됐어요. 닉네임을 적고 입장을 눌러 주세요.";if(!myName)setTimeout(()=>$("nick").focus(),0)}
+if(/^[A-Z0-9]{4}$/.test(h)){$("joinCode").value=h;$("homeMsg").textContent="초대받은 테이블 코드("+h+")가 입력됐어요. 닉네임을 적고 입장을 눌러 주세요.";if(!myName)setTimeout(()=>$("nick").focus(),0);opsFollowArrive(h)}
 $("netErr").hidden=netReady();
 renderRooms();dirStart();
 // New-version notice: every few minutes, compare our version with the one now on the site.
 // (Reloading mid-game is safe: the page rejoins the table and keeps the scores.)
-const APP_VER="2026-12-03l";
+const APP_VER="2026-12-03m";
 // version.txt (a few bytes, written on every deploy) instead of downloading the whole page
 function checkVersion(){
   if(!/^https?:$/.test(location.protocol)||document.hidden)return;
