@@ -126,7 +126,10 @@ function unlock(){
   if(!S.ctx){
     try{
       const AC=window.AudioContext||window.webkitAudioContext;S.ctx=new AC();
-      S.master=S.ctx.createGain();S.master.gain.value=.9*S.vol;S.master.connect(S.ctx.destination);
+      S.master=S.ctx.createGain();S.master.gain.value=.9*S.vol;
+      // a leveller after the volume. Here it is set to do nothing (ratio 1); 요트 로그라이크 turns it on while a run is open (rgLimit), because there
+      // several sounds often land on the same instant and came out 3-4 times louder than one sound.
+      try{const l=S.ctx.createDynamicsCompressor(),pg=S.ctx.createGain();l.threshold.value=0;l.knee.value=0;l.ratio.value=1;pg.gain.value=1;S.master.connect(l);l.connect(pg);pg.connect(S.ctx.destination);S.lim=l;S.limG=pg}catch(e){S.lim=S.limG=null;S.master.connect(S.ctx.destination)}
       const len=S.ctx.sampleRate*.6,b=S.ctx.createBuffer(1,len,S.ctx.sampleRate),d=b.getChannelData(0);
       for(let i=0;i<len;i++)d[i]=Math.random()*2-1;S.noise=b;
       // the browser starts and pauses the audio on its own schedule: follow it at once (button label, music)
@@ -1826,6 +1829,7 @@ function syncTray(v,b,act,away){
   if(d3on())placeCup(v);else if(v.tray.classList.contains("c3")){v.tray.classList.remove("c3");v.cup.style.cssText="";if(v.felt){v.felt.remove();v.felt=null}}
   let sim3=null;
   if(landed&&!reduced){const idx=[];for(let i=0;i<5;i++)if(b.mask[i]&&!b.held[i])idx.push(i);if(idx.length){if(v.cid!==myCid&&d3on()&&d3Off(v.el))v.far=true;else{v.far=false;sim3=d3Roll(v,b,idx)}}}
+  if(!rolling&&v.anim&&v.anim.live)v.anim.stop();   // shaking cancelled (before the dice are placed: a die the shake was hiding must come back, or it cannot be tapped)
   const pos=positions(b?b.rollId:0);
   let trect=null;const TR=()=>trect||(trect=v.tray.getBoundingClientRect());
   const can=act&&b&&!rolling&&b.rolls>0&&b.rolls<3;
@@ -1870,7 +1874,6 @@ function syncTray(v,b,act,away){
   if(fly2d.length&&!reduced)fxFrom2D(v,fly2d,maxDur);
   if(landed&&!reduced&&skinOf(v)){const rid0=b.rollId;setTimeout(()=>landFx(v,b,rid0),Math.max(0,sim3?sim3.rest-60:maxDur-120))}
   if(rolling&&d3on()&&!(v.anim&&v.anim.live)){const idx=[];for(let i=0;i<5;i++)if(!b.held[i])idx.push(i);if(idx.length)d3Shake(v,b,idx)}
-  if(!rolling&&v.anim&&v.anim.live)v.anim.stop();   // shaking cancelled
   const ghost=d3Rest(v,b);
   fxAuraSync(v);
   for(const el of v.dieEls)el.classList.toggle("ghost",ghost&&el.parentNode===v.tray);
@@ -3659,6 +3662,24 @@ $("feedbackBtn").onclick=()=>openBoard("feedback");
    One line on the start screen shows the newest version ("2026.11.25 ver 1.6 업데이트 공지");
    clicking it lists what changed, newest first. Add an entry at the top for every release. */
 const CHANGELOG=[
+  {ver:"2.77",time:"22:11",date:"2026.12.03",items:[
+    "지난 버전에서 넣은 소리 안전장치를 다시 맞췄어요. 요트 로그라이크를 하는 동안에만 작동하고, 다른 때는 예전 소리 그대로예요.",
+    "요트 로그라이크: 휴대폰에서 판 전체가 한 화면에 들어오게 줄였어요. 스크롤하지 않아도 족보 칸까지 다 보여요.",
+    "요트 로그라이크: 휴대폰 주사위가 너무 크다는 의견이 있어 조금 줄였어요(48 → 40). 처음(32)보다는 크고, 누르는 자리는 그림보다 조금 넓어요.",
+    "요트 로그라이크: 항해 중에는 휴대폰 화면 아래의 '라운지 채팅' 버튼을 숨겨요(족보 칸을 가려서요). 나가면 다시 보여요.",
+    "요트 로그라이크: 여러 효과음이 겹칠 때 한 소리보다 3~4배 크게 들리던 것을 2배 안쪽으로 눌렀어요.",
+  ]},
+  {ver:"2.76",time:"20:00",date:"2026.12.03",items:[
+    "여러 효과음이 한순간에 겹칠 때 소리가 갑자기 크게 튀던 것을 막았어요. 평소 소리 크기는 그대로예요.",
+    "'다시 흔들기'를 눌렀다가 취소하면 주사위가 눌리지 않아 고정을 바꿀 수 없던 문제를 고쳤어요.",
+    "요트 로그라이크: 휴대폰에서 주사위를 더 크게 그려서 누르기 쉬워졌어요.",
+    "요트 로그라이크: 항구에서 특수 주사위를 어느 주사위와 바꿀지 고를 때, 지금 주사위의 이름과 효과가 함께 보여요. 판에서 특수 주사위를 고정하면 그 효과가 아래 줄에 떠요.",
+    "요트 로그라이크: 주사위가 구를 때 납작하게 찌그러져 보이던 그림을 바꿨어요. 폭풍 효과음도 조금 줄였어요.",
+  ]},
+  {ver:"2.75",time:"18:18",date:"2026.12.03",items:[
+    "사람끼리 하는 요트 판에 서버 심판이 생겼어요. 주사위 값을 서버가 정하고 점수도 서버가 한 번 더 계산해요. 화면에 '서버 심판' 표시가 떠요. 규칙은 그대로이고, 봇 판과 혼자 하기는 지금처럼 기기에서 해요. 서버와 연결이 안 되면 그 판은 심판 없이 끝까지 할 수 있어요.",
+    "요트 기간 순위 보상이 시작돼요. 서버 심판이 본 판으로 하루·한 주·한 달 순위를 매겨, 기간이 끝나면 1~10위는 순위대로(하루 30~7P, 주 100~10P, 달 300~30P), 그 아래는 5P를 드려요. 그 기간에 3명 이상이 참여했을 때만 지급돼요. 다른 게임은 서버 심판이 붙는 대로 시작해요.",
+  ]},
   {ver:"2.74",time:"17:04",date:"2026.12.03",items:[
     "주사위가 멈출 때 더 매끄러워졌어요. 멈추는 순간 화면이 잠깐 걸리던 것을 없앴고, 거의 멈춘 주사위가 꾸물거리다 뚝 서던 끝부분을 부드럽게 미끄러져 서도록 다듬었어요. 굴린 결과와 주사위 눈은 그대로예요.",
     "주사위가 구르는 도중에 덜 끊겨요. 다른 사람(봇)이 둘 때마다 점수표와 화면 밖 판까지 다시 그리던 일을 줄였어요.",
@@ -7525,37 +7546,38 @@ mute:`
   },
   shipSwap:{sail:null,merchant:{q:"i",p:"h",o:"g"},fisher:{q:"5",p:"4",o:"3"},explorer:{q:"m",p:"l",o:"k"},cargo:{q:"e",p:"d",o:"c"},swift:{q:"q",p:"5",o:"4",d:"l",e:"m",c:"k"}},
   ship(id){return this.cv("boat",this.shipSwap[id]||null,"@"+id)},
-  /* n×n die (n = 16 or 24 dots): face 1..6; face -1,-2,-3 = tumbling frames. type: a special die's id (its own colours) */
+  /* n×n die (n = 16, 20 or 24 dots): face 1..6; face -1,-2,-3 = tumbling frames. type: a special die's id (its own colours) */
   die(face,type,n){
-    n=n===16?16:24;const id="die"+face+"|"+(type||"")+"|"+n;if(this._c[id])return this._c[id];
+    n=n===16?16:n===20?20:24;const id="die"+face+"|"+(type||"")+"|"+n;if(this._c[id])return this._c[id];
     const [L,M,S,P]=(type&&this.dieCol[type])||["#fffaf0","#efe6cf","#b9b3a6","#0f1626"],O="#0f1626";
     const c=document.createElement("canvas");c.width=c.height=n;const x=c.getContext("2d");
-    const rc=(a,b,w,h,k)=>{x.fillStyle=k;x.fillRect(a,b,w,h)},big=n===24,ps=big?4:2;
+    const rc=(a,b,w,h,k)=>{x.fillStyle=k;x.fillRect(a,b,w,h)},big=n>=20,ps=big?4:2;
     const pip=(a,b)=>{if(big){rc(a,b+1,4,2,P);rc(a+1,b,2,4,P)}else rc(a,b,2,2,P)};
     if(face===-1||face===-2){ // seen corner-on
       const hf=n/2;
       for(let y=0;y<n;y++){const d=y<hf?y:n-1-y,w=Math.min(hf-1,d+1);for(let i=hf-w-1;i<hf+w+1;i++){const edge=i===hf-w-1||i===hf+w||y===0||y===n-1;rc(i,y,1,1,edge?O:(i<hf?(y<hf?L:M):(y<hf?M:S)))}}
-      const m=hf-ps/2,o=big?6:4;
+      const m=hf-ps/2,o=n===24?6:n===20?5:4;
       (face===-1?[[m,m-o],[m-o,m],[m+o,m],[m,m+o]]:[[m,m],[m-o,m],[m+o,m]]).forEach(([a,b])=>pip(a,b));
       return this._c[id]=c;
     }
-    if(face===-3){ // seen edge-on: two faces, one above the other
-      const t=big?3:2,h=n-2*t,mid=t+Math.floor(h/2);
-      rc(1,t,n-2,h,O);rc(0,t+1,n,h-2,O);rc(1,t+1,n-2,mid-t-1,L);rc(1,mid+1,n-2,t+h-mid-2,M);rc(1,t+h-2,n-2,1,S);
-      const y1=t+Math.floor((mid-t-ps)/2)+1,y2=mid+Math.floor((t+h-mid-ps)/2);
-      pip(big?4:3,y1);pip(n-ps-(big?4:3),y1);pip(n/2-ps/2,y2);
+    if(face===-3){ // seen from the front and a little above: the top face as a band, the front face under it. Same outline and size as a resting die (a flat, squashed picture looked like a bent die)
+      if(big){rc(2,0,n-4,n,O);rc(0,2,n,n-4,O);rc(1,1,n-2,n-2,O);rc(2,1,n-4,n-2,M);rc(1,2,n-2,n-4,M)}else{rc(1,0,14,16,O);rc(0,1,16,14,O);rc(1,1,14,14,M)}
+      const tb=n===24?8:n===20?7:5,e=big?2:1,q=n===24?5:n===20?4:3,py=n===24?3:2;
+      rc(e,1,n-2*e,1,L);rc(1,2,n-2,tb-2,L);rc(1,tb,n-2,1,S);rc(e+1,n-2,n-2*e-2,1,S);
+      pip(q,py);pip(n-ps-q,py);
+      pip(q,tb+(big?3:2));pip(n-ps-q,n-ps-(n===24?3:2));
       return this._c[id]=c;
     }
     if(big){
-      rc(2,0,20,24,O);rc(0,2,24,20,O);rc(1,1,22,22,O);
-      rc(2,1,20,22,M);rc(1,2,22,20,M);
-      rc(2,1,19,1,L);rc(1,2,1,19,L);rc(2,2,18,18,L);
-      rc(3,21,19,1,S);rc(21,3,1,19,S);rc(20,20,2,2,S);rc(4,22,16,1,S);rc(22,4,1,16,S);
+      rc(2,0,n-4,n,O);rc(0,2,n,n-4,O);rc(1,1,n-2,n-2,O);
+      rc(2,1,n-4,n-2,M);rc(1,2,n-2,n-4,M);
+      rc(2,1,n-5,1,L);rc(1,2,1,n-5,L);rc(2,2,n-6,n-6,L);
+      rc(3,n-3,n-5,1,S);rc(n-3,3,1,n-5,S);rc(n-4,n-4,2,2,S);rc(4,n-2,n-8,1,S);rc(n-2,4,1,n-8,S);
     }else{
       rc(1,0,14,16,O);rc(0,1,16,14,O);
       rc(1,1,14,14,L);rc(13,2,1,12,M);rc(2,13,12,1,M);rc(14,2,1,13,S);rc(2,14,13,1,S);
     }
-    const X=big?[4,10,16]:[3,7,11],at={1:[[1,1]],2:[[0,0],[2,2]],3:[[0,0],[1,1],[2,2]],4:[[0,0],[2,0],[0,2],[2,2]],5:[[0,0],[2,0],[1,1],[0,2],[2,2]],6:[[0,0],[2,0],[0,1],[2,1],[0,2],[2,2]]}[face]||[];
+    const X=n===24?[4,10,16]:n===20?[3,8,13]:[3,7,11],at={1:[[1,1]],2:[[0,0],[2,2]],3:[[0,0],[1,1],[2,2]],4:[[0,0],[2,0],[0,2],[2,2]],5:[[0,0],[2,0],[1,1],[0,2],[2,2]],6:[[0,0],[2,0],[0,1],[2,1],[0,2],[2,2]]}[face]||[];
     at.forEach(([i,j])=>pip(X[i],X[j]));
     return this._c[id]=c;
   },
@@ -7755,8 +7777,15 @@ function rgMusicCycle(){
 // a short gap in the music so a jingle can be heard
 function rgMusicHush(ms){RGM.hush=Date.now()+ms;rgMusicSync();setTimeout(rgMusicSync,ms+30)}
 /* ---------- effects (same chip voices, through the effects volume) ---------- */
+// While a run is open the page's leveller evens the effects out: one sound stays as loud as before, several at once are held to about twice that
+// (measured with tools-claude/pw/rgloud.js: before, 0.10 for one sound and 0.41 for a landing + combo call + score + clear jingle together).
+// The browser's compressor adds its own make-up gain; the 0.48 after it takes that back. The music does not go through it.
+function rgLimit(on){
+  const l=S.lim,g=S.limG;if(!l||!g||S.limOn===!!on)return;S.limOn=!!on;
+  try{l.threshold.value=on?-24:0;l.knee.value=on?10:0;l.ratio.value=on?4:1;l.attack.value=.002;l.release.value=.15;g.gain.value=on?.48:1}catch(e){}
+}
 function rgSfx(k,a){
-  if(!ready())return;
+  if(!ready())return;rgLimit(true);
   const c=S.ctx,o=S.master,t=c.currentTime+.01,n=(dt,m,d,v,duty)=>rgmTone(c,o,t+dt,m,d,v||.11,{duty:duty||.25,dec:1});
   switch(k){
     case"pick":n(0,76,.06);n(.06,83,.1);break;
@@ -7775,7 +7804,7 @@ function rgSfx(k,a){
     case"clear":[[0,72,.1],[.1,76,.1],[.2,79,.1],[.3,84,.2],[.5,79,.1],[.6,84,.5]].forEach(([d,m,l])=>{rgmTone(c,o,t+d,m,l,.11,{duty:.25,vib:1});rgmTone(c,o,t+d,m-12,l,.07,{duty:.5})});
       rgmHit(c,o,t+.3,"t",.12);rgmHit(c,o,t+.6,"t",.14);break;
     case"over":[[0,69,.22],[.24,65,.22],[.48,62,.22],[.72,57,.7]].forEach(([d,m,l])=>{rgmTone(c,o,t+d,m,l,.11,{duty:.25,vib:1});rgmTone(c,o,t+d,m-12,l,.08,{})});break;
-    case"storm":rgmTone(c,o,t,38,.9,.16,{slide:-5});rgmHit(c,o,t,"k",.3);rgmHit(c,o,t+.02,"t",.2);[60,63,66].forEach(m=>rgmTone(c,o,t+.1,m,.7,.06,{duty:.5,dec:1}));rgmHit(c,o,t+.45,"k",.25);break;
+    case"storm":rgmTone(c,o,t,38,.9,.12,{slide:-5});rgmHit(c,o,t,"k",.2);rgmHit(c,o,t+.02,"t",.13);[60,63,66].forEach(m=>rgmTone(c,o,t+.1,m,.7,.045,{duty:.5,dec:1}));rgmHit(c,o,t+.45,"k",.17);break;
     case"sail":n(0,67,.08);n(.09,72,.08);n(.18,76,.22);break;
   }
 }
@@ -7876,7 +7905,7 @@ function rgCommit(pre){
 function rgHold(i){
   if(!rgPlaying())return;const R=RG.run,b=R.st.b;
   if(b.rolling||busy.get(myCid)||b.rolls<1||b.rolls>=rgRollsOf(R))return;
-  b.held[i]=!b.held[i];rgSfx("hold",b.held[i]);rgSave();render();
+  b.held[i]=!b.held[i];if(R.dice[i])RG.info="d"+i;rgSfx("hold",b.held[i]);rgSave();render();
 }
 function rgDoPick(c){
   if(!rgPlaying()||busy.get(myCid))return;
@@ -8044,7 +8073,7 @@ function rgShopUI(){
   h+=`</div><h3>특수 주사위 <small>내 주사위 하나와 바꿔요</small></h3><div class="rg-offers two">`;
   if(s.die){const d=rgBy(RGD.dice,s.die);
     h+=`<div class="rg-off wide${RG.diePick?" pick":""}"><span class="rg-slot">${rgDieIc(s.die,s.die==="odd"?5:s.die==="low"?3:6)}</span><div class="tx"><div class="nm">${esc(d.n)}</div><div class="ds">${esc(d.d)}</div></div>`+
-      (RG.diePick?`<div class="rg-pick"><span class="ds">어느 주사위와 바꿀까요?</span>${R.dice.map((t,i)=>{const o=t&&rgBy(RGD.dice,t);return`<button type="button" class="rg-b" data-slot="${i}">${rgDieIc(t,i+1,1)}<span>${o?esc(o.s):"보통"}</span></button>`}).join("")}<button type="button" class="rg-b" data-slot="x">취소</button></div>`
+      (RG.diePick?`<div class="rg-pick"><span class="ds">어느 주사위와 바꿀까요?</span>${R.dice.map((t,i)=>{const o=t&&rgBy(RGD.dice,t);return`<button type="button" class="rg-b" data-slot="${i}">${rgDieIc(t,i+1,2)}<span class="tx"><b>${i+1}번 · ${o?esc(o.n):"보통 주사위"}</b><small>${o?esc(o.d):"1부터 6까지 고르게 나와요"}</small></span></button>`}).join("")}<button type="button" class="rg-b x" data-slot="x">취소</button></div>`
         :`<button type="button" class="rg-b buy" data-buy="d"${R.gold<RGD.dieGold?" disabled":""}>${rgCoin(RGD.dieGold)}</button>`)+"</div>"}
   else h+='<div class="rg-off sold wide">바꿨어요</div>';
   h+=`</div><div class="rg-row rg-rr"><button type="button" class="rg-b" data-buy="rr"${R.gold<s.rr?" disabled":""}>진열 새로고침 ${rgCoin(s.rr)}</button></div>`;
@@ -8073,7 +8102,7 @@ function rgOverUI(){
    whole-dot positions, about 30 pictures a second): a die in the air shows one of three tumbling pictures,
    a die that has stopped shows its face, upright. The classic dice lie on top, unseen, so taps still work. */
 const RGT={raf:0,land:null,seen:undefined,cel:null,parts:[],last:0,bg:null};
-const rgDieN=v=>{const u=trayUnits(v);return u&&u.d>=44?24:16};
+const rgDieSz=d=>d>=44?24:d>=38?20:16,rgDieN=v=>{const u=trayUnits(v);return u?rgDieSz(u.d):16};
 function rgTrayBg(G){
   const key=[G.w,G.h,G.fx0,G.fx1,G.fy0,G.fy1].join(",");if(RGT.bg&&RGT.bg.key===key)return RGT.bg.c;
   const c=document.createElement("canvas");c.width=G.w;c.height=G.h;const x=c.getContext("2d"),P=RGPX.pal,rc=(a,b,w,h,k)=>{x.fillStyle=P[k];x.fillRect(a,b,w,h)};
@@ -8090,7 +8119,7 @@ function rgTrayBg(G){
 function rgTrayDraw(now){
   const v=RG.v;if(!v||!RG.on||!RG.run||!RG.run.st||!v.el.isConnected)return false;
   const u=trayUnits(v);if(!u)return false;
-  const R=RG.run,b=R.st.b,a=v.anim,g=cupGeom(u.Wu,u.Hu),w=Math.floor(u.W/2),h=Math.floor(u.H/2),k=u.d/2,n=u.d>=44?24:16;
+  const R=RG.run,b=R.st.b,a=v.anim,g=cupGeom(u.Wu,u.Hu),w=Math.floor(u.W/2),h=Math.floor(u.H/2),k=u.d/2,n=rgDieSz(u.d);
   const X=x=>(x/u.Wu+.5)*w,Y=z=>(z/u.Hu+.5)*h;
   const G={w,h,fx0:Math.round(X(g.xL)),fx1:Math.round(X(g.xR)),fy0:Math.round(Y(-g.zH)),fy1:Math.round(Y(g.zH)),cx:Math.round(X(g.cx)),cw:Math.max(16,Math.round(2*g.R*k*.8)&~1)};
   if(!v.pxc){v.pxc=document.createElement("canvas");v.pxc.className="rgtray rgpx";v.tray.prepend(v.pxc)}
@@ -8235,6 +8264,7 @@ render=function(){
 // while the mode is open its own music plays and the site music waits; the site music setting is not changed
 const rgBaseBgm=bgmRefresh;
 bgmRefresh=function(){
+  rgLimit(RG.on);
   if(RG.on){if(BG.timer)bgStop();rgMusicSync();rgSndUI();return}
   if(RGM.timer)rgmStop();rgBaseBgm();
 };
@@ -8855,7 +8885,7 @@ if(ACH_GAME==="yacht"){const note=document.querySelector("#home .quicknote");
    everything else (who is at the table, chat, what the others see). If the server cannot be reached or disagrees, this game simply
    goes on with dice rolled here and is not counted for rewards ("unjudged"); nothing is blocked.
    Switched on in the preview build, or with ?judge=1 (test pages); the real site stays as it was until JUDGE_LIVE is set. */
-const JUDGE_LIVE=false;
+const JUDGE_LIVE=true;
 const JUDGE={on:ACH_GAME==="yacht"&&(JUDGE_LIVE||!!PREVIEW||OPS_Q.has("judge")),key:"",state:"",secret:"",chain:Promise.resolve(),busy:false,n:{roll:0,pick:0,bad:0},closed:""};
 function opsJudgeKey(){try{return mode==="online"&&G&&G.gid&&code?gameKey():""}catch(e){return""}}
 function opsJudgeFail(why){if(JUDGE.state==="off")return;JUDGE.state="off";JUDGE.why=why;JUDGE.n.bad++;try{opsJudgeChip()}catch(e){}try{toast("서버 심판과 연결이 어긋나서, 이 판은 순위 보상에서 빠져요. 게임은 그대로 할 수 있어요.")}catch(e){}}
@@ -8945,7 +8975,7 @@ $("netErr").hidden=netReady();
 renderRooms();dirStart();
 // New-version notice: every few minutes, compare our version with the one now on the site.
 // (Reloading mid-game is safe: the page rejoins the table and keeps the scores.)
-const APP_VER="2026-12-03r";
+const APP_VER="2026-12-03u";
 // version.txt (a few bytes, written on every deploy) instead of downloading the whole page
 function checkVersion(){
   if(!/^https?:$/.test(location.protocol)||document.hidden)return;
