@@ -127,9 +127,9 @@ function unlock(){
     try{
       const AC=window.AudioContext||window.webkitAudioContext;S.ctx=new AC();
       S.master=S.ctx.createGain();S.master.gain.value=.9*S.vol;
-      // a safety limiter after the volume: several sounds landing on the same instant (a score, a combo call, a jingle) no longer add up into one harsh peak.
-      // (the browser's compressor adds make-up gain by itself; the gain after it takes that back, so ordinary sounds are as loud as before)
-      try{const l=S.ctx.createDynamicsCompressor(),pg=S.ctx.createGain();l.threshold.value=-6;l.knee.value=0;l.ratio.value=20;l.attack.value=.003;l.release.value=.18;pg.gain.value=.68;S.master.connect(l);l.connect(pg);pg.connect(S.ctx.destination);S.lim=l}catch(e){S.lim=null;S.master.connect(S.ctx.destination)}
+      // a leveller after the volume. Here it is set to do nothing (ratio 1); 요트 로그라이크 turns it on while a run is open (rgLimit), because there
+      // several sounds often land on the same instant and came out 3-4 times louder than one sound.
+      try{const l=S.ctx.createDynamicsCompressor(),pg=S.ctx.createGain();l.threshold.value=0;l.knee.value=0;l.ratio.value=1;pg.gain.value=1;S.master.connect(l);l.connect(pg);pg.connect(S.ctx.destination);S.lim=l;S.limG=pg}catch(e){S.lim=S.limG=null;S.master.connect(S.ctx.destination)}
       const len=S.ctx.sampleRate*.6,b=S.ctx.createBuffer(1,len,S.ctx.sampleRate),d=b.getChannelData(0);
       for(let i=0;i<len;i++)d[i]=Math.random()*2-1;S.noise=b;
       // the browser starts and pauses the audio on its own schedule: follow it at once (button label, music)
@@ -3374,14 +3374,15 @@ function renderShop(){
   loadHot();
   const list=(SHOP.items||[]).filter(i=>i.kind===SHOP.kind),bal=SHOP.pts?SHOP.pts.balance:0,eq=SHOP.eq[SLOT_COL[SHOP.kind]];
   $("shopBody").innerHTML=`<div class="sgrid">${list.map(it=>{
-    const own=SHOP.owned.has(it.id),on=eq===it.id,lvq=it.data&&+it.data.lv||0;
-    const btn=!ACC.uid?`<button class="btn ghost small" type="button" data-a="login">${lvq?"로그인하고 레벨 올리기":"로그인하고 사기"}</button>`
+    const own=SHOP.owned.has(it.id),on=eq===it.id,lvq=it.data&&+it.data.lv||0,rgq=it.data&&+it.data.rg||0;
+    const btn=!ACC.uid?`<button class="btn ghost small" type="button" data-a="login">${rgq?"로그인하고 항해하기":lvq?"로그인하고 레벨 올리기":"로그인하고 사기"}</button>`
       :on?`<button class="btn ghost small" type="button" data-eq="">해제</button>`
       :own?`<button class="btn small" type="button" data-eq="${it.id}">장착</button>`
+      :rgq?`<button class="btn ghost small" type="button" disabled>요트 로그라이크 ${rgq}스테이지 돌파 시 획득</button>`
       :lvq?`<button class="btn ghost small" type="button" disabled>레벨 ${lvq} 달성 시 획득</button>`
       :`<button class="btn small" type="button" data-buy="${it.id}" ${bal<it.price?"disabled":""}>${bal<it.price?`${it.price-bal}P 부족`:"사기"}</button>`;
     const tr=tierOf(it),hot=SHOP.hot&&SHOP.hot.has(it.id);
-    return`<div class="sitem t-${tr}${on?" on":""}${lvq?" lvr":""}"><span class="tierb">${lvq?"레벨 보상":ITEM_TIERS[tr]}</span>${hot?'<span class="hotb">HOT</span>':""}${itemPreview(it)}<div class="nm2"><span>${esc(it.name)}</span><span class="pr">${own?"보유":lvq?"Lv "+lvq:it.price+"P"}</span></div>${btn}${opsTryBtn(it,own)}</div>`}).join("")}</div>`;
+    return`<div class="sitem t-${tr}${on?" on":""}${lvq?" lvr":""}"><span class="tierb">${rgq?"항해 보상":lvq?"레벨 보상":ITEM_TIERS[tr]}</span>${hot?'<span class="hotb">HOT</span>':""}${itemPreview(it)}<div class="nm2"><span>${esc(it.name)}</span><span class="pr">${own?"보유":rgq?"⚓ "+rgq:lvq?"Lv "+lvq:it.price+"P"}</span></div>${btn}${opsTryBtn(it,own)}</div>`}).join("")}</div>`;
   for(const pv of $("shopBody").querySelectorAll("[data-pvfx]"))fxPreview(pv,pv.dataset.pvfx);
   themeThumbs($("shopBody"));
 }
@@ -3662,6 +3663,25 @@ $("feedbackBtn").onclick=()=>openBoard("feedback");
    One line on the start screen shows the newest version ("2026.11.25 ver 1.6 업데이트 공지");
    clicking it lists what changed, newest first. Add an entry at the top for every release. */
 const CHANGELOG=[
+  {ver:"2.79",time:"23:01",date:"2026.12.03",items:[
+    "새 달성 보상 '항해 보상' 8종: 요트 로그라이크에서 한 번의 항해에 스테이지 3·6·9·12·15개를 통과하면 받아요. 칭호 '노련한 항해사'·'일곱 바다의 패자'·'크라켄 학살자', 테마 '대항해 범선'·'검은 해적선', 카드 뒷면 '폭풍 해도', 카드 앞면 '심해의 밤', 닉네임 효과 '폭풍우'. 포인트로는 살 수 없고, 이미 기록이 있으면 로그인할 때 바로 받아요.",
+    "레벨 상한이 50에서 100으로 올랐어요. 레벨 75(블랙홀)에 칭호 '사건의 지평선'·카드 뒷면·테마, 레벨 100(빅뱅)에 칭호·닉네임 효과·카드 앞면·테마를 받아요. 경험치 계산은 그대로예요.",
+    "테마마다 UI 한 벌: 고른 테마에 따라 버튼 모양, 창 테두리, 점수 문구의 글꼴과 장식이 함께 바뀌어요.",
+    "레벨 보상 카드 '별자리'(뒷면)와 '별밤'(앞면)에 별똥별이 지나가요.",
+    "요트 로그라이크: 업적 창 위쪽에 항해 보상 목록이 생겼어요.",
+  ]},
+  {ver:"2.78",time:"22:25",date:"2026.12.03",items:[
+    "요트 로그라이크: 목표 점수가 '괴물 체력'으로 보여요. 스테이지마다 꽃게·해파리·복어·상어가, 폭풍 스테이지에는 크라켄이 길을 막아요. 낸 점수만큼 체력이 줄고, 체력이 줄수록 표정이 힘들어지다가 0이 되면 쓰러져요. 숫자와 규칙은 그대로예요(체력 = 예전 목표 점수).",
+    "요트 로그라이크: 새 전설 유물 '메아리 소라'. 스테이지마다 한 번, 이미 쓴 족보를 한 번 더 쓸 수 있어요. 쓴 칸이 '한 번 더'로 바뀌어 보여요.",
+    "요트 로그라이크: 휴대폰에서 아래 안내 줄이 두 줄로 넘어가 화면이 길어지던 것을 한 줄로 맞췄어요.",
+  ]},
+  {ver:"2.77",time:"22:11",date:"2026.12.03",items:[
+    "지난 버전에서 넣은 소리 안전장치를 다시 맞췄어요. 요트 로그라이크를 하는 동안에만 작동하고, 다른 때는 예전 소리 그대로예요.",
+    "요트 로그라이크: 휴대폰에서 판 전체가 한 화면에 들어오게 줄였어요. 스크롤하지 않아도 족보 칸까지 다 보여요.",
+    "요트 로그라이크: 휴대폰 주사위가 너무 크다는 의견이 있어 조금 줄였어요(48 → 40). 처음(32)보다는 크고, 누르는 자리는 그림보다 조금 넓어요.",
+    "요트 로그라이크: 항해 중에는 휴대폰 화면 아래의 '라운지 채팅' 버튼을 숨겨요(족보 칸을 가려서요). 나가면 다시 보여요.",
+    "요트 로그라이크: 여러 효과음이 겹칠 때 한 소리보다 3~4배 크게 들리던 것을 2배 안쪽으로 눌렀어요.",
+  ]},
   {ver:"2.76",time:"20:00",date:"2026.12.03",items:[
     "여러 효과음이 한순간에 겹칠 때 소리가 갑자기 크게 튀던 것을 막았어요. 평소 소리 크기는 그대로예요.",
     "'다시 흔들기'를 눌렀다가 취소하면 주사위가 눌리지 않아 고정을 바꿀 수 없던 문제를 고쳤어요.",
@@ -6404,6 +6424,255 @@ function stKick(){if(!ST.raf&&ST.scene&&!document.hidden){ST.last=performance.no
 document.addEventListener("visibilitychange",stKick);
 addEventListener("resize",()=>{clearTimeout(ST.rz);ST.rz=setTimeout(()=>{stSize();stKick()},150)});
 // apply a theme key ("" = the normal look)
+/*RW-JS-BEGIN*/
+/* ---------- 달성 보상: 항해(요트 로그라이크) · 블랙홀 · 빅뱅 ----------
+   rw-src/rw.js (붙이기: python rw-src/paste.py). 그림은 전부 여기서 도형으로 직접 그린다.
+   배경 장면 4개(대항해 범선, 검은 해적선, 블랙홀, 빅뱅) + 이름 등록 + 항해 보상 받기(claim_rogue_rewards). */
+// ----- 비, 번개, 너울, 배: 두 바다 장면이 같이 쓴다 -----
+function rwBoltPath(x,y0,y1,u){const p=[[x,y0]];let cx=x,cy=y0;while(cy<y1){cy+=rr(14,34)*u;cx+=rr(-24,24)*u;p.push([cx,cy])}return p}
+function rwStorm(S,c,dt,w,h,u,o){
+  S.bt=(S.bt===undefined?rr(1.5,3):S.bt)-dt;
+  if(S.bt<=0){S.bt=rr(o.min,o.max);const x=rr(w*.08,w*.92);S.bolt={p:rwBoltPath(x,o.top,o.bot,u),l:1,br:Math.random()<.65?rwBoltPath(x+rr(-30,30)*u,o.top+(o.bot-o.top)*.4,o.bot*.92,u):null}}
+  const b=S.bolt;if(!b||b.l<=0)return 0;b.l-=dt*2.4;const a=Math.max(0,b.l),fl=a>.8||(a>.42&&a<.58)?1:a*.45;
+  c.fillStyle=`rgba(${o.col},${.26*fl*o.flash})`;c.fillRect(0,0,w,h);
+  c.save();c.lineJoin="round";c.lineCap="round";c.shadowColor=`rgba(${o.col},1)`;c.shadowBlur=18*u;
+  for(const [pp,lw] of [[b.p,3.2],[b.br,1.6]]){if(!pp)continue;c.strokeStyle=`rgba(255,255,255,${Math.min(1,a*1.5)})`;c.lineWidth=lw*u;c.beginPath();pp.forEach((q,i)=>i?c.lineTo(q[0],q[1]):c.moveTo(q[0],q[1]));c.stroke()}
+  c.restore();return fl;
+}
+function rwRain(S,c,dt,w,h,u,n,a,sl){
+  if(!S.rn)S.rn=many(n,()=>({x:rr(-w*.25,w*1.05),y:rr(-h,h),v:rr(700,1100),l:rr(10,24)}));
+  c.strokeStyle=`rgba(205,228,255,${a})`;c.lineWidth=1.1*u;c.beginPath();
+  for(const d of S.rn){d.y+=d.v*u*dt;d.x+=d.v*u*dt*sl;if(d.y>h){d.y=rr(-80,-10);d.x=rr(-w*.3,w*1.05)}c.moveTo(d.x,d.y);c.lineTo(d.x-d.l*u*sl,d.y-d.l*u)}c.stroke();
+}
+// one swell line; returns y(x) so things can float on it
+function rwSwell(c,t,w,h,L,hz,u,pal,rough){
+  const y0=hz+h*(.03+L*L*.0125+L*.022),A=(3+L*L*1.5)*u*rough,len=(26+L*14)*u,sp=.8+L*.24,off=L*1.9,pts=[];
+  for(let x=-12;x<=w+12;x+=10){const s=Math.sin(x/len-t*sp+off+Math.sin(x/(len*4.3)+L*1.3)*1.1),env=.5+.5*Math.sin(x/(len*5.7)+t*.21+L*2.2),cr=s>0?Math.pow(s,1.8):s*.3;pts.push([x,y0-A*cr*(.35+.65*env)+Math.sin(x/(len*2.9)+t*.3+L*2)*A*.3,s*(.4+.6*env)])}
+  const g=c.createLinearGradient(0,y0-A,0,y0+A*1.6+50*u);g.addColorStop(0,pal(L,0));g.addColorStop(.35,pal(L,1));g.addColorStop(1,pal(L,2));
+  c.fillStyle=g;c.beginPath();c.moveTo(-12,h);for(const p of pts)c.lineTo(p[0],p[1]);c.lineTo(w+12,h);c.fill();
+  c.fillStyle=pal(L,3);for(const p of pts)if(p[2]>.6){c.beginPath();c.ellipse(p[0],p[1]+1.5*u,8*u,(1.1+L*.5)*u*(p[2]-.4)*2,0,0,7);c.fill()}
+  return x=>pts[Math.max(0,Math.min(pts.length-1,Math.round((x+12)/10)))][1];
+}
+// a three-masted ship seen from the side, bow to the right. o: colours, tat (torn sails), lamp, skull
+function rwShip(c,x,y,s,tilt,o,t){
+  c.save();c.translate(x,y);c.rotate(tilt);c.lineJoin="round";c.lineCap="round";
+  const P=(a,b)=>[a*s,b*s];
+  // masts and yards
+  const M=[[-34,-92,34,3],[2,-112,42,3],[36,-88,32,2]];
+  c.strokeStyle=o.mast;c.lineWidth=3*s;c.beginPath();for(const m of M){c.moveTo(m[0]*s,-14*s);c.lineTo(m[0]*s,m[1]*s)}c.moveTo(56*s,-18*s);c.lineTo(104*s,-40*s);c.stroke();
+  // rigging
+  c.strokeStyle=o.rope;c.lineWidth=.8*s;c.beginPath();for(const m of M){c.moveTo(m[0]*s,m[1]*s);c.lineTo((m[0]-16)*s,-14*s);c.moveTo(m[0]*s,m[1]*s);c.lineTo((m[0]+16)*s,-14*s)}c.moveTo(36*s,-88*s);c.lineTo(104*s,-40*s);c.moveTo(-34*s,-92*s);c.lineTo(-66*s,-32*s);c.stroke();
+  // jibs
+  const sg=(x0,x1)=>{const g=c.createLinearGradient(x0*s,0,x1*s,0);g.addColorStop(0,o.sail2);g.addColorStop(.6,o.sail);g.addColorStop(1,o.sail2);return g};
+  c.fillStyle=sg(40,100);c.beginPath();c.moveTo(...P(40,-84));c.quadraticCurveTo(...P(74,-50),...P(98,-39));c.lineTo(...P(44,-24));c.fill();
+  // square sails: a top edge on the yard, a belly blown towards the bow, a bottom edge that is torn when o.tat
+  const sail=(mx,top,wd,ht,seed)=>{const b=wd*.2+Math.sin(t*1.3+seed)*wd*.03,l=mx-wd/2,r=mx+wd/2;
+    c.fillStyle=sg(l,r+b);c.beginPath();c.moveTo(...P(l,top));c.lineTo(...P(r,top));c.quadraticCurveTo(...P(r+b*1.5,top+ht*.5),...P(r+b*.5,top+ht));
+    if(o.tat){const n=7;for(let i=1;i<=n;i++){const k=i/n,xx=r+b*.5-(wd+b*.2)*k,up=((seed*7+i*5)%4)*ht*.11;c.lineTo(...P(xx+wd/n*.5,top+ht-up-ht*.06));c.lineTo(...P(xx,top+ht-(i%2?ht*.02:ht*.16)))}}
+    else c.quadraticCurveTo(...P(mx+b,top+ht*.86),...P(l+b*.3,top+ht));
+    c.quadraticCurveTo(...P(l+b*.9,top+ht*.5),...P(l,top));c.fill();
+    c.strokeStyle=o.mast;c.lineWidth=2*s;c.beginPath();c.moveTo(...P(l-2,top));c.lineTo(...P(r+2,top));c.stroke();
+    if(o.cross&&ht>24){c.fillStyle=o.cross;c.fillRect((mx+b*.6-2)*s,(top+ht*.22)*s,4*s,ht*.56*s);c.fillRect((mx+b*.6-ht*.2)*s,(top+ht*.42)*s,ht*.4*s,4*s)}};
+  M.forEach((m,i)=>{const top=m[1]+6,n=m[3],H=(-20-top),hs=[.44,.32,.22];let yy=-22;for(let k=0;k<n;k++){const ht=H*hs[k]*(n===2?1.3:1),wd=m[2]*(1-k*.22);sail(m[0],yy-ht,wd,ht-2,i*3+k);yy-=ht}});
+  // flags
+  const flag=(mx,my,col,len)=>{c.fillStyle=col;c.beginPath();c.moveTo(...P(mx,my));for(let i=0;i<=6;i++)c.lineTo(...P(mx-len*i/6,my+Math.sin(t*5+i*.9)*1.6*i/3));for(let i=6;i>=0;i--)c.lineTo(...P(mx-len*i/6,my+7+Math.sin(t*5+i*.9+.5)*1.6*i/3));c.fill()};
+  flag(2,-118,o.flag,22);flag(-34,-97,o.flag2||o.flag,14);
+  if(o.skull){c.fillStyle="#e8e8e8";c.beginPath();c.arc(-9*s,-114.5*s,2.3*s,0,7);c.fill();c.fillRect(-10.3*s,-113*s,2.6*s,2.2*s)}
+  // hull: high stern castle on the left, the bow sweeping up on the right
+  const hg=c.createLinearGradient(0,-34*s,0,18*s);hg.addColorStop(0,o.hull2);hg.addColorStop(1,o.hull);c.fillStyle=hg;
+  c.beginPath();c.moveTo(...P(-70,-36));c.lineTo(...P(-40,-36));c.lineTo(...P(-38,-22));c.lineTo(...P(-46,-14));c.lineTo(...P(42,-14));c.quadraticCurveTo(...P(62,-15),...P(80,-26));c.quadraticCurveTo(...P(70,2),...P(52,14));c.quadraticCurveTo(...P(44,18),...P(30,18));c.lineTo(...P(-50,18));c.quadraticCurveTo(...P(-64,10),...P(-70,-36));c.fill();
+  c.fillStyle=o.trim;c.fillRect(-72*s,-38*s,34*s,3*s);c.fillRect(-48*s,-15*s,92*s,2.4*s);c.fillRect(-60*s,-2*s,124*s,1.8*s);
+  c.fillStyle=o.port;for(let i=0;i<7;i++)c.fillRect((-40+i*13)*s,-9*s,4.5*s,4.5*s);
+  c.fillStyle=o.win;for(let i=0;i<3;i++)c.fillRect((-66+i*8)*s,-30*s,4.5*s,5*s);
+  if(o.lamp){const g=c.createRadialGradient(-72*s,-44*s,0,-72*s,-44*s,30*s);g.addColorStop(0,"rgba(255,214,120,.95)");g.addColorStop(.25,"rgba(255,170,60,.4)");g.addColorStop(1,"rgba(255,150,40,0)");c.fillStyle=g;c.fillRect(-104*s,-76*s,64*s,64*s);c.fillStyle="#fff2c0";c.beginPath();c.arc(-72*s,-44*s,2.4*s,0,7);c.fill()}
+  c.restore();
+}
+// a tentacle that rises from (x,y), tapers and curls; drawn as overlapping discs
+function rwTent(c,x,y,len,th,t,ph,dir,col,lit){
+  const n=26;let px=x,py=y,a=-Math.PI/2+dir*.12;
+  for(let i=0;i<n;i++){const k=i/n,r=th*(1-k*.86)+1;
+    a+=dir*(.035+k*k*.2)+Math.sin(t*1.1+ph+i*.32)*.055*(.4+k);px+=Math.cos(a)*len/n;py+=Math.sin(a)*len/n;
+    c.fillStyle=col;c.beginPath();c.arc(px,py,r,0,7);c.fill();
+    if(i%2===0){c.fillStyle=lit;c.beginPath();c.arc(px+Math.cos(a+dir*1.5)*r*.62,py+Math.sin(a+dir*1.5)*r*.62,r*.26,0,7);c.fill()}}
+}
+// ----- 대항해 범선: 소나기가 지나가는 낮 바다를 범선이 가른다 -----
+SCENES.galleon={
+  init(w,h){
+    const u=this.u=uOf(h),R=stRand(1492);this.hz=h*.42;this.rn=null;this.bolt=null;this.bt=undefined;
+    this.gl=many(3,()=>({x:rr(0,w),y:rr(h*.1,h*.28),v:rr(20,36),ph:rr(0,6)}));
+    this.L=stLayer(w,h,c=>{
+      c.fillStyle=skyGrad(c,h,[[0,"#3c5f86"],[.2,"#6f9bbd"],[.34,"#f1d9a6"],[.42,"#ffeccc"],[.421,"#2c88a8"],[1,"#0d3f5c"]]);c.fillRect(0,0,w,h);
+      // the sun breaking through on the right
+      const sx=w*.74,sy=this.hz-h*.1;let g=c.createRadialGradient(sx,sy,6,sx,sy,300*u);g.addColorStop(0,"rgba(255,250,224,.95)");g.addColorStop(.25,"rgba(255,226,160,.5)");g.addColorStop(1,"rgba(255,210,140,0)");c.fillStyle=g;c.fillRect(0,0,w,this.hz);
+      c.save();c.beginPath();c.rect(0,0,w,this.hz);c.clip();c.globalAlpha=.16;c.fillStyle="#fff6d8";for(let i=0;i<6;i++){const a=.55+i*.22;c.beginPath();c.moveTo(sx,sy);c.lineTo(sx+Math.cos(a)*h,sy+Math.sin(a)*h);c.lineTo(sx+Math.cos(a+.07)*h,sy+Math.sin(a+.07)*h);c.fill()}c.restore();
+      // fair clouds on the right, a dark squall on the left
+      for(let i=0;i<5;i++)stCloud(c,R(w*.45,w),R(h*.06,h*.26),R(50,110)*u,R,"255,244,222","150,160,190");
+      for(let i=0;i<8;i++)stCloud(c,R(-w*.05,w*.5),R(h*.02,h*.2),R(80,150)*u,R,"120,134,160","52,62,88");
+      // rain hanging under the squall, far away
+      for(let i=0;i<30;i++){const x=R(w*.0,w*.42),wd=R(10,34)*u,y0=h*R(.14,.2),g=c.createLinearGradient(0,y0,0,this.hz);g.addColorStop(0,"rgba(62,78,108,0)");g.addColorStop(.3,`rgba(62,78,108,${R(.1,.24)})`);g.addColorStop(1,"rgba(62,78,108,0)");c.fillStyle=g;c.beginPath();c.moveTo(x,y0);c.lineTo(x+wd,y0);c.lineTo(x+wd-w*.07,this.hz);c.lineTo(x-w*.07,this.hz);c.fill()}
+      // a far coast with a fort
+      {const x=w*.9,y=this.hz;c.fillStyle="#4a6f86";c.beginPath();c.moveTo(x-140*u,y);c.quadraticCurveTo(x-60*u,y-30*u,x,y-22*u);c.quadraticCurveTo(x+60*u,y-36*u,x+150*u,y);c.fill();c.fillStyle="#3c5c72";c.fillRect(x-14*u,y-38*u,20*u,16*u);for(let i=0;i<3;i++)c.fillRect(x-14*u+i*8*u,y-42*u,4*u,4*u)}
+    });
+  },
+  draw(c,t,dt,w,h){
+    const u=this.u,hz=this.hz;c.drawImage(this.L,0,0,w,h);
+    rwStorm(this,c,dt,w,h,u,{min:5,max:10,top:h*.1,bot:hz,col:"255,246,210",flash:.55});
+    if(this.bolt&&this.bolt.l>0&&this.bolt.p[0][0]>w*.5){this.bolt.p.forEach(q=>q[0]*=.45);if(this.bolt.br)this.bolt.br.forEach(q=>q[0]*=.45)}
+    for(const g of this.gl){g.x+=g.v*dt;if(g.x>w+40)g.x=-40;const y=g.y+Math.sin(t+g.ph)*8,fl=Math.sin(t*6+g.ph)*5*u;c.strokeStyle="rgba(40,48,70,.8)";c.lineWidth=2*u;c.lineCap="round";c.beginPath();c.moveTo(g.x-11*u,y+fl);c.quadraticCurveTo(g.x-5*u,y-5*u,g.x,y);c.quadraticCurveTo(g.x+5*u,y-5*u,g.x+11*u,y+fl);c.stroke()}
+    for(let i=0;i<26;i++){const yy=hz+4+i*i*.5*u,x=w*.74+Math.sin(i*7.1+t*.9)*(14+i*3.4)*u,wd=(24-i*.4)*u*(.6+.4*Math.sin(t*3+i*2.1));if(yy>h)break;c.fillStyle=`rgba(255,244,200,${Math.max(.05,.5-i*.018)})`;c.fillRect(x-wd/2,yy,wd,1.6+i*.05)}
+    const pal=(L,k)=>k===3?`rgba(255,255,255,${.5+L*.05})`:`hsl(${186+L*3+k*6},${56+L*2}%,${[58,42,24][k]-L*3}%)`;
+    const sm=w<700,sx=w*(sm?.6:.58),sc=u*(sm?1.05:1.9);let fy=null;
+    for(let L=0;L<7;L++){const f=rwSwell(c,t,w,h,L,hz,u,pal,1);
+      // a second ship far away
+      if(L===0){const bx=((t*7)%(w+200))-100;rwShip(c,bx,f(bx)+3*u,u*.26,Math.sin(t*.9)*.03,this.O,t)}
+      if(L===3){const y=f(sx),tl=(f(sx+40*u)-f(sx-40*u))/(80*u)*.5;rwShip(c,sx,y+6*sc,sc,tl+Math.sin(t*.8)*.02,this.O,t);
+        // bow wave
+        c.fillStyle="rgba(255,255,255,.8)";for(let k=0;k<7;k++){c.beginPath();c.ellipse(sx+(62+k*6)*sc+Math.sin(t*4+k)*2,y+(12-k*.6)*sc,(9-k)*sc,(3.2-k*.3)*sc,0,0,7);c.fill()}}}
+    rwRain(this,c,dt,w,h,u,Math.round(90*area(w,h)),.3,.28);
+  },
+  O:{hull:"#4a2c18",hull2:"#7a4a26",trim:"#e3b54a",port:"#22140a",win:"#ffe08a",mast:"#3a2414",rope:"rgba(50,34,20,.6)",sail:"#fff6e2",sail2:"#d8c7a2",flag:"#c8323e",flag2:"#e3b54a",cross:"rgba(200,50,62,.75)"}
+};
+// ----- 검은 해적선: 폭풍우 치는 밤바다, 번개, 크라켄 -----
+SCENES.pirate={
+  init(w,h){
+    const u=this.u=uOf(h),R=stRand(1717);this.hz=h*.4;this.rn=null;this.bolt=null;this.bt=undefined;this.fl=0;
+    this.L=stLayer(w,h,c=>{
+      c.fillStyle=skyGrad(c,h,[[0,"#05070f"],[.2,"#0d1424"],[.34,"#1c2a3e"],[.4,"#2c4052"],[.401,"#12303e"],[1,"#03080e"]]);c.fillRect(0,0,w,h);
+      // the moon behind torn clouds
+      const mx=w*.24,my=h*.14;let g=c.createRadialGradient(mx,my,4,mx,my,190*u);g.addColorStop(0,"rgba(214,230,255,.75)");g.addColorStop(.2,"rgba(150,180,230,.3)");g.addColorStop(1,"rgba(120,150,210,0)");c.fillStyle=g;c.fillRect(0,0,w,this.hz);
+      c.fillStyle="#e4ecff";c.beginPath();c.arc(mx,my,26*u,0,7);c.fill();c.fillStyle="rgba(150,170,210,.5)";for(const q of[[-8,-6,6],[9,4,4],[-2,10,3]]){c.beginPath();c.arc(mx+q[0]*u,my+q[1]*u,q[2]*u,0,7);c.fill()}
+      for(let i=0;i<16;i++)stCloud(c,R(-w*.05,w*1.05),R(h*.0,h*.27),R(80,170)*u,R,"62,74,100","10,14,26");
+      // jagged rocks on the horizon
+      c.fillStyle="#070b14";for(const q of[[.06,60],[.12,34],[.93,74],[.87,40]]){const x=w*q[0],s=q[1]*u;c.beginPath();c.moveTo(x-s*.7,this.hz+2);c.lineTo(x-s*.2,this.hz-s*.6);c.lineTo(x,this.hz-s);c.lineTo(x+s*.25,this.hz-s*.5);c.lineTo(x+s*.7,this.hz+2);c.fill()}
+    });
+  },
+  draw(c,t,dt,w,h){
+    const u=this.u,hz=this.hz;c.drawImage(this.L,0,0,w,h);
+    const fl=rwStorm(this,c,dt,w,h,u,{min:2.6,max:6.5,top:0,bot:hz+h*.04,col:"200,220,255",flash:1});this.fl=fl;
+    // the moon's path on the water
+    for(let i=0;i<22;i++){const yy=hz+4+i*i*.55*u,x=w*.24+Math.sin(i*7.1+t*.9)*(12+i*3)*u,wd=(20-i*.4)*u*(.6+.4*Math.sin(t*3+i*2.1));if(yy>h)break;c.fillStyle=`rgba(190,214,255,${Math.max(.04,.34-i*.014)})`;c.fillRect(x-wd/2,yy,wd,1.6)}
+    const k=fl*.22,pal=(L,i)=>i===3?`rgba(220,236,255,${.42+L*.05+k})`:`hsl(${200+L*2+i*5},${40+L*2}%,${[30,17,6][i]-L*1.6+fl*10}%)`;
+    const sm=w<700,sx=w*(sm?.4:.36),sc=u*(sm?1.05:1.9),kx=w*(sm?.8:.76);
+    const TC="#3a1746",TL="rgba(214,150,235,.75)";
+    for(let L=0;L<7;L++){const f=rwSwell(c,t,w,h,L,hz,u,pal,1.45);
+      if(L===1){ // the kraken's head: a dark dome with two burning eyes, far off
+        const y=f(kx)+6*u,s=u*(sm?.8:1.25),bob=Math.sin(t*.7)*4*u;c.fillStyle="#2a1034";c.beginPath();c.ellipse(kx,y+bob,46*s,40*s,0,Math.PI,0);c.fill();c.fillStyle="#3d1a4c";c.beginPath();c.ellipse(kx-10*s,y+bob-18*s,22*s,14*s,-.3,0,7);c.fill();
+        const bl=Math.sin(t*.9)>.96?.1:1;for(const dx of[-17,17]){const g=c.createRadialGradient(kx+dx*s,y+bob-12*s,0,kx+dx*s,y+bob-12*s,16*s);g.addColorStop(0,"rgba(255,230,120,1)");g.addColorStop(.3,"rgba(255,120,30,.7)");g.addColorStop(1,"rgba(255,80,20,0)");c.fillStyle=g;c.fillRect(kx+dx*s-16*s,y+bob-28*s,32*s,32*s);c.fillStyle="#1a0508";c.beginPath();c.ellipse(kx+dx*s,y+bob-12*s,1.6*s,5*s*bl,0,0,7);c.fill()}
+        rwTent(c,kx-70*s,y+8*u,120*s,9*s,t,1,-1,TC,TL);rwTent(c,kx+74*s,y+8*u,130*s,9*s,t,2.4,1,TC,TL)}
+      if(L===2){const y=f(sx),tl=(f(sx+40*u)-f(sx-40*u))/(80*u)*.6;rwShip(c,sx,y+7*sc,sc,tl+Math.sin(t*.9)*.035,this.O,t);
+        c.fillStyle="rgba(230,240,255,.7)";for(let i=0;i<7;i++){c.beginPath();c.ellipse(sx+(62+i*6)*sc+Math.sin(t*4+i)*2,y+(13-i*.6)*sc,(9-i)*sc,(3.2-i*.3)*sc,0,0,7);c.fill()}}
+      if(L===3){const s=u*(sm?.9:1.5);rwTent(c,kx-10*s,f(kx)+14*u,170*s,13*s,t,.3,-1,TC,TL);rwTent(c,kx+96*s,f(kx+96*s)+14*u,150*s,12*s,t,3.1,1,TC,TL)}
+      if(L===5){const s=u*(sm?1:1.7);rwTent(c,w*(sm?.08:.1),f(w*.1)+18*u,150*s,15*s,t,4.4,1,"#2c1036",TL);if(!sm)rwTent(c,w*.93,f(w*.93)+18*u,170*s,16*s,t,5.2,-1,"#2c1036",TL)}}
+    rwRain(this,c,dt,w,h,u,Math.round(210*area(w,h)),.42,.42);
+    // spray blown off the crests
+    c.fillStyle="rgba(210,228,255,.1)";c.fillRect(0,hz-6*u,w,h-hz+6*u);
+  },
+  O:{hull:"#07070a",hull2:"#1c1a1e",trim:"#5a4a2a",port:"#b23a1e",win:"#ffb84a",mast:"#0a0a0c",rope:"rgba(10,10,14,.7)",sail:"#2a2c33",sail2:"#0d0e12",flag:"#0a0a0c",tat:1,lamp:1,skull:1}
+};
+// ----- 블랙홀: 검은 그림자, 그 둘레로 휘어 도는 빛의 고리, 가로지르는 원반 -----
+SCENES.blackhole={
+  init(w,h){
+    const u=this.u=uOf(h),R=stRand(2015),sm=w<700;this.cx=w*.5;this.cy=h*(sm?.36:.42);this.R=Math.min(w,h)*(sm?.15:.125);
+    this.st=many(Math.round(46*area(w,h)),()=>({a:rr(0,6.28),r:rr(1.6,7),v:rr(.03,.09),s:rr(.6,1.6)}));
+    this.bl=many(90,i=>({a:rr(0,6.28),f:rr(1.25,4.3),s:rr(.5,1.4),l:rr(.25,.8),hot:Math.random()}));
+    this.L=stLayer(w,h,c=>{
+      c.fillStyle="#020207";c.fillRect(0,0,w,h);
+      for(let i=0;i<14;i++){const x=R(0,w),y=R(0,h),r=R(120,340)*u,g=c.createRadialGradient(x,y,0,x,y,r),col=["60,40,110","30,50,110","90,40,60","20,60,80"][i%4];g.addColorStop(0,`rgba(${col},.2)`);g.addColorStop(1,`rgba(${col},0)`);c.fillStyle=g;c.fillRect(x-r,y-r,r*2,r*2)}
+      for(let i=0;i<Math.round(900*area(w,h));i++){c.fillStyle=`rgba(255,255,255,${R(.12,.8)})`;const s=R(.5,1.5);c.fillRect(R(0,w),R(0,h),s,s)}
+      for(let i=0;i<26;i++){const x=R(0,w),y=R(0,h),r=R(1.2,2.4)*u;c.fillStyle=["#cfe0ff","#ffe9c4","#ffffff"][i%3];c.beginPath();c.arc(x,y,r,0,7);c.fill()}
+    });
+  },
+  draw(c,t,dt,w,h){
+    const u=this.u,cx=this.cx,cy=this.cy,R=this.R,dy=cy+R*.1,RY=.105;c.drawImage(this.L,0,0,w,h);
+    // stars pulled slowly round and inward
+    c.fillStyle="rgba(255,244,220,.85)";for(const s of this.st){s.a+=s.v*dt*(8/(s.r*s.r));s.r-=dt*.012;if(s.r<1.5){s.r=rr(5,7);s.a=rr(0,6.28)}const x=cx+Math.cos(s.a)*s.r*R,y=cy+Math.sin(s.a)*s.r*R*.62;c.globalAlpha=Math.min(1,(s.r-1.5)*.5);c.fillRect(x,y,s.s*u,s.s*u)}c.globalAlpha=1;
+    // the wide glow
+    let g=c.createRadialGradient(cx,cy,R*.9,cx,cy,R*4.4);g.addColorStop(0,"rgba(255,150,50,.34)");g.addColorStop(.4,"rgba(255,96,20,.1)");g.addColorStop(1,"rgba(255,80,10,0)");c.fillStyle=g;c.fillRect(cx-R*4.5,cy-R*4.5,R*9,R*9);
+    const disk=(front)=>{c.save();if(front){c.beginPath();c.rect(cx-R*6,dy,R*12,R*2);c.clip()}
+      const dg=c.createLinearGradient(cx-R*4.6,0,cx+R*4.6,0);dg.addColorStop(0,"rgba(255,90,0,0)");dg.addColorStop(.14,"rgba(255,130,30,.75)");dg.addColorStop(.36,"rgba(255,226,160,1)");dg.addColorStop(.47,"rgba(255,255,255,1)");dg.addColorStop(.62,"rgba(255,196,110,.95)");dg.addColorStop(.86,"rgba(255,110,24,.6)");dg.addColorStop(1,"rgba(255,90,0,0)");
+      c.shadowColor="rgba(255,150,50,.9)";c.shadowBlur=16*u;c.fillStyle=dg;c.beginPath();c.ellipse(cx,dy,R*4.6,R*4.6*RY,0,0,7);c.ellipse(cx,dy,R*1.12,R*1.12*RY*.5,0,0,7,true);c.fill("evenodd");c.shadowBlur=0;
+      // brighter knots streaming round the disk; the side coming towards us (left) is brighter
+      for(const b of this.bl){const s=Math.sin(b.a);if((s>0)!==front)continue;const co=Math.cos(b.a),x=cx+co*b.f*R,y=dy+s*b.f*R*RY,al=(.3+.5*b.hot)*(1-co*.45)*(1-(b.f-1.25)/3.4);c.fillStyle=b.hot>.6?`rgba(255,255,255,${al})`:`rgba(255,214,150,${al})`;c.beginPath();c.ellipse(x,y,R*b.l*.5*Math.abs(s)+R*b.l*.12,1.3*u*b.s,0,0,7);c.fill()}
+      c.restore()};
+    for(const b of this.bl)b.a+=dt*.9/Math.pow(b.f,1.5);
+    disk(false);
+    // the far side of the disk, bent up and over (and under) the shadow: the ring of light
+    c.save();c.shadowColor="rgba(255,160,60,1)";c.shadowBlur=22*u;
+    g=c.createRadialGradient(cx,cy,R*.98,cx,cy,R*1.72);g.addColorStop(0,"rgba(255,255,255,1)");g.addColorStop(.16,"rgba(255,238,186,1)");g.addColorStop(.44,"rgba(255,160,60,.82)");g.addColorStop(.8,"rgba(255,96,16,.22)");g.addColorStop(1,"rgba(255,80,10,0)");
+    c.fillStyle=g;c.beginPath();c.ellipse(cx,cy,R*1.72,R*1.64,0,0,7);c.fill();c.restore();
+    // a shimmer running round the ring
+    c.save();c.lineCap="round";for(let i=0;i<3;i++){const a=t*(.5+i*.17)+i*2.1;c.strokeStyle=`rgba(255,255,255,${.3+.2*Math.sin(t*1.7+i)})`;c.lineWidth=(2.4-i*.5)*u;c.beginPath();c.ellipse(cx,cy,R*(1.14+i*.09),R*(1.11+i*.085),0,a,a+1.1);c.stroke()}c.restore();
+    // the shadow, and the thin ring of light right at its edge
+    c.fillStyle="#000";c.beginPath();c.arc(cx,cy,R,0,7);c.fill();
+    c.strokeStyle="rgba(255,244,214,.95)";c.lineWidth=1.6*u;c.beginPath();c.arc(cx,cy,R*1.012,0,7);c.stroke();
+    disk(true);
+  }
+};
+// ----- 빅뱅: 한 점에서 터져 나와 퍼지고, 식어서 별이 되고, 다시 한 점으로 -----
+SCENES.bigbang={
+  init(w,h){
+    const u=this.u=uOf(h),R=stRand(138),sm=w<700;this.cx=w*.5;this.cy=h*(sm?.38:.44);this.mr=Math.hypot(w,h)*.62;
+    this.p=many(Math.round(230*area(w,h)),()=>({a:rr(0,6.28),v:Math.pow(Math.random(),.6),tw:rr(-.5,.9),s:rr(1,3.4),h:[28,44,330,268,200,0][Math.floor(rr(0,6))],k:Math.random()}));
+    this.nb=many(sm?14:24,()=>({a:rr(0,6.28),v:rr(.2,.95),s:rr(90,230),tw:rr(-.4,.7),h:[18,40,330,275,215][Math.floor(rr(0,5))]}));
+    this.g=many(sm?4:7,()=>({a:rr(0,6.28),v:rr(.3,.85),s:rr(14,30),r:rr(0,6.28),h:[210,280,30,330][Math.floor(rr(0,4))]}));
+    this.L=stLayer(w,h,c=>{
+      const g=c.createRadialGradient(this.cx,this.cy,0,this.cx,this.cy,this.mr);g.addColorStop(0,"#2a1040");g.addColorStop(.35,"#150a2c");g.addColorStop(1,"#04030c");c.fillStyle=g;c.fillRect(0,0,w,h);
+      for(let i=0;i<Math.round(500*area(w,h));i++){c.fillStyle=`rgba(255,255,255,${R(.08,.5)})`;const s=R(.5,1.3);c.fillRect(R(0,w),R(0,h),s,s)}
+    });
+  },
+  draw(c,t,dt,w,h){
+    const u=this.u,cx=this.cx,cy=this.cy,T=18,p=(t%T)/T,mr=this.mr;c.drawImage(this.L,0,0,w,h);
+    // 0–.82: expand (fast, then slowing); .82–1: everything falls back to the point
+    const out=p<.82?1-Math.pow(1-p/.82,2.6):Math.pow(1-(p-.82)/.18,2.2),back=p>=.82,al=back?.9:Math.min(1,p*40)*(1-p*.25);
+    c.save();c.globalCompositeOperation="lighter";
+    // the afterglow
+    let g=c.createRadialGradient(cx,cy,0,cx,cy,mr*(.12+out*.7));g.addColorStop(0,`rgba(255,220,170,${.5*(1-out*.75)})`);g.addColorStop(.3,`rgba(255,110,150,${.24*(1-out*.6)})`);g.addColorStop(.7,`rgba(110,90,255,${.14*(1-out*.4)})`);g.addColorStop(1,"rgba(60,80,255,0)");c.fillStyle=g;c.fillRect(0,0,w,h);
+    // shock rings
+    for(const n of this.nb){const r=mr*out*n.v*.8,a=n.a+n.tw*out,x=cx+Math.cos(a)*r,y=cy+Math.sin(a)*r,s=n.s*u*(.35+out*.9),ng=c.createRadialGradient(x,y,0,x,y,s),na=.2*al*(1-out*.4);ng.addColorStop(0,`hsla(${n.h},95%,66%,${na})`);ng.addColorStop(.5,`hsla(${n.h+20},90%,52%,${na*.4})`);ng.addColorStop(1,`hsla(${n.h},90%,50%,0)`);c.fillStyle=ng;c.fillRect(x-s,y-s,s*2,s*2)}
+    if(!back)for(let i=0;i<2;i++){const q=Math.min(1,p*(3-i*1.1)),r=mr*q*(.9-i*.14);if(q>=1)continue;c.strokeStyle=`hsla(${[36,300][i]},100%,74%,${(1-q)*.16})`;c.lineWidth=(70*(1-q)+10)*u;c.beginPath();c.arc(cx,cy,r,0,7);c.stroke();c.strokeStyle=`hsla(${[44,320][i]},100%,88%,${(1-q)*(1-q)*.5})`;c.lineWidth=2*u;c.beginPath();c.arc(cx,cy,r,0,7);c.stroke()}
+    // matter flying out, twisting a little as it goes
+    for(const m of this.p){const r=mr*out*m.v*.95,a=m.a+m.tw*out,x=cx+Math.cos(a)*r,y=cy+Math.sin(a)*r,cool=out*m.v;
+      c.fillStyle=`hsla(${m.h},${90-cool*20}%,${88-cool*22}%,${al*(.45+.5*m.k)})`;
+      if(out<.5&&!back){const tl=mr*(1-out)*.07*m.v;c.strokeStyle=c.fillStyle;c.lineWidth=m.s*u*.8;c.beginPath();c.moveTo(x,y);c.lineTo(x-Math.cos(a)*tl,y-Math.sin(a)*tl);c.stroke()}
+      const pr=m.s*u*(.7+.5*Math.sin(t*3+m.k*20)*m.k);c.beginPath();c.arc(x,y,pr,0,7);c.fill();if(m.k>.78){c.globalAlpha=.22;c.beginPath();c.arc(x,y,pr*3.2,0,7);c.fill();c.globalAlpha=1}}
+    // the first galaxies: small spirals that fade in once things have cooled
+    const ga=back?out:Math.max(0,(p-.3)/.25);if(ga>0)for(const q of this.g){const r=mr*out*q.v*.8,x=cx+Math.cos(q.a)*r,y=cy+Math.sin(q.a)*r,s=q.s*u*(back?out:1);
+      const gg=c.createRadialGradient(x,y,0,x,y,s);gg.addColorStop(0,`hsla(${q.h},90%,92%,${.8*Math.min(1,ga)})`);gg.addColorStop(.3,`hsla(${q.h},90%,70%,${.3*Math.min(1,ga)})`);gg.addColorStop(1,`hsla(${q.h},90%,60%,0)`);
+      c.save();c.translate(x,y);c.rotate(q.r+t*.12);c.scale(1,.45);c.fillStyle=gg;c.fillRect(-s,-s,s*2,s*2);c.strokeStyle=`hsla(${q.h},90%,86%,${.4*Math.min(1,ga)})`;c.lineWidth=1.2*u;for(let arm=0;arm<2;arm++){c.beginPath();for(let i=0;i<14;i++){const aa=arm*Math.PI+i*.34,rr2=s*(.12+i*.06);c.lineTo(Math.cos(aa)*rr2,Math.sin(aa)*rr2)}c.stroke()}c.restore()}
+    // the point itself: always there, swelling just before the next bang
+    const core=(back?1.2+(1-out)*2.6:1)*(1+.12*Math.sin(t*5)),cr=16*u*core;g=c.createRadialGradient(cx,cy,0,cx,cy,cr*4);g.addColorStop(0,"rgba(255,255,255,1)");g.addColorStop(.15,"rgba(255,236,170,.9)");g.addColorStop(.4,"rgba(255,120,170,.4)");g.addColorStop(1,"rgba(120,90,255,0)");c.fillStyle=g;c.fillRect(cx-cr*4,cy-cr*4,cr*8,cr*8);
+    c.strokeStyle="rgba(255,255,255,.7)";c.lineWidth=1.4*u;for(let i=0;i<4;i++){const a=i*Math.PI/4+t*.1,l=cr*(2.4+(i%2)*1.6);c.beginPath();c.moveTo(cx-Math.cos(a)*l,cy-Math.sin(a)*l);c.lineTo(cx+Math.cos(a)*l,cy+Math.sin(a)*l);c.stroke()}
+    // the bang: one soft flash, never a strobe
+    if(p<.05){g=c.createRadialGradient(cx,cy,0,cx,cy,mr);const a=(1-p/.05)*.5;g.addColorStop(0,`rgba(255,255,255,${a})`);g.addColorStop(.5,`rgba(255,220,190,${a*.5})`);g.addColorStop(1,"rgba(255,200,220,0)");c.fillStyle=g;c.fillRect(0,0,w,h)}
+    c.restore();
+  }
+};
+// ----- 이름 등록 -----
+Object.assign(SITE_TH,{galleon:{n:"대항해 범선",scene:"galleon",bgm:"ocean"},pirate:{n:"검은 해적선",scene:"pirate",bgm:"ocean"},blackhole:{n:"블랙홀",scene:"blackhole",bgm:"starsong"},bigbang:{n:"빅뱅",scene:"bigbang",bgm:"starsong"}});
+for(const k of["rgsail","rgsea","rgkraken","lvbh","lvbb"])TITLE_ST.add(k);
+for(const k of["tempest","bigbang"])NICK_FX.add(k);
+// ----- 항해 보상: 한 항해에서 통과한 스테이지 수로 받는다 (서버 claim_rogue_rewards 가 내 최고 기록을 보고 넣어 준다) -----
+const RW_ROGUE=[[3,"칭호","노련한 항해사"],[3,"카드 뒷면","폭풍 해도"],[6,"테마","대항해 범선"],[6,"닉네임 효과","폭풍우"],[9,"칭호","일곱 바다의 패자"],[9,"카드 앞면","심해의 밤"],[12,"테마","검은 해적선"],[15,"칭호","크라켄 학살자"]];
+const RW={busy:false,uid:null};
+function rwRogueHTML(best){
+  return`<details class="lvrw rwrg"${best<3?" open":""}><summary>⚓ 항해 보상 <b>${RW_ROGUE.filter(r=>best>=r[0]).length} / ${RW_ROGUE.length}</b></summary><ul>${RW_ROGUE.map(r=>`<li class="${best>=r[0]?"got":""}"><span class="rwst">${r[0]}</span><span class="rw"><b>${r[2]}</b><small>${r[1]} · 스테이지 ${r[0]}개 통과</small></span><i>${best>=r[0]?"받음":"🔒"}</i></li>`).join("")}</ul>
+    <p class="lvnote">한 번의 항해에서 통과한 스테이지 수로 받아요(로그인한 계정의 기록). 포인트로는 살 수 없고, 받은 보상은 꾸미기 상점의 해당 탭에서 장착해요.</p></details>`;
+}
+async function rwClaim(){
+  if(!ACC.sb||!ACC.uid||RW.busy)return;RW.busy=true;
+  try{const cr=await ACC.sb.rpc("claim_rogue_rewards");const got=cr&&!cr.error&&Array.isArray(cr.data)?cr.data:[];
+    if(got.length){for(const g of got){if(typeof SHOP!=="undefined"&&SHOP.owned)SHOP.owned.add(g.id)}
+      toast(`⚓ 항해 보상을 받았어요: ${got.map(g=>g.name).join(", ")}`);try{if(!$("shop").hidden)loadShop()}catch(e){}}
+  }catch(e){}finally{RW.busy=false}
+}
+setInterval(()=>{if(ACC.uid&&RW.uid!==ACC.uid){RW.uid=ACC.uid;setTimeout(rwClaim,4000)}if(!ACC.uid)RW.uid=null},1500);
+/* ---------- /달성 보상 ---------- */
+/*RW-JS-END*/
+/*UIK-JS-BEGIN*/
+// 테마별 UI 한 벌의 제목 글꼴: 그 테마를 쓸 때만 받아 온다 (skins/uikit_gen.py 가 만든 블록)
+const UIK_FONT={"lavender": "Gowun+Dodum", "mint": "Jua", "coral": "Bagel+Fat+One", "midnight": "Orbit", "mocha": "Gowun+Batang", "spring": "Gaegu", "summer": "Jua", "autumn": "Song+Myung", "winter": "Hi+Melody", "halloween": "Kirang+Haerang", "ocean": "Do+Hyeon", "cave": "Gugi", "deep": "Sunflower:wght@500", "sakura": "Yeon+Sung", "resort": "Bagel+Fat+One", "steam": "Stylish", "starobs": "Orbit", "nova": "Gugi", "noir": "Black+And+White+Picture", "galleon": "Song+Myung", "pirate": "Black+And+White+Picture", "blackhole": "Orbit", "bigbang": "Gugi"};
+function uikFont(k){const f=UIK_FONT[k];if(!f||document.getElementById("uikf-"+k))return;try{const l=document.createElement("link");l.id="uikf-"+k;l.rel="stylesheet";l.href="https://fonts.googleapis.com/css2?family="+f+"&display=swap";document.head.appendChild(l)}catch(e){}}
+/*UIK-JS-END*/
 function applySiteTheme(key){
   const th=SITE_TH[key]||null;ST.key=th?key:"";
   const root=document.documentElement;root.dataset.site=ST.key;
@@ -6414,6 +6683,7 @@ function applySiteTheme(key){
     ST.scene=Object.create(SCENES[th.scene]);ST.t=0;stSize();ST.scene.draw(ST.ctx,0,.016,ST.w,ST.h);stKick();
   }else{ST.scene=null;if(ST.cv){ST.cv.remove();ST.cv=null}}
   root.classList.toggle("scenic",!!(th&&th.scene));
+  uikFont(ST.key);
   store.set("yd-site",ST.key);
   if(typeof bgmRefresh==="function")bgmRefresh();
 }
@@ -6655,12 +6925,12 @@ applySiteTheme(store.get("yd-site-mine")||"");
    Experience is worked out on the server from every recorded game (levels_of / my_level), so nothing is
    stored here. A badge with the level sits beside names; my own page shows the bar to the next level. */
 const LVL={me:null,ph:null,busy:false};
-const LV_TIERS=[[50,"l6","초신성"],[40,"l5","다이아"],[30,"l4","플래티넘"],[20,"l3","골드"],[10,"l2","실버"],[1,"l1","브론즈"]];
+const LV_TIERS=[[100,"l8","빅뱅"],[75,"l7","블랙홀"],[50,"l6","초신성"],[40,"l5","다이아"],[30,"l4","플래티넘"],[20,"l3","골드"],[10,"l2","실버"],[1,"l1","브론즈"]];
 function lvHTML(lv){if(!(lv>=1))return"";const t=LV_TIERS.find(x=>lv>=x[0]);return`<span class="lvb ${t[1]}" role="img" title="레벨 ${lv} · ${t[2]} 등급" aria-label="레벨 ${lv}">${lv}</span>`}
 function lvOfCidHTML(cid){try{return lvHTML(lvOfUid(uidOf(cid)))}catch(e){return""}}
 function lvOfUid(uid){if(!isUUID(uid))return 0;winsOf(uid);const c=winsCache.get(uid);return c&&c.lv||0}
 // what each level gives (the items themselves live in the shop tabs; they cannot be bought)
-const LV_REWARDS=[[5,"칭호","별지기"],[10,"주사위","별빛 주사위"],[15,"카드 뒷면","별자리"],[20,"이모티콘 3종","반짝반짝! · 소원을 빌어 봐 · 별 따러 가자!"],[25,"카드 앞면","별밤"],[30,"BGM","별의 노래"],[35,"닉네임 효과","별무리"],[40,"테마","별빛 천문대"],[50,"주사위 · 테마","초신성 주사위 · 초신성"]];
+const LV_REWARDS=[[5,"칭호","별지기"],[10,"주사위","별빛 주사위"],[15,"카드 뒷면","별자리"],[20,"이모티콘 3종","반짝반짝! · 소원을 빌어 봐 · 별 따러 가자!"],[25,"카드 앞면","별밤"],[30,"BGM","별의 노래"],[35,"닉네임 효과","별무리"],[40,"테마","별빛 천문대"],[50,"주사위 · 테마","초신성 주사위 · 초신성"],[75,"칭호 · 카드 뒷면 · 테마","사건의 지평선 · 블랙홀 · 블랙홀"],[100,"칭호 · 닉네임 효과 · 카드 앞면 · 테마","빅뱅 · 빅뱅 · 빅뱅 · 빅뱅"]];
 function lvRewardsHTML(lv){
   return`<details class="lvrw"${lv<5?" open":""}><summary>레벨 보상 <b>${LV_REWARDS.filter(r=>lv>=r[0]).length} / ${LV_REWARDS.length}</b></summary><ul>${LV_REWARDS.map(r=>`<li class="${lv>=r[0]?"got":""}">${lvHTML(r[0])}<span class="rw"><b>${r[2]}</b><small>${r[1]}</small></span><i>${lv>=r[0]?"받음":"🔒"}</i></li>`).join("")}</ul>
     <p class="lvnote">레벨 보상은 포인트로 살 수 없어요. 받은 보상은 꾸미기 상점의 해당 탭에서 장착하고, 이모티콘은 채팅의 😊에서 바로 쓸 수 있어요.</p></details>`;
@@ -6857,8 +7127,11 @@ const RGD={
     {id:"rum",n:"럼주 통",r:1,p:6,d:"턴마다 굴림 +1"},
     {id:"pearl",n:"진주 조개",r:2,p:8,d:"풀하우스·포카인드·스트레이트·요트를 낼 때마다 배수 +1이 영구히 쌓여요"},
     {id:"hat",n:"선장의 모자",r:2,p:8,d:"같은 눈이 3개 이상이면 배수 ×2, 요트 족보는 ×5"},
-    {id:"gull",n:"갈매기",r:2,p:8,d:"스테이지마다 턴 +1"}
+    {id:"gull",n:"갈매기",r:2,p:8,d:"스테이지마다 턴 +1"},
+    {id:"echo",n:"메아리 소라",r:2,p:8,d:"스테이지마다 한 번, 이미 쓴 족보를 한 번 더 쓸 수 있어요"}
   ],
+  // who stands in the way (only how the target is shown: the monster's HP is the stage target, the damage is the score). Every 3rd stage, the storm, is the kraken.
+  mons:[{id:"crab",n:"꽃게"},{id:"jelly",n:"해파리"},{id:"puffer",n:"복어"},{id:"shark",n:"상어"}],boss:{id:"kraken",n:"크라켄"},
   dice:[
     {id:"heavy",n:"묵직한 주사위",s:"묵직",d:"6이 두 배로 잘 나와요",f:[1,2,3,4,5,6,6],c:"#e08a2e"},
     {id:"odd",n:"홀수 주사위",s:"홀수",d:"1·3·5만 나와요",f:[1,3,5],c:"#3f8fd6"},
@@ -6879,7 +7152,7 @@ const RGD={
     {id:"fog",n:"짙은 안개",d:"턴마다 굴림 -1"},
     {id:"head",n:"역풍",d:"상단 족보(Aces~Sixes) 점수가 절반"},
     {id:"whirl",n:"소용돌이",d:"턴 -1"},
-    {id:"wave",n:"높은 파도",d:"목표 점수 +30%"},
+    {id:"wave",n:"높은 파도",d:"괴물 체력 +30%"},
     {id:"calm",n:"무풍",d:"족보 강화 효과가 꺼져요"}
   ]
 };
@@ -6887,6 +7160,10 @@ const rgBy=(list,id)=>list.find(x=>x.id===id)||null;
 let rgRand=Math.random;
 const rgInt=n=>Math.floor(rgRand()*n);
 const rgHas=(run,id)=>run.relics.find(x=>x.id===id)||null;
+const rgEul=w=>{const k=w.charCodeAt(w.length-1)-0xAC00;return w+(k>=0&&k<11172&&k%28?"을":"를")};
+const rgMon=n=>n%3===0?RGD.boss:RGD.mons[(n-1-Math.floor(n/3))%RGD.mons.length];
+// the 메아리 소라 relic: one box that was already used may be scored once more in this stage
+const rgEchoOk=run=>!!(run.st&&rgHas(run,"echo")&&!run.st.echo);
 function rgSlots(run){return RGD.slots+(run.ship==="merchant"?1:0)-(run.ship==="swift"?1:0)}
 function rgTurnsOf(run,storm){return Math.max(1,RGD.turns+(rgHas(run,"gull")?1:0)+(run.ship==="swift"?1:0)-(storm==="whirl"?1:0))}
 function rgRollsOf(run){return Math.max(1,RGD.rolls+(rgHas(run,"rum")?1:0)-(run.st&&run.st.storm==="fog"?1:0))}
@@ -6944,13 +7221,14 @@ function rgStartStage(run){
 // score box c with the dice on the table; returns the breakdown, or null when not allowed
 function rgPick(run,c){
   const st=run.st,b=st&&st.b;
-  if(run.phase!=="play"||!b||b.rolling||b.rolls<1||st.used[c]!==null)return null;
+  const again=!!st&&st.used[c]!==null;
+  if(run.phase!=="play"||!b||b.rolling||b.rolls<1||(again&&!rgEchoOk(run)))return null;
   const pre=calc(b.dice,c),pearl=rgHas(run,"pearl");
   if(pearl&&pre>0&&c>=7)pearl.k=(pearl.k||0)+1;
   const r=rgScore(run,b.dice,c,{rolls:b.rolls,last:st.turn===st.turns-1});
   let coin=0;if(r.total>0)b.dice.forEach((v,i)=>{if(run.dice[i]==="coin"&&v===6)coin+=2});
   run.gold+=coin;r.coin=coin;r.c=c;
-  st.used[c]=r.total;st.score+=r.total;run.total+=r.total;run.best=Math.max(run.best,r.total);st.turn++;st.lastPts=r;
+  st.used[c]=(again?st.used[c]:0)+r.total;if(again){st.echo=true;r.again=true}st.score+=r.total;run.total+=r.total;run.best=Math.max(run.best,r.total);st.turn++;st.lastPts=r;
   const keep=b.rollId;st.b=rgFreshBoard();st.b.rollId=keep;
   if(st.score>=st.target){
     const left=st.turns-st.turn,parts=[["스테이지 통과",RGD.clearGold]];
@@ -7009,6 +7287,23 @@ const RGPX={
        n:"#6f6a78",o:"#b9b3a6",p:"#efe6cf",q:"#fffaf0",
        r:"#1f6b4a",s:"#59b86a"},
   spr:{
+shell:`
+................
+......0000......
+....00qqpp00....
+...0qqppppoo0...
+..0qp0000ppo0...
+..0qp0mm0ppo0...
+.0qpp0mlm0po0...
+.0qppp000ppo0...
+.0qpppppppoo0...
+..0qppppppo0....
+..0pqppppoo0....
+...0ppppoo0.....
+....0ppoo0......
+.....0oo0.......
+......00........
+................`,
 coin:`
 ................
 ................
@@ -7521,7 +7816,7 @@ mute:`
 ................`
   },
   /* which sprite stands for which relic / storm */
-  rel:{compass:"compass",light:"light",sails:"sails",chart:"chart",barn:"barn",star:"star6",map:"tmap",log:"logb",wind:"wind",tide:"tide",last:"shot",chest:"chest",rum:"rum",pearl:"pearl",hat:"hat",gull:"gull"},
+  rel:{compass:"compass",light:"light",sails:"sails",chart:"chart",barn:"barn",star:"star6",map:"tmap",log:"logb",wind:"wind",tide:"tide",last:"shot",chest:"chest",rum:"rum",pearl:"pearl",hat:"hat",gull:"gull",echo:"shell"},
   stm:{fog:"fog",head:"wind",whirl:"whirl",wave:"wave",calm:"calm"},
   _c:{},
   rows(name){return this.spr[name].trim().split("\n").map(r=>(r+"................").slice(0,16))},
@@ -7539,38 +7834,68 @@ mute:`
   },
   shipSwap:{sail:null,merchant:{q:"i",p:"h",o:"g"},fisher:{q:"5",p:"4",o:"3"},explorer:{q:"m",p:"l",o:"k"},cargo:{q:"e",p:"d",o:"c"},swift:{q:"q",p:"5",o:"4",d:"l",e:"m",c:"k"}},
   ship(id){return this.cv("boat",this.shipSwap[id]||null,"@"+id)},
-  /* n×n die (n = 16 or 24 dots): face 1..6; face -1,-2,-3 = tumbling frames. type: a special die's id (its own colours) */
+  /* a monster, 16×16, drawn by rule: a round body in its own three colours + what makes it that animal + a face.
+     face 0 fine, 1 worried (a sweat drop), 2 hurting (teary, mouth open), 3 knocked out (X eyes, tongue out) */
+  monCol:{crab:["k","l","m","q"],jelly:["3","4","5","q"],puffer:["g","h","i","q"],shark:["n","o","p","q"],kraken:["j","k","l","m"]},
+  mon(kind,face){
+    const id="mon"+kind+face;if(this._c[id])return this._c[id];
+    const P=this.pal,[D,M,L,H]=(this.monCol[kind]||this.monCol.crab).map(k=>P[k]),O=P["0"],W=P.q,T=kind==="crab"||kind==="kraken"?P.m:P.l,B=P["4"];
+    const c=document.createElement("canvas");c.width=c.height=16;const x=c.getContext("2d"),g=[];for(let i=0;i<256;i++)g.push(null);
+    const set=(a,b,k)=>{if(a>=0&&a<16&&b>=0&&b<16)g[b*16+a]=k},get=(a,b)=>a>=0&&a<16&&b>=0&&b<16?g[b*16+a]:null;
+    const blob=(cx,cy,rx,ry,flat)=>{for(let b=0;b<16;b++)for(let a=0;a<16;a++){const dx=(a-cx)/rx,dy=(b-cy)/ry;if(dx*dx+dy*dy<=1&&(flat==null||b<=flat))set(a,b,dy<-.5&&dx<.2?L:dy>.7||dx>.85?D:M)}};
+    if(kind==="jelly"){blob(7.5,6.5,6,5.5,10);for(const a of[3,6,9,12])for(let b=11;b<15;b++)set(a+((b%2)?0:(a<8?-1:1)),b,b<13?M:D)}
+    else if(kind==="crab"){blob(7.5,8.5,5.5,4.5);for(const s of[-1,1]){const a=s<0?1:12;for(let i=0;i<3;i++)for(let j=0;j<3;j++)set(a+i,2+j,i===1&&j===0?null:M);set(a+1,5,D);set(s<0?3:12,6,D)}for(const a of[3,5,10,12])set(a,14,D)}
+    else if(kind==="puffer"){blob(7.5,8,5.5,5.5);for(const[a,b]of[[7,1],[2,3],[13,3],[0,8],[15,8],[2,13],[13,13],[8,14]])set(a,b,H);set(1,8,D);set(14,8,D)}
+    else if(kind==="shark"){blob(7.5,8.5,6,5);for(let i=0;i<3;i++)for(let a=7-i;a<=8+i;a++)set(a,1+i,i?M:L);for(const a of[5,7,9])set(a,12,W)}
+    else{blob(7.5,6.5,6,5.5,11);for(const a of[2,5,10,13]){set(a,12,M);set(a,13,M);set(a+(a<8?-1:1),14,D);set(a,14,M)}set(7,12,D);set(8,12,D);set(4,1,H);set(11,1,H)}
+    // outline: every empty dot that touches the body
+    const body=g.slice();for(let b=0;b<16;b++)for(let a=0;a<16;a++)if(!body[b*16+a]&&[[1,0],[-1,0],[0,1],[0,-1]].some(([i,j])=>{const q=a+i,r=b+j;return q>=0&&q<16&&r>=0&&r<16&&body[r*16+q]}))g[b*16+a]=O;
+    // face: eyes at x 4-6 and 9-11, y 6-8 (jelly and kraken sit a little higher); mouth under them
+    const ey=kind==="jelly"||kind==="kraken"?5:kind==="crab"?7:6,my=ey+4;
+    for(const ex of[4,9]){
+      if(face===3){for(let i=0;i<3;i++)for(let j=0;j<3;j++)set(ex+i,ey+j,L);for(let i=0;i<3;i++){set(ex+i,ey+i,O);set(ex+2-i,ey+i,O)}}
+      else if(face===2){for(let i=0;i<3;i++){set(ex+i,ey+1,O);set(ex+i,ey,M)}set(ex+1,ey+2,B);set(ex+1,ey+3,B)}
+      else{for(let i=0;i<3;i++)for(let j=0;j<3;j++)set(ex+i,ey+j,W);set(ex+(face===1?1:ex<8?2:0),ey+(face===1?2:1),O);if(face===1)set(ex+1,ey+1,O)}
+    }
+    if(face===0){set(6,my,O);set(7,my+1,O);set(8,my+1,O);set(9,my,O)}
+    else if(face===1){for(let a=6;a<10;a++)set(a,my,O);set(13,ey-2,B);set(13,ey-1,B);set(12,ey-1,P["5"])}
+    else if(face===2){for(let a=6;a<10;a++){set(a,my,O);set(a,my+1,O)}set(7,my,P.j);set(8,my,P.j)}
+    else{for(let a=6;a<10;a++)set(a,my,O);set(7,my+1,T);set(8,my+1,T);set(7,my+2,T);set(8,my+2,P.k)}
+    for(let b=0;b<16;b++)for(let a=0;a<16;a++){const k=g[b*16+a];if(k){x.fillStyle=k;x.fillRect(a,b,1,1)}}
+    return this._c[id]=c;
+  },
+  /* n×n die (n = 16, 20 or 24 dots): face 1..6; face -1,-2,-3 = tumbling frames. type: a special die's id (its own colours) */
   die(face,type,n){
-    n=n===16?16:24;const id="die"+face+"|"+(type||"")+"|"+n;if(this._c[id])return this._c[id];
+    n=n===16?16:n===20?20:24;const id="die"+face+"|"+(type||"")+"|"+n;if(this._c[id])return this._c[id];
     const [L,M,S,P]=(type&&this.dieCol[type])||["#fffaf0","#efe6cf","#b9b3a6","#0f1626"],O="#0f1626";
     const c=document.createElement("canvas");c.width=c.height=n;const x=c.getContext("2d");
-    const rc=(a,b,w,h,k)=>{x.fillStyle=k;x.fillRect(a,b,w,h)},big=n===24,ps=big?4:2;
+    const rc=(a,b,w,h,k)=>{x.fillStyle=k;x.fillRect(a,b,w,h)},big=n>=20,ps=big?4:2;
     const pip=(a,b)=>{if(big){rc(a,b+1,4,2,P);rc(a+1,b,2,4,P)}else rc(a,b,2,2,P)};
     if(face===-1||face===-2){ // seen corner-on
       const hf=n/2;
       for(let y=0;y<n;y++){const d=y<hf?y:n-1-y,w=Math.min(hf-1,d+1);for(let i=hf-w-1;i<hf+w+1;i++){const edge=i===hf-w-1||i===hf+w||y===0||y===n-1;rc(i,y,1,1,edge?O:(i<hf?(y<hf?L:M):(y<hf?M:S)))}}
-      const m=hf-ps/2,o=big?6:4;
+      const m=hf-ps/2,o=n===24?6:n===20?5:4;
       (face===-1?[[m,m-o],[m-o,m],[m+o,m],[m,m+o]]:[[m,m],[m-o,m],[m+o,m]]).forEach(([a,b])=>pip(a,b));
       return this._c[id]=c;
     }
     if(face===-3){ // seen from the front and a little above: the top face as a band, the front face under it. Same outline and size as a resting die (a flat, squashed picture looked like a bent die)
-      if(big){rc(2,0,20,24,O);rc(0,2,24,20,O);rc(1,1,22,22,O);rc(2,1,20,22,M);rc(1,2,22,20,M)}else{rc(1,0,14,16,O);rc(0,1,16,14,O);rc(1,1,14,14,M)}
-      const tb=big?8:5,e=big?2:1,q=big?5:3;
+      if(big){rc(2,0,n-4,n,O);rc(0,2,n,n-4,O);rc(1,1,n-2,n-2,O);rc(2,1,n-4,n-2,M);rc(1,2,n-2,n-4,M)}else{rc(1,0,14,16,O);rc(0,1,16,14,O);rc(1,1,14,14,M)}
+      const tb=n===24?8:n===20?7:5,e=big?2:1,q=n===24?5:n===20?4:3,py=n===24?3:2;
       rc(e,1,n-2*e,1,L);rc(1,2,n-2,tb-2,L);rc(1,tb,n-2,1,S);rc(e+1,n-2,n-2*e-2,1,S);
-      pip(q,big?3:2);pip(n-ps-q,big?3:2);
-      pip(q,tb+(big?3:2));pip(n-ps-q,n-ps-(big?3:2));
+      pip(q,py);pip(n-ps-q,py);
+      pip(q,tb+(big?3:2));pip(n-ps-q,n-ps-(n===24?3:2));
       return this._c[id]=c;
     }
     if(big){
-      rc(2,0,20,24,O);rc(0,2,24,20,O);rc(1,1,22,22,O);
-      rc(2,1,20,22,M);rc(1,2,22,20,M);
-      rc(2,1,19,1,L);rc(1,2,1,19,L);rc(2,2,18,18,L);
-      rc(3,21,19,1,S);rc(21,3,1,19,S);rc(20,20,2,2,S);rc(4,22,16,1,S);rc(22,4,1,16,S);
+      rc(2,0,n-4,n,O);rc(0,2,n,n-4,O);rc(1,1,n-2,n-2,O);
+      rc(2,1,n-4,n-2,M);rc(1,2,n-2,n-4,M);
+      rc(2,1,n-5,1,L);rc(1,2,1,n-5,L);rc(2,2,n-6,n-6,L);
+      rc(3,n-3,n-5,1,S);rc(n-3,3,1,n-5,S);rc(n-4,n-4,2,2,S);rc(4,n-2,n-8,1,S);rc(n-2,4,1,n-8,S);
     }else{
       rc(1,0,14,16,O);rc(0,1,16,14,O);
       rc(1,1,14,14,L);rc(13,2,1,12,M);rc(2,13,12,1,M);rc(14,2,1,13,S);rc(2,14,13,1,S);
     }
-    const X=big?[4,10,16]:[3,7,11],at={1:[[1,1]],2:[[0,0],[2,2]],3:[[0,0],[1,1],[2,2]],4:[[0,0],[2,0],[0,2],[2,2]],5:[[0,0],[2,0],[1,1],[0,2],[2,2]],6:[[0,0],[2,0],[0,1],[2,1],[0,2],[2,2]]}[face]||[];
+    const X=n===24?[4,10,16]:n===20?[3,8,13]:[3,7,11],at={1:[[1,1]],2:[[0,0],[2,2]],3:[[0,0],[1,1],[2,2]],4:[[0,0],[2,0],[0,2],[2,2]],5:[[0,0],[2,0],[1,1],[0,2],[2,2]],6:[[0,0],[2,0],[0,1],[2,1],[0,2],[2,2]]}[face]||[];
     at.forEach(([i,j])=>pip(X[i],X[j]));
     return this._c[id]=c;
   },
@@ -7748,7 +8073,7 @@ function rgmStop(){
 function rgmStart(key){
   const tr=RGM.TR[key],c=S.ctx;if(!tr||!c)return;
   rgmStop();rgmBuild(tr);
-  if(!RGM.bus){RGM.bus=c.createGain();RGM.bus.connect(S.lim||c.destination)}   // through the page's safety limiter, so music + a loud effect cannot peak together
+  if(!RGM.bus){RGM.bus=c.createGain();RGM.bus.connect(c.destination)}
   RGM.bus.gain.value=.85*BG.vol;
   RGM.out=c.createGain();RGM.out.gain.value=.0001;RGM.out.gain.setTargetAtTime(.9,c.currentTime,.12);RGM.out.connect(RGM.bus);
   RGM.key=key;RGM.tr=tr;RGM.step=0;RGM.next=c.currentTime+.15;
@@ -7770,8 +8095,15 @@ function rgMusicCycle(){
 // a short gap in the music so a jingle can be heard
 function rgMusicHush(ms){RGM.hush=Date.now()+ms;rgMusicSync();setTimeout(rgMusicSync,ms+30)}
 /* ---------- effects (same chip voices, through the effects volume) ---------- */
+// While a run is open the page's leveller evens the effects out: one sound stays as loud as before, several at once are held to about twice that
+// (measured with tools-claude/pw/rgloud.js: before, 0.10 for one sound and 0.41 for a landing + combo call + score + clear jingle together).
+// The browser's compressor adds its own make-up gain; the 0.48 after it takes that back. The music does not go through it.
+function rgLimit(on){
+  const l=S.lim,g=S.limG;if(!l||!g||S.limOn===!!on)return;S.limOn=!!on;
+  try{l.threshold.value=on?-24:0;l.knee.value=on?10:0;l.ratio.value=on?4:1;l.attack.value=.002;l.release.value=.15;g.gain.value=on?.48:1}catch(e){}
+}
 function rgSfx(k,a){
-  if(!ready())return;
+  if(!ready())return;rgLimit(true);
   const c=S.ctx,o=S.master,t=c.currentTime+.01,n=(dt,m,d,v,duty)=>rgmTone(c,o,t+dt,m,d,v||.11,{duty:duty||.25,dec:1});
   switch(k){
     case"pick":n(0,76,.06);n(.06,83,.1);break;
@@ -7944,6 +8276,7 @@ async function rgSubmit(){
       R.pts=data.pts;R.day=isInt(data.day,0,9999)?data.day:null;R.dayMax=isInt(data.day_max,1,9999)?data.day_max:40;
       const got=Array.isArray(data.ach)?data.ach.filter(x=>x&&typeof x.name==="string"&&isInt(x.points,0,1000)):[];
       R.ach=got.map(x=>({name:x.name,points:x.points}));RG.acat=null;
+      try{if(typeof rwClaim==="function")setTimeout(rwClaim,1800)}catch(e){}
       if(!data.dup){for(const x of got)ACH.queue.push(x);achShow()}
     }
     if(RG.run===R)rgSave();
@@ -7992,9 +8325,13 @@ function rgRender(){
   const st=R.st,b=st.b,v=rgView(),total=rgRollsOf(R),left=total-b.rolls,playing=ph==="play";
   $("rgStage").innerHTML="스테이지<b>"+(R.reward?R.reward.stage:R.stage)+"</b>";
   $("rgStorm").hidden=!st.storm;if(st.storm)$("rgStorm").innerHTML="폭풍 · "+rgStormHTML(st.storm);
-  $("rgScoreNow").textContent=rgN(st.score);$("rgTarget").textContent=rgN(st.target);
-  const seg=20,on=Math.min(seg,Math.floor(st.score/st.target*seg)),barH=on+"/"+seg;
-  if(RG.barH!==barH){RG.barH=barH;$("rgBar").innerHTML=Array.from({length:seg},(_,i)=>`<i class="${i<on?"on":""}${i<on&&i>=on-2&&on<seg?" hi":""}"></i>`).join("")}
+  // the stage target is shown as a monster's HP: what is left = target - score. Its face gets more worn as the HP goes, and it is knocked out at 0.
+  const hp=Math.max(0,st.target-st.score),mon=rgMon(R.reward?R.reward.stage:R.stage),face=hp<=0?3:hp<=st.target/3?2:hp<=st.target*2/3?1:0;
+  $("rgScoreNow").textContent=rgN(hp);$("rgTarget").textContent=rgN(st.target);$("rgMonName").textContent=mon.n;
+  const monH=mon.id+face;if(RG.monH!==monH){RG.monH=monH;$("rgMon").innerHTML=RGPX.img(RGPX.mon(mon.id,face),2);$("rgMon").classList.toggle("ko",face===3)}
+  const hitK=st.gid+":"+st.score;if(RG.hitK!==hitK){if(RG.hitK!==undefined&&st.score>0&&RG.hitK.split(":")[0]===String(st.gid)&&!reduced){const m=$("rgMon");m.classList.remove("hit");void m.offsetWidth;m.classList.add("hit")}RG.hitK=hitK}
+  const seg=20,on=hp<=0?0:Math.max(1,Math.ceil(hp/st.target*seg)),barH=on+"/"+seg;
+  if(RG.barH!==barH){RG.barH=barH;$("rgBar").innerHTML=Array.from({length:seg},(_,i)=>`<i class="${i<on?"on":""}${i<on&&on<=seg/3?" low":""}"></i>`).join("")}
   $("rgTurns").innerHTML="남은 턴"+Array.from({length:st.turns},(_,i)=>`<i class="${i<st.turns-st.turn?"on":""}"></i>`).join("");
   $("rgNext").innerHTML=`${R.stage%3===2?"다음 스테이지":"2스테이지 뒤"} 폭풍: `+rgStormHTML(R.nextStorm);
   $("rgNext").hidden=!!st.storm||ph!=="play";
@@ -8018,10 +8355,13 @@ function rgRender(){
   rgTrayKick(true);
   // boxes
   const can=playing&&b.rolls>0&&!b.rolling&&!bz,lastTurn=st.turn===st.turns-1;
-  const pv=can?CATS.map((_,c)=>st.used[c]===null?rgScore(R,b.dice,c,{rolls:b.rolls,last:lastTurn,peek:true}):null):[],top=can?Math.max(0,...pv.map(r=>r?r.total:0)):0;
+  const echo=rgEchoOk(R);
+  const pv=can?CATS.map((_,c)=>st.used[c]===null||echo?rgScore(R,b.dice,c,{rolls:b.rolls,last:lastTurn,peek:true}):null):[],top=can?Math.max(0,...pv.map(r=>r?r.total:0)):0;
   let h="";
   for(let c=0;c<12;c++){
     const used=st.used[c],lv=R.lv[c],lvH=lv>1?`<em class="${st.storm==="calm"?"off":""}">Lv${lv}</em>`:"";
+    if(used!==null&&can&&echo){const r=pv[c];
+      h+=`<button type="button" class="rg-c again${r.total?"":" zero"}${r.total&&r.total===top?" best":""}" data-c="${c}"><span class="nm">${CATS[c][0]}${lvH}</span><span class="pv"><b>+${rgN(r.total)}</b><small>한 번 더</small></span></button>`;continue}
     if(used!==null){h+=`<div class="rg-c used"><span class="nm">${CATS[c][0]}</span><span class="pv"><b>${rgN(used)}</b><small>끝</small></span></div>`;continue}
     if(can){const r=pv[c];
       h+=`<button type="button" class="rg-c${r.total?"":" zero"}${r.total&&r.total===top?" best":""}" data-c="${c}"><span class="nm">${CATS[c][0]}${lvH}</span><span class="pv"><b>${rgN(r.total)}</b>${r.total?`<small><span class="bs">${rgN(r.base+r.add)}</span>×<span class="ml">${rgN(r.mult*r.x)}</span></small>`:""}</span></button>`}
@@ -8045,7 +8385,7 @@ function rgRender(){
 function rgClearUI(){
   const R=RG.run,w=R.reward;
   $("rgClearTitle").textContent="스테이지 "+w.stage+" 통과!";
-  $("rgClearBody").innerHTML=`<p class="rg-big">${rgN(w.score)} <small>/ 목표 ${rgN(w.target)}</small></p><ul class="rg-rw">${w.parts.map(p=>`<li><span>${esc(p[0])}</span><b>${rgCoin("+"+p[1])}</b></li>`).join("")}<li class="sum"><span>받은 금화</span><b>${rgCoin("+"+w.sum)}</b></li></ul>`;
+  $("rgClearBody").innerHTML=`<p class="rg-big rg-kobox">${RGPX.img(RGPX.mon(rgMon(w.stage).id,3),3)}<span>${esc(rgEul(rgMon(w.stage).n))} 물리쳤어요!<small>준 피해 ${rgN(w.score)} / 체력 ${rgN(w.target)}</small></span></p><ul class="rg-rw">${w.parts.map(p=>`<li><span>${esc(p[0])}</span><b>${rgCoin("+"+p[1])}</b></li>`).join("")}<li class="sum"><span>받은 금화</span><b>${rgCoin("+"+w.sum)}</b></li></ul>`;
 }
 function rgShopUI(){
   const R=RG.run,s=R.shop,full=R.relics.length>=rgSlots(R);
@@ -8065,7 +8405,7 @@ function rgShopUI(){
   h+=`</div><div class="rg-row rg-rr"><button type="button" class="rg-b" data-buy="rr"${R.gold<s.rr?" disabled":""}>진열 새로고침 ${rgCoin(s.rr)}</button></div>`;
   h+=`<h3>내 유물 <small>${R.relics.length}/${rgSlots(R)}</small></h3>`+(R.relics.length?`<ul class="rg-rl sell">${R.relics.map(x=>{const r=rgBy(RGD.relics,x.id);return`<li><span class="rg-slot r${r.r}">${rgRelIc(x.id)}</span><div>${rgRelicHTML(x.id)}</div><button type="button" class="rg-b" data-sell="${x.id}">팔기 ${rgCoin("+"+rgSellGold(x.id))}</button></li>`}).join("")}</ul>`:'<p class="rg-note">아직 없어요.</p>');
   const storm=R.stage%3===0?R.nextStorm:null,tg=rgTarget(R.stage,storm);
-  h+=`<div class="rg-nextbox"><span>다음: <b>스테이지 ${R.stage}</b> · 목표 <span class="gd">${rgN(tg)}</span></span>${storm?`<span class="rg-storm">폭풍 · ${rgStormHTML(storm)}</span>`:""}</div>`;
+  h+=`<div class="rg-nextbox"><span>다음: <b>스테이지 ${R.stage}</b> · ${RGPX.img(RGPX.mon(rgMon(R.stage).id,0),1)} ${esc(rgMon(R.stage).n)} 체력 <span class="gd">${rgN(tg)}</span></span>${storm?`<span class="rg-storm">폭풍 · ${rgStormHTML(storm)}</span>`:""}</div>`;
   $("rgShopBody").innerHTML=h;
 }
 // under the result list: today's total and any achievement this run unlocked
@@ -8078,7 +8418,7 @@ function rgGainHTML(R){
 }
 function rgOverUI(){
   const R=RG.run,b=rgBest();
-  $("rgOverBody").innerHTML=`<p class="rg-big">스테이지 ${R.cleared}개 통과</p><ul class="rg-rw"><li><span>멈춘 곳</span><b>스테이지 ${R.stage} (${rgN(R.st.score)} / ${rgN(R.st.target)})</b></li><li><span>총점</span><b>${rgN(R.total)}</b></li><li><span>한 번에 낸 최고 점수</span><b>${rgN(R.best||0)}</b></li><li><span>배</span><b>${esc((rgBy(RGD.ships,R.ship)||{n:""}).n)}</b></li>${b?`<li><span>내 최고 기록</span><b>${b.stage}개 통과 · ${rgN(b.score)}</b></li>`:""}${R.sent&&isInt(R.pts,0,999)?`<li class="sum"><span>받은 포인트</span><b>+${R.pts}P</b></li>`:""}</ul>${rgGainHTML(R)}`;
+  $("rgOverBody").innerHTML=`<p class="rg-big">스테이지 ${R.cleared}개 통과</p><ul class="rg-rw"><li><span>멈춘 곳</span><b>스테이지 ${R.stage} · ${esc(rgMon(R.stage).n)} (남은 체력 ${rgN(Math.max(0,R.st.target-R.st.score))} / ${rgN(R.st.target)})</b></li><li><span>총점</span><b>${rgN(R.total)}</b></li><li><span>한 번에 낸 최고 점수</span><b>${rgN(R.best||0)}</b></li><li><span>배</span><b>${esc((rgBy(RGD.ships,R.ship)||{n:""}).n)}</b></li>${b?`<li><span>내 최고 기록</span><b>${b.stage}개 통과 · ${rgN(b.score)}</b></li>`:""}${R.sent&&isInt(R.pts,0,999)?`<li class="sum"><span>받은 포인트</span><b>+${R.pts}P</b></li>`:""}</ul>${rgGainHTML(R)}`;
   $("rgOverRec").textContent=rgRecNote();
   $("rgOverSend").hidden=!(!R.sent&&ACC.uid&&ACC.sb&&RG.rec!=="saving"&&RG.rec!=="fast"&&RG.rec!=="");
 }
@@ -8088,7 +8428,7 @@ function rgOverUI(){
    whole-dot positions, about 30 pictures a second): a die in the air shows one of three tumbling pictures,
    a die that has stopped shows its face, upright. The classic dice lie on top, unseen, so taps still work. */
 const RGT={raf:0,land:null,seen:undefined,cel:null,parts:[],last:0,bg:null};
-const rgDieN=v=>{const u=trayUnits(v);return u&&u.d>=44?24:16};
+const rgDieSz=d=>d>=44?24:d>=38?20:16,rgDieN=v=>{const u=trayUnits(v);return u?rgDieSz(u.d):16};
 function rgTrayBg(G){
   const key=[G.w,G.h,G.fx0,G.fx1,G.fy0,G.fy1].join(",");if(RGT.bg&&RGT.bg.key===key)return RGT.bg.c;
   const c=document.createElement("canvas");c.width=G.w;c.height=G.h;const x=c.getContext("2d"),P=RGPX.pal,rc=(a,b,w,h,k)=>{x.fillStyle=P[k];x.fillRect(a,b,w,h)};
@@ -8105,7 +8445,7 @@ function rgTrayBg(G){
 function rgTrayDraw(now){
   const v=RG.v;if(!v||!RG.on||!RG.run||!RG.run.st||!v.el.isConnected)return false;
   const u=trayUnits(v);if(!u)return false;
-  const R=RG.run,b=R.st.b,a=v.anim,g=cupGeom(u.Wu,u.Hu),w=Math.floor(u.W/2),h=Math.floor(u.H/2),k=u.d/2,n=u.d>=44?24:16;
+  const R=RG.run,b=R.st.b,a=v.anim,g=cupGeom(u.Wu,u.Hu),w=Math.floor(u.W/2),h=Math.floor(u.H/2),k=u.d/2,n=rgDieSz(u.d);
   const X=x=>(x/u.Wu+.5)*w,Y=z=>(z/u.Hu+.5)*h;
   const G={w,h,fx0:Math.round(X(g.xL)),fx1:Math.round(X(g.xR)),fy0:Math.round(Y(-g.zH)),fy1:Math.round(Y(g.zH)),cx:Math.round(X(g.cx)),cw:Math.max(16,Math.round(2*g.R*k*.8)&~1)};
   if(!v.pxc){v.pxc=document.createElement("canvas");v.pxc.className="rgtray rgpx";v.tray.prepend(v.pxc)}
@@ -8192,7 +8532,8 @@ async function rgAchLoad(){
     const cat=RG.acat;if(!cat.length){body.innerHTML='<p class="note">아직 업적이 없어요.</p>';return}
     const n=cat.filter(a=>mine.has(a.id)).length,sum=cat.filter(a=>mine.has(a.id)).reduce((s,a)=>s+a.points,0);
     const head=ACC.uid?`<p class="note rg-asum">업적 ${n} / ${cat.length}개 · 업적으로 받은 포인트 ${sum}P${pg&&isInt(Number(pg.day_pts),0,9999)?` · 오늘 판 포인트 ${Number(pg.day_pts)} / 40P`:""}</p>`:'<p class="note rg-asum">로그인하고 항해를 끝내면 업적과 포인트를 받아요.</p>';
-    body.innerHTML=head+`<ul class="rg-al">${cat.map(a=>{
+    const rwb=typeof rwRogueHTML==="function"?rwRogueHTML(ACC.uid&&pg?Math.max(0,Number(pg.rg_stage)||0):0):"";
+    body.innerHTML=head+rwb+`<ul class="rg-al">${cat.map(a=>{
       const got=mine.has(a.id),hid=a.hidden&&!got,cur=pg?Math.max(0,Number(pg[a.metric])||0):0,th=a.threshold||1;
       const prog=!got&&!hid&&ACC.uid&&pg&&th>1?`<span class="pg">${rgN(Math.min(cur,th))} / ${rgN(th)}</span>`:"";
       return`<li class="${got?"got":""}${hid?" hid":""}"><b class="n">${got?"✔ ":""}${hid?"???":esc(a.name)}</b><span class="p">+${a.points}P</span><span class="d">${hid?"숨겨진 업적이에요. 달성하면 보여요.":esc(a.descr)}</span>${prog}</li>`}).join("")}</ul>`;
@@ -8250,6 +8591,7 @@ render=function(){
 // while the mode is open its own music plays and the site music waits; the site music setting is not changed
 const rgBaseBgm=bgmRefresh;
 bgmRefresh=function(){
+  rgLimit(RG.on);
   if(RG.on){if(BG.timer)bgStop();rgMusicSync();rgSndUI();return}
   if(RGM.timer)rgmStop();rgBaseBgm();
 };
@@ -8960,7 +9302,7 @@ $("netErr").hidden=netReady();
 renderRooms();dirStart();
 // New-version notice: every few minutes, compare our version with the one now on the site.
 // (Reloading mid-game is safe: the page rejoins the table and keeps the scores.)
-const APP_VER="2026-12-03t";
+const APP_VER="2026-12-03w";
 // version.txt (a few bytes, written on every deploy) instead of downloading the whole page
 function checkVersion(){
   if(!/^https?:$/.test(location.protocol)||document.hidden)return;
