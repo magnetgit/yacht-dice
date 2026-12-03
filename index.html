@@ -10,6 +10,7 @@
    that is the ONLY difference between the preview file and the real one. When set: the page opens only for a logged-in admin
    account, rooms live in their own name space (never listed on, or joinable from, the real site), search engines are told
    not to index it, and a "미리보기" tag stays on screen. The source is public, so this is a door, not a vault: no secrets here. */
+var CLOSED_GAMES="blackjack,holdem";   /* games closed for now ("" = all open). deploy puts a notice page at their addresses (tools-claude/closed.py) and every page hides the links to them */
 var PREVIEW="";if(PREVIEW){document.documentElement.className+=" pv pvlock";var pvm=document.createElement("meta");pvm.name="robots";pvm.content="noindex,nofollow,noarchive";document.head.appendChild(pvm);document.title="[미리보기] "+document.title}</script>
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Black+Han+Sans&family=IBM+Plex+Mono:wght@600&display=swap">
@@ -501,6 +502,6 @@ var PREVIEW="";if(PREVIEW){document.documentElement.className+=" pv pvlock";var 
 </div>
 
 <script src="https://unpkg.com/peerjs@1.5.4/dist/peerjs.min.js"></script>
-<script src="app.7719b38d2b.js" onerror="__loadFail()"></script>
+<script src="app.72da00081b.js" onerror="__loadFail()"></script>
 </body>
 </html>
