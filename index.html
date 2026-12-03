@@ -1197,6 +1197,17 @@ body.chatmini #chatFeed{bottom:calc(54px + env(safe-area-inset-bottom,0px))}
 .opterr{display:flex;gap:10px;align-items:flex-start;margin-top:10px;font-size:14px;cursor:pointer}.opterr input{width:20px;height:20px;flex:none;margin-top:2px}.opterr small{display:block;opacity:.75;font-size:12.5px;line-height:1.4}
 .envbox{border:1px solid var(--line2,rgba(0,0,0,.15));border-radius:12px;padding:10px 12px;margin:8px 0;font-size:14px}
 .envs{display:flex;flex-wrap:wrap;gap:5px;margin-top:5px}.envc{font-size:12.5px;padding:2px 9px;border-radius:999px;background:color-mix(in srgb,currentColor 8%,transparent)}
+#useDetail .uwrap{margin-top:8px}
+/* yacht tutorial */
+.tutask{display:block;margin:8px auto 0}.tutask.first{border-color:var(--brass,#b8893b);font-weight:800}
+#tutBox{position:fixed;left:50%;transform:translateX(-50%);bottom:calc(12px + env(safe-area-inset-bottom,0px));z-index:60;width:min(430px,calc(100vw - 20px));padding:10px 12px 12px;border-radius:14px;background:#fffdf6;color:#3d2616;border:2px solid #b8893b;box-shadow:0 8px 28px rgba(0,0,0,.28);font-size:14.5px;line-height:1.5}
+#tutBox.top{bottom:auto;top:calc(58px + env(safe-area-inset-top,0px))}
+#tutBox .tuth{display:flex;align-items:center;gap:8px;margin-bottom:4px}#tutBox .tuth b{font-size:13px;color:#8a5a14}#tutBox #tutStep{flex:1;font-size:12px;opacity:.7}
+#tutBox .btn.ghost{color:#3d2616;border-color:rgba(61,38,22,.35);min-height:32px}
+#tutBox p{margin:0}#tutBox #tutOk{display:block;margin:8px 0 0 auto}#tutBox #tutOk[hidden]{display:none}
+.tutring{outline:3px solid #e0a12c!important;outline-offset:3px;border-radius:12px;animation:tutpulse 1.2s ease-in-out infinite}
+@keyframes tutpulse{50%{outline-color:rgba(224,161,44,.25)}}
+@media (prefers-reduced-motion:reduce){.tutring{animation:none}}
 /*OPS-CSS-END*/
 /* preview build only (html.pv): the tag that is always on screen, and the admin-only door */
 #pvTag,#pvGate{display:none}
@@ -5785,6 +5796,10 @@ $("feedbackBtn").onclick=()=>openBoard("feedback");
    One line on the start screen shows the newest version ("2026.11.25 ver 1.6 업데이트 공지");
    clicking it lists what changed, newest first. Add an entry at the top for every release. */
 const CHANGELOG=[
+  {ver:"2.71",time:"14:33",date:"2026.12.03",items:[
+    "이용 통계를 조금 더 나눠 세요. 날짜별 합계 숫자에 어떤 방식(사람끼리·봇 상대·혼자·요트 로그라이크), 기기 종류(PC·안드로이드·아이폰·카카오톡 안 화면), 사람 수, 끝낸 판이 걸린 시간(5분 이하·5~15분·15분 넘게)을 붙여요. 누가 했는지, 기기 번호, 브라우저 버전, 화면 크기는 남기지 않아요.",
+    "처음 하는 분을 위한 '따라 하며 배우기'가 생겼어요. 첫 화면에서 누르면 쉬운 봇과 한 판을 하면서 무엇을 누르면 되는지 차례로 알려줘요. 언제든 건너뛸 수 있고, 규칙은 그대로예요.",
+  ]},
   {ver:"2.70",time:"14:01",date:"2026.12.03",items:[
     "라운지 채팅에서 이모티콘을 보낸 줄의 별명·레벨·시간이 말풍선 옆에 같은 높이로 나와요. 전에는 별명이 아래로 처져 보였어요.",
   ]},
@@ -10355,7 +10370,10 @@ rgHomeUI();
    What is sent to the server, and what never is:
    - an error: its text and place, page version, screen size, browser kind, which game and screen, and a random
      number made just for this (yd-eid). Never the account, the nickname, chat, the table code or the device/seat id.
-   - usage: "+1" to today's count of visits / games started / games finished for this game. Nothing about who.
+   - usage: "+1" to today's count of visits / games started / games finished for this game, split by mode (people / bot /
+     alone / roguelike), kind of device (pc / android / ios / kakao in-app / other), number of people (1..4, 5+) and, for a
+     finished game, how long it took (short / medium / long). Totals only: nothing about who, no device number, no browser
+     version, no screen size, no table code.
    - an opinion: the text the person wrote, plus version, screen size, browser kind, game and screen.
    Test pages (?cid=zz…) send nothing unless ?ops is added, and then only as game "zztest". */
 const OPS_Q=new URLSearchParams(location.search),OPS_TEST=/^zz/.test(OPS_Q.get("cid")||"")||/^(localhost|127\.0\.0\.1|)$/.test(location.hostname);   // test pages: a zz device id, or a page opened from this computer
@@ -10571,17 +10589,33 @@ window.addEventListener("unhandledrejection",e=>{const r=e&&e.reason;if(r instan
    that runs the table (the owner, or me in a bot game), and only when it saw the game begin ----- */
 const USE={q:[],seen:(()=>{try{return JSON.parse(sessionStorage.getItem("yd-use")||"{}")}catch(e){return{}}})()};
 // (a count made before the server link is ready waits in USE.q, at most 6, and goes out when the link is up)
-function opsBump(kind){try{if(!ACC.sb){if(USE.q.length<6)USE.q.push(kind);return}if(opsOn())ACC.sb.rpc("stat_bump",{p_game:opsGame(),p_kind:kind}).then(()=>{},()=>{})}catch(e){}}
+function opsEnv(){try{const u=navigator.userAgent||"";return /KAKAOTALK/i.test(u)?"kakao":/Android/i.test(u)?"android":/iPhone|iPad|iPod/.test(u)?"ios":/Windows|Macintosh|Mac OS X|Linux|CrOS/.test(u)?"pc":"other"}catch(e){return"other"}}
+// x = {mode,size,len}: which kind of game it was ("-" when not known). Only these few fixed words are sent.
+function opsBump(kind,x){x=x||{};try{if(!ACC.sb){if(USE.q.length<6)USE.q.push([kind,x]);return}if(opsOn())ACC.sb.rpc("stat_bump2",{p_game:opsGame(),p_kind:kind,p_mode:x.mode||"-",p_env:opsEnv(),p_size:x.size||"-",p_len:x.len||"-"}).then(()=>{},()=>{})}catch(e){}}
+// people at the table (bots are not counted) -> mode and size
+function opsModeSize(){try{const ps=(G&&G.players)||[],isBot=p=>!!p.bot||/^bot/i.test(p.cid||""),hum=ps.filter(p=>!isBot(p)).length,bots=ps.length-hum,sz=n=>n>=5?"5+":String(Math.max(1,n));
+  if(mode==="online")return hum>=2?{mode:"online",size:sz(hum)}:{mode:bots?"bot":"solo",size:"1"};
+  if(mode==="ai")return{mode:ps.length>1||bots?"bot":"solo",size:"1"};
+  return hum<=1?{mode:"solo",size:"1"}:{mode:"-",size:sz(hum)};   // one device passed around: people counted, mode unknown
+ }catch(e){return{}}}
+const opsLen=t0=>{if(!(t0>0))return"-";const m=(Date.now()-t0)/60000;return m<0||m>600?"-":m<=5?"s":m<=15?"m":"l"};
+USE.t=(()=>{try{return JSON.parse(sessionStorage.getItem("yd-uset")||"{}")}catch(e){return{}}})();
+function opsUseT(k,v){if(v)USE.t[k]=v;else delete USE.t[k];const ks=Object.keys(USE.t);if(ks.length>30)delete USE.t[ks[0]];try{sessionStorage.setItem("yd-uset",JSON.stringify(USE.t))}catch(e){}}
+// roguelike voyages: a start when a new voyage is first seen, a finish when it reaches its end screen (giving up midway is not a finish)
+function opsRogueUse(){try{if(typeof RG==="undefined"||!RG.on||!RG.run||!RG.run.id)return;const R=RG.run,id=String(R.id),k="rg:"+id;
+  if(R.phase!=="over"){if(store.get("yd-rgst")!==id){store.set("yd-rgst",id);opsUseT(k,Date.now());opsBump("start",{mode:"rogue",size:"1"})}}
+  else if(store.get("yd-rgfin")!==id){store.set("yd-rgfin",id);if(store.get("yd-rgst")===id)opsBump("finish",{mode:"rogue",size:"1",len:opsLen(USE.t[k])});opsUseT(k,0)}}catch(e){}}
 setInterval(()=>{
   try{
-    if(ACC.sb){opsErrFlush();for(const k of USE.q.splice(0))opsBump(k)}
+    if(ACC.sb){opsErrFlush();for(const k of USE.q.splice(0))opsBump(k[0],k[1])}
     if(ACC.sb&&!USE.visit){USE.visit=true;const d=new Date(),day=d.getFullYear()+"-"+(d.getMonth()+1)+"-"+d.getDate(),key="yd-vis-"+ACH_GAME;if(store.get(key)!==day||OPS_TEST){store.set(key,day);opsBump("visit")}}
+    opsRogueUse();
     if(!G||!mode)return;
     const k=mode+":"+(code||""),was=USE.seen[k]||"",runs=mode!=="online"||ownerCid()===myCid;
     if(G.phase===was)return;
     // (a bot game has no waiting room: it counts when first seen. A room counts when it goes from waiting to playing.)
-    if(G.phase==="play"&&(was==="lobby"||was==="over"||(mode!=="online"&&!was))&&runs)opsBump("start");
-    if(G.phase==="over"&&was==="play"&&runs)opsBump("finish");
+    if(G.phase==="play"&&(was==="lobby"||was==="over"||(mode!=="online"&&!was))&&runs){opsUseT(k,Date.now());opsBump("start",opsModeSize())}
+    if(G.phase==="over"&&was==="play"&&runs){opsBump("finish",Object.assign(opsModeSize(),{len:opsLen(USE.t[k])}));opsUseT(k,0)}
     USE.seen[k]=G.phase;const ks=Object.keys(USE.seen);if(ks.length>30)delete USE.seen[ks[0]];
     try{sessionStorage.setItem("yd-use",JSON.stringify(USE.seen))}catch(e){}
   }catch(e){}
@@ -10617,7 +10651,8 @@ function opsAdmin(tab,body,live){
       ${r.src?`<div class="note">${esc(r.src)}</div>`:""}${r.stack?`<details><summary>호출 위치</summary><pre class="stk">${esc(r.stack)}</pre></details>`:""}</li>`).join("")}</ul>`:'<p class="note">최근 14일 동안 모인 오류가 없어요.</p>';
     else if(tab==="usage"){
       const days=[...new Set(list.map(r=>r.day))].sort().reverse(),gs=["yacht","onecard","blackjack","holdem"],at=(d,g,k)=>{const r=list.find(x=>x.day===d&&x.game===g&&x.kind===k);return r?r.n:0};
-      body.innerHTML=days.length?`<p class="note" style="margin:0">날짜별 합계 숫자만 있어요(누가 했는지는 남기지 않아요). 칸마다 방문 / 시작한 판 / 끝낸 판.</p><div class="uwrap"><table class="utab"><thead><tr><th>날짜</th>${gs.map(g=>`<th>${OPS_GN[g]}</th>`).join("")}<th>합계</th></tr></thead><tbody>${days.map(d=>`<tr><td>${esc(String(d).slice(5))}</td>${gs.map(g=>`<td>${at(d,g,"visit")} / ${at(d,g,"start")} / ${at(d,g,"finish")}</td>`).join("")}<td><b>${["visit","start","finish"].map(k=>gs.reduce((s,g)=>s+at(d,g,k),0)).join(" / ")}</b></td></tr>`).join("")}</tbody></table></div>`:'<p class="note">아직 모인 숫자가 없어요.</p>';
+      body.innerHTML=days.length?`<p class="note" style="margin:0">날짜별 합계 숫자만 있어요(누가 했는지는 남기지 않아요). 칸마다 방문 / 시작한 판 / 끝낸 판.</p><div id="useDetail"></div><div class="uwrap"><table class="utab"><thead><tr><th>날짜</th>${gs.map(g=>`<th>${OPS_GN[g]}</th>`).join("")}<th>합계</th></tr></thead><tbody>${days.map(d=>`<tr><td>${esc(String(d).slice(5))}</td>${gs.map(g=>`<td>${at(d,g,"visit")} / ${at(d,g,"start")} / ${at(d,g,"finish")}</td>`).join("")}<td><b>${["visit","start","finish"].map(k=>gs.reduce((s,g)=>s+at(d,g,k),0)).join(" / ")}</b></td></tr>`).join("")}</tbody></table></div>`:'<p class="note">아직 모인 숫자가 없어요.</p>';
+      opsUseDetail(live);
     }else body.innerHTML=list.length?`<ul class="alist">${list.map(r=>`<li class="${r.done?"done":""}">
       <div class="ah"><b>${esc(OPS_GN[r.game]||r.game)} · ${esc(OPS_SN[r.screen]||r.screen)}</b><span class="d">${fmtDate(r.at)}${r.done?" · 읽음":""}</span></div>
       <div style="white-space:pre-wrap">${esc(r.body)}</div><div class="note">버전 ${esc(r.ver)} · 화면 ${r.vw||"?"}×${r.vh||"?"} · ${esc(r.br||"")}</div>${Array.isArray(r.images)&&r.images.length?`<div class="opimgs" data-opimgs="${esc(r.images.join(","))}"></div>`:""}
@@ -10872,7 +10907,7 @@ try{new MutationObserver(()=>{for(const d of $("adminBody").querySelectorAll("[d
   if(!list.length||!ACC.sb)continue;ACC.sb.storage.from("reports").createSignedUrls(list,3600).then(r=>{for(const x of (r&&r.data)||[])if(x&&x.signedUrl){const a=document.createElement("a");a.href=x.signedUrl;a.target="_blank";a.rel="noopener";const im=document.createElement("img");im.src=x.signedUrl;im.alt="첨부 사진";a.appendChild(im);d.appendChild(a)}},()=>{})}}).observe($("adminBody"),{childList:true,subtree:true})}catch(e){}
 
 /* ----- asking first: error reports are sent only after the person says yes (asked once on the first screen; the setting can be changed any time).
-   Usage counts are date totals with nothing about the device, and opinions are sent by hand, so they are not part of this question. ----- */
+   Usage counts are date totals (game, mode, kind of device, people, length; no device number and nothing about who), and opinions are sent by hand, so they are not part of this question. ----- */
 function opsErrOk(on){store.set("yd-errok",on?"on":"off");const a=$("errAsk");if(a)a.remove();try{$("optErr").checked=on}catch(e){}if(!on)ERR.q.length=0;toast(on?"고마워요! 오류가 나면 익명으로 보낼게요.":"오류 정보를 보내지 않아요. 설정에서 바꿀 수 있어요.")}
 try{$("optErr").addEventListener("change",e=>opsErrOk(e.target.checked))}catch(e){}
 {const grid=document.querySelector("#home .home-grid");
@@ -10881,6 +10916,62 @@ try{$("optErr").addEventListener("change",e=>opsErrOk(e.target.checked))}catch(e
   d.addEventListener("click",e=>{const b=e.target.closest("[data-ok]");if(b)opsErrOk(b.dataset.ok==="1")});grid.insertAdjacentElement("beforebegin",d)}}
 
 try{if(window.__yd)window.__yd.opsAdmin=(t,b,l)=>opsAdmin(t,b,l)}catch(e){}
+
+/* ----- admin, usage tab: the same counts split by mode / kind of device / number of people / length (kept since 2026-12-03) ----- */
+function opsUseDetail(live){
+  ACC.sb.rpc("admin_usage2",{days:14}).then(({data,error})=>{const box=$("useDetail");if(!live()||!box||error)return;const L=data||[];
+    const sum=(f)=>L.filter(f).reduce((a,r)=>a+(+r.n||0),0);
+    const tab=(title,col,names,kinds)=>{const keys=Object.keys(names).filter(v=>sum(r=>r[col]===v&&kinds.includes(r.kind))>0);if(!keys.length)return"";
+      return `<div class="uwrap"><table class="utab"><thead><tr><th>${title}</th>${kinds.map(k=>`<th>${({visit:"방문",start:"시작한 판",finish:"끝낸 판"})[k]}</th>`).join("")}</tr></thead><tbody>${keys.map(v=>`<tr><td>${names[v]}</td>${kinds.map(k=>`<td>${sum(r=>r[col]===v&&r.kind===k)}</td>`).join("")}</tr>`).join("")}</tbody></table></div>`};
+    const html=tab("모드별","mode",{online:"사람끼리",bot:"봇 상대",solo:"혼자",rogue:"요트 로그라이크","-":"모름"},["start","finish"])
+      +tab("기기 종류별","env",{pc:"PC",android:"안드로이드",ios:"아이폰·아이패드",kakao:"카카오톡 안 화면",other:"그 밖"},["visit","start","finish"])
+      +tab("사람 수별(봇 제외)","size",{"1":"1명","2":"2명","3":"3명","4":"4명","5+":"5명 이상","-":"모름"},["start","finish"])
+      +tab("걸린 시간별","len",{s:"5분 이하",m:"5~15분",l:"15분 넘게","-":"모름"},["finish"]);
+    box.innerHTML=html?`<p class="note" style="margin:10px 0 0"><b>최근 14일을 나눠 본 합계</b> · 2026-12-03 이전 날짜는 게임별 합계만 있어요.</p>${html}`:'<p class="note" style="margin:10px 0 0">모드·기기 종류별 숫자는 아직 모이지 않았어요.</p>';
+  }).catch(()=>{});
+}
+
+/* ===== yacht tutorial: a first game played hand in hand (yacht only). It is a real game against the easy bot; the coach only
+   watches my board and says what to press next. Nothing is forced and no rule is changed; "건너뛰기" ends it at any time. ===== */
+const TUT={on:false,step:"",t:0,el:null,ring:null};
+const TUT_TXT={
+  shake:["1 / 5","<b>'흔들기'</b>를 눌러 주사위를 컵에 담아 흔들어요."],
+  throw:["2 / 5","<b>'던지기'</b>를 누르면 주사위 5개가 나와요."],
+  hold:["3 / 5","남기고 싶은 주사위를 눌러 <b>고정</b>해요. 고정한 주사위는 다시 굴려도 그대로예요. 예를 들어 같은 눈을 모아 보세요."],
+  again:["4 / 5","<b>'다시 흔들기'</b>로 고정하지 않은 주사위만 다시 굴려요. 한 차례에 3번까지 굴릴 수 있어요. 지금 점수가 마음에 들면 바로 점수판에 적어도 돼요."],
+  score:["5 / 5","이제 <b>점수판에서 칸 하나</b>를 눌러 점수를 적어요. 한 번 적은 칸은 다시 쓸 수 없으니, 어느 칸에 적을지 골라 보세요."],
+  done:["끝","잘했어요! 이렇게 <b>12칸을 모두 채우면</b> 끝나고, 합계가 가장 높은 사람이 이겨요.<br>· 위쪽 여섯 칸(1~6)의 합이 <b>63점 이상이면 보너스 35점</b>을 받아요.<br>· 요트는 <b>모두 동시에</b> 굴려요. 상대를 기다리지 않아도 돼요.<br>이 판은 그대로 이어서 하면 돼요."]
+};
+function tutTarget(k){try{const v=views.get(myCid);if(!v)return null;return k==="shake"||k==="throw"||k==="again"?v.rollBtn:k==="hold"?v.tray:k==="score"?$("sheet"):null}catch(e){return null}}
+function tutPaint(k){
+  if(!TUT.el){const d=document.createElement("div");d.id="tutBox";d.setAttribute("role","status");d.setAttribute("aria-live","polite");
+    d.innerHTML='<div class="tuth"><b>따라 하며 배우기</b><span id="tutStep"></span><button id="tutSkip" class="btn ghost small" type="button">건너뛰기</button></div><p id="tutMsg"></p><button id="tutOk" class="btn small" type="button" hidden>알겠어요</button>';
+    document.body.appendChild(d);TUT.el=d;$("tutSkip").onclick=()=>tutEnd(true);$("tutOk").onclick=()=>tutEnd(false)}
+  const t=TUT_TXT[k];$("tutStep").textContent=t[0];$("tutMsg").innerHTML=t[1];$("tutOk").hidden=k!=="done";$("tutSkip").hidden=k==="done";TUT.el.hidden=false;
+  if(TUT.ring)TUT.ring.classList.remove("tutring");const el=tutTarget(k);TUT.ring=el;
+  let top=false;if(el){el.classList.add("tutring");try{const r=el.getBoundingClientRect();if(r.bottom>innerHeight-8||r.top<60)el.scrollIntoView({block:"center",behavior:"smooth"});top=(r.top+r.height/2)>innerHeight*0.5}catch(e){}}
+  TUT.el.classList.toggle("top",top);
+}
+function tutEnd(skipped){TUT.on=false;clearInterval(TUT.t);if(TUT.ring)TUT.ring.classList.remove("tutring");TUT.ring=null;if(TUT.el)TUT.el.hidden=true;store.set("yd-tut","1");const a=$("tutAsk");if(a)a.classList.remove("first");if(skipped)toast("건너뛰었어요. 첫 화면의 '따라 하며 배우기'로 다시 볼 수 있어요.")}
+function tutTick(){
+  try{
+    if(!TUT.on)return;
+    if(!G||mode!=="ai"||G.phase!=="play"){if(TUT.step)tutEnd(false);return}
+    const b=boards.get(myCid);if(!b)return;const filled=b.scores.filter(x=>x!=null).length;
+    const k=filled>=1?"done":b.rolling?"throw":b.rolls===0?"shake":b.rolls>=3?"score":(b.held.some(Boolean)||b.rolls>=2)?"again":"hold";
+    if(k!==TUT.step){TUT.step=k;tutPaint(k)}else{const el=tutTarget(k);if(el&&TUT.ring!==el)tutPaint(k)}   // (the board is redrawn now and then: put the ring back)
+  }catch(e){}
+}
+function tutStart(){
+  try{
+    if(mode||ACH_GAME!=="yacht")return;TUT.on=true;TUT.step="";
+    startAI("easy");if(mode!=="ai"){TUT.on=false;return}
+    clearInterval(TUT.t);TUT.t=setInterval(tutTick,300);setTimeout(tutTick,50);
+  }catch(e){TUT.on=false}
+}
+if(ACH_GAME==="yacht"){const note=document.querySelector("#home .quicknote");
+  if(note){const b=document.createElement("button");b.id="tutAsk";b.type="button";b.className="btn ghost small tutask"+(store.get("yd-tut")?"":" first");b.textContent="처음이에요 · 따라 하며 배우기";b.onclick=tutStart;note.insertAdjacentElement("afterend",b)}
+  try{if(window.__yd)window.__yd.tut=TUT}catch(e){}}
 /*OPS-JS-END*/
 const h=(location.hash||"").replace("#","").toUpperCase();
 if(/^[A-Z0-9]{4}$/.test(h)){$("joinCode").value=h;$("homeMsg").textContent="초대받은 테이블 코드("+h+")가 입력됐어요. 닉네임을 적고 입장을 눌러 주세요.";if(!myName)setTimeout(()=>$("nick").focus(),0);opsFollowArrive(h)}
@@ -10888,7 +10979,7 @@ $("netErr").hidden=netReady();
 renderRooms();dirStart();
 // New-version notice: every few minutes, compare our version with the one now on the site.
 // (Reloading mid-game is safe: the page rejoins the table and keeps the scores.)
-const APP_VER="2026-12-03n";
+const APP_VER="2026-12-03o";
 // version.txt (a few bytes, written on every deploy) instead of downloading the whole page
 function checkVersion(){
   if(!/^https?:$/.test(location.protocol)||document.hidden)return;
