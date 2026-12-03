@@ -194,6 +194,10 @@ input::placeholder{color:color-mix(in srgb,var(--muted) 75%,transparent)}
 .lcmsgs .t{font-size:11px;color:var(--muted);margin-left:6px}
 .lcmsgs .del{border:0;background:none;color:var(--muted);cursor:pointer;font-size:11px;margin-left:4px}
 .lcmsgs li.empty{color:var(--muted);text-align:center;margin:auto}
+/* a sticker line is tall: keep the name, level chip, time and delete button on one level at the top, beside the speech bubble */
+.lcmsgs li:has(.stkw){display:flex;align-items:flex-start;flex-wrap:wrap}
+.lcmsgs li:has(.stkw)>.n,.lcmsgs li:has(.stkw)>.t,.lcmsgs li:has(.stkw)>.del{display:inline-flex;align-items:center;gap:4px;min-height:30px;flex:none}
+.lcmsgs li:has(.stkw)>.n>*{margin:0;vertical-align:middle}
 .lcin{display:flex;gap:8px}.lcin input{flex:1;min-width:0}
 .home-col{display:contents}
 .me-card{grid-area:me}.a-join{grid-area:join}.a-ai{display:none!important}.a-create{grid-area:create}
@@ -5781,6 +5785,9 @@ $("feedbackBtn").onclick=()=>openBoard("feedback");
    One line on the start screen shows the newest version ("2026.11.25 ver 1.6 업데이트 공지");
    clicking it lists what changed, newest first. Add an entry at the top for every release. */
 const CHANGELOG=[
+  {ver:"2.70",time:"14:01",date:"2026.12.03",items:[
+    "라운지 채팅에서 이모티콘을 보낸 줄의 별명·레벨·시간이 말풍선 옆에 같은 높이로 나와요. 전에는 별명이 아래로 처져 보였어요.",
+  ]},
   {ver:"2.69",time:"13:51",date:"2026.12.03",items:[
     "첫 화면에 큰 '바로 하기' 버튼이 생겼어요. 기다리는 공개방이 있으면 들어가고, 없으면 봇과 바로 시작해요. 휴대폰에서는 '방 직접 만들기 · 코드로 입장'을 눌러야 나머지가 펼쳐져요.",
     "게임이 끝나면 이번 판에서 눈에 띈 장면과 받은 포인트를 보여주고, '다시 하기' 버튼이 가장 크게 나와요.",
@@ -10881,7 +10888,7 @@ $("netErr").hidden=netReady();
 renderRooms();dirStart();
 // New-version notice: every few minutes, compare our version with the one now on the site.
 // (Reloading mid-game is safe: the page rejoins the table and keeps the scores.)
-const APP_VER="2026-12-03m";
+const APP_VER="2026-12-03n";
 // version.txt (a few bytes, written on every deploy) instead of downloading the whole page
 function checkVersion(){
   if(!/^https?:$/.test(location.protocol)||document.hidden)return;
