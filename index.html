@@ -3831,12 +3831,15 @@ function d3Blit(a,front){
   }else r.render(a.scene,a.cam);
   d3Copy(a.ctx,a.W,a.H,a.pr,a.cv.width,a.cv.height);
 }
+// A board that is not on screen (scrolled away, or the tab is hidden) is not drawn while its dice fly; the last frame still is.
+const D3IO=("IntersectionObserver" in window)?new IntersectionObserver(es=>{for(const e of es)e.target.__d3off=!e.isIntersecting},{rootMargin:"40px"}):null;
+function d3Off(el){if(document.hidden)return true;if(!D3IO)return false;if(el.__d3o===undefined){el.__d3o=1;el.__d3off=false;D3IO.observe(el)}return !!el.__d3off}
 function d3Loop(now){
   d3Pace(now);
   for(const a of [...D3.anims]){
     if(!a.v.el.isConnected){a.stop();continue}
     const end=now-a.start>=a.dur,other=a.v.cid!==myCid&&!a.tick;
-    if(end||!other||(a.fr=(a.fr||0)+1)%(D3Q.lv?3:2)===0)d3Draw(a,now);
+    if(end||(!d3Off(a.v.el)&&(!other||(a.fr=(a.fr||0)+1)%(D3Q.lv?3:2)===0)))d3Draw(a,now);
     if(end)a.finish();
   }
   if(D3.anims.size)requestAnimationFrame(d3Loop);else{D3.loop=false;D3Q.last=0}
@@ -5808,6 +5811,9 @@ $("feedbackBtn").onclick=()=>openBoard("feedback");
    One line on the start screen shows the newest version ("2026.11.25 ver 1.6 업데이트 공지");
    clicking it lists what changed, newest first. Add an entry at the top for every release. */
 const CHANGELOG=[
+  {ver:"2.73",time:"16:18",date:"2026.12.03",items:[
+    "다른 사람이 주사위를 굴릴 때 덜 버벅이게 했어요. 화면 밖에 있는 판(스크롤로 지나간 판, 다른 탭을 볼 때)의 3D 주사위는 그리지 않고, 화면에 보일 때만 그려요. 굴린 결과와 보이는 모양은 그대로예요.",
+  ]},
   {ver:"2.72",time:"15:51",date:"2026.12.03",items:[
     "가만히 있을 때 덜 버벅이게 했어요. 화면에 안 보이는 별명·칭호 효과(라운지 채팅에서 위로 지나간 줄, 접힌 창, 다른 탭을 볼 때)는 멈춰 두고, 보일 때만 움직여요. 보이는 모양은 그대로예요.",
     "받는 글꼴을 줄였어요. 본문 글씨는 기기에 들어 있는 기본 글꼴로 나오고, 제목 글씨와 숫자 글씨는 그대로예요. 처음 들어올 때 받는 양이 줄어요.",
@@ -11061,6 +11067,23 @@ try{if(window.__yd)window.__yd.act={roll:()=>doRoll(myCid),hold:i=>toggleHold(my
   new MutationObserver(ms=>{for(const m of ms)for(const n of m.addedNodes)scan(n)}).observe(document.body,{childList:true,subtree:true});
   scan(document.body);
 }catch(e){}})();
+
+/* ── 기간 순위 보상 받기 (서버 심판이 켜진 곳에서만) ──
+   로그인한 사람이 들어오면 서버에 "밀린 순위 보상 있나요"를 한 번 묻습니다(rank_claim). 서버가 지난 날·주·달을
+   정산하고, 아직 못 본 보상을 돌려주면 한 줄로 알려 줍니다. 금액·순위는 전부 서버가 정합니다. */
+const RKW={uid:null,busy:false};
+function opsRankTxt(list){
+  const G={yacht:"요트",onecard:"원카드",blackjack:"블랙잭",holdem:"홀덤"},P={day:"하루",week:"주간",month:"월간"};
+  const sum=list.reduce((a,x)=>a+(+x.pts||0),0),f=list[0];
+  return list.length===1?`${G[f.game]||f.game} ${P[f.period]||""} 순위 ${f.rank}위 보상 ${f.pts}P를 받았어요.`:`순위 보상 ${list.length}건, 모두 ${sum}P를 받았어요.`;
+}
+function opsRankClaim(){
+  if(!JUDGE.on||!ACC.sb||!ACC.uid||RKW.busy||RKW.uid===ACC.uid)return;
+  RKW.busy=true;const u=ACC.uid;
+  Promise.resolve(ACC.sb.rpc("rank_claim")).then(r=>{RKW.uid=u;const l=r&&!r.error&&r.data&&Array.isArray(r.data.new)?r.data.new:[];RKW.last=l;if(l.length)toast(opsRankTxt(l))},()=>{}).then(()=>{RKW.busy=false});
+}
+setInterval(()=>{try{opsRankClaim()}catch(e){}},5000);
+try{if(window.__yd)window.__yd.rank={RKW,txt:opsRankTxt}}catch(e){}
 /*OPS-JS-END*/
 const h=(location.hash||"").replace("#","").toUpperCase();
 if(/^[A-Z0-9]{4}$/.test(h)){$("joinCode").value=h;$("homeMsg").textContent="초대받은 테이블 코드("+h+")가 입력됐어요. 닉네임을 적고 입장을 눌러 주세요.";if(!myName)setTimeout(()=>$("nick").focus(),0);opsFollowArrive(h)}
@@ -11068,7 +11091,7 @@ $("netErr").hidden=netReady();
 renderRooms();dirStart();
 // New-version notice: every few minutes, compare our version with the one now on the site.
 // (Reloading mid-game is safe: the page rejoins the table and keeps the scores.)
-const APP_VER="2026-12-03p";
+const APP_VER="2026-12-03q";
 // version.txt (a few bytes, written on every deploy) instead of downloading the whole page
 function checkVersion(){
   if(!/^https?:$/.test(location.protocol)||document.hidden)return;
