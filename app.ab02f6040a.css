@@ -59,6 +59,8 @@ button:focus-visible,input:focus-visible,a:focus-visible,summary:focus-visible{o
   transition:transform .08s,filter .15s,box-shadow .15s,background .15s}
 .btn:hover{filter:brightness(1.06)}.btn:active{transform:translateY(1px)}
 .btn[disabled]{opacity:.42;cursor:not-allowed;filter:none;box-shadow:none}
+button,.btn{touch-action:manipulation}
+.btn.rollb.going,#rogue .pboard.rgb .controls .btn.rollb.going{transform:translateY(2px);filter:brightness(.86)}
 .btn.ghost{background:var(--panel);color:var(--ink);border:1px solid var(--line2);box-shadow:0 1px 0 rgba(0,0,0,.02)}
 .btn.ghost:hover{background:var(--panel2);filter:none}
 .btn.small{padding:7px 12px;font-size:13px;border-radius:10px}
@@ -1116,7 +1118,7 @@ html.fast .cup.pour{animation-duration:.4s}
 body.chatlg #chatWhere{background:var(--accent);color:var(--accent-ink);border-color:transparent}
 .cbub.lg b::before{content:"라운지 ";font-weight:700;opacity:.7;font-size:.85em}
 body.chatmini #chatBar{width:auto;left:auto;right:10px;transform:none;padding:4px;bottom:calc(8px + env(safe-area-inset-bottom,0px))}
-body.chatmini #chatBar>:not(#chatWhere){display:none}
+body.chatmini #chatBar>:not(#chatWhere):not(.stkbtn){display:none}   /* folded: the switch and the 😊 stay */
 body.chatmini #chatWhere{background:var(--panel);color:var(--ink);border-color:var(--line2)}
 body.chatmini #chatFeed{bottom:calc(54px + env(safe-area-inset-bottom,0px))}
 #chatWhere{position:relative}
@@ -1367,6 +1369,23 @@ html.pvlock #pvGate{display:grid;position:fixed;inset:0;z-index:34;place-items:c
 }
 @media (max-width:340px){.vol{display:none}}   /* the oldest small phones: the sound button alone fits */
 @media (max-width:370px){header{gap:5px}.soundbar{gap:0;padding-right:4px}.soundbar .vbtn{padding:6px 4px}.vol{width:30px}.sound{padding:8px 5px}#codeChip,#peopleBtn{padding:6px 7px}}
+/* phones, in a room: the top row never pushes the page wider than the screen (a wider page could be pinched out, and the
+   scene behind stopped short of the right edge). The logo gives its place to the code and people chips, the icons sit tighter,
+   and if a big system font still does not fit, the icon group drops to a second row instead of sticking out. */
+@media (max-width:520px){
+  header{flex-wrap:wrap}
+  .soundbar{max-width:100%;min-width:0}
+  header:has(#codeChip:not([hidden])) .brand{display:none}
+  header:has(#codeChip:not([hidden])) .soundbar{margin-left:auto}
+  html.scenic header{padding:8px}
+}
+@media (max-width:440px){header:has(#codeChip:not([hidden])){gap:5px}html.scenic header:has(#codeChip:not([hidden])){padding:8px 6px}header:has(#codeChip:not([hidden])) .vol{width:26px}}
+@media (min-width:401px) and (max-width:440px){
+  .soundbar{gap:2px;padding-right:6px}.soundbar .vbtn{padding:6px 5px}.vol{width:34px}.sound{padding:8px 7px}
+  #codeChip{padding:6px 8px}#codeChip b{letter-spacing:.06em}
+}
+@media (max-width:383px){header:has(#codeChip:not([hidden])) .soundbar{gap:0;padding-right:4px}header:has(#codeChip:not([hidden])) .soundbar .vbtn{padding:6px 4px}}
+@media (max-width:400px){header:has(#codeChip:not([hidden])) .sound{padding:8px 5px}header:has(#codeChip:not([hidden])) #peopleBtn,header:has(#codeChip:not([hidden])) #codeChip{padding:6px 7px}}
 /* board header: one row (the profile window's .phead rule above must not stack it) */
 .pboard .phead{flex-direction:row;gap:8px}
 /* ---- phones: my dice and the score table on one screen ----
@@ -1688,6 +1707,8 @@ img.rgpx{display:inline-block;vertical-align:middle;flex:none;-webkit-user-drag:
 /* HUD */
 .rg-hud{display:flex;align-items:center;gap:4px 8px;flex-wrap:wrap}
 .rg-hud .rg-b{margin-block:2px 6px}
+#rgChat{display:none;font-size:15px;line-height:1}
+@media (max-width:860px){#rgChat{display:inline-flex}body.rgpx:not(.chatmini) #rgChat{outline:2px solid var(--accent,#c33f2b);outline-offset:-2px}}
 .rg-st{display:flex;align-items:center;gap:6px;min-width:0}
 .rg-st .who{color:var(--s4);white-space:nowrap}.rg-st .who b{font-size:32px;line-height:32px;vertical-align:-4px;margin-left:4px}
 .rg-gold{display:inline-flex;align-items:center;gap:4px;color:var(--g3);white-space:nowrap;font-size:32px;line-height:32px}
@@ -1905,7 +1926,7 @@ body.rgpx #rgRanks .rtab td.nm,body.rgpx #rgRanks .rtab td.nm *{font-family:var(
 /* phones: the whole play screen in one view, no scrolling (small numbers in the top rows, the turn line laid over the tray, three short rows... of boxes) */
 @media (max-width:860px){
   body.rgpx #app{padding-block:2px 4px;gap:2px}
-  body.rgpx #chatBar{display:none!important}   /* the floating chat button sat on the last row of boxes; the chat is back when the run is left */
+  body.rgpx.chatmini #chatBar{display:none!important}   /* folded, the floating chat button sat on the last row of boxes: on phones the 💬 in the top row opens the bar instead */
   .rg-p{padding:4px 6px;margin-bottom:5px}
   .rg-hud{gap:2px 6px}.rg-hud .rg-b{min-height:28px;padding:4px;margin-block:2px 5px}
   .rg-st .who b{font-size:16px;line-height:20px;vertical-align:0}
