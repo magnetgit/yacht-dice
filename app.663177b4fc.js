@@ -1091,7 +1091,7 @@ function doRoll(cid){
   const b0=boardOf(cid);
   if(b0.rolling){doStop(cid);return}
   if(b0.rolls>=3||b0.held.every(Boolean))return;
-  const b=clone(b0);b.rolling=true;setBoard(cid,b);
+  const b=clone(b0);b.rolling=true;setBoard(cid,b);if(cid===myCid)simWarm(views.get(cid));
   // 흔들기 → 던지기 (or 취소). There is no time limit: the cup shakes until a button is pressed.
 }
 // stop shaking without throwing: no roll is used, and the dice can be held or released again
@@ -1123,6 +1123,16 @@ onmessage=e=>{const m=e.data;let sim=null;try{sim=m.start?d3SimFrom(m.Wu,m.Hu,m.
     simWorker=w;return w;
   }catch(e){simWorker=false;return null}
 }
+// The worker (and the physics library it loads) is made ready while the cup is first shaken, with one practice run, so the first throw does not wait for it.
+let simWarmed=false;
+function simWarm(v){
+  try{if(simWarmed||!d3on())return;const w=simWorkerGet();if(!w)return;simWarmed=true;const u=v&&trayUnits(v);if(u)w.postMessage({id:0,Wu:u.Wu,Hu:u.Hu,n:5,tries:1})}catch(e){}
+}
+// 던지기 pressed: the button answers in the same instant, and the cup starts to tip (live.goAt). The dice follow when the physics (and, in a refereed game, the server) are ready.
+const CUE_MS=60;
+function throwCue(v,live){
+  try{if(v&&v.rollBtn){v.rollBtn.textContent="던지는 중…";v.rollBtn.classList.add("going")}if(v&&v.hint)v.hint.textContent="던지는 중…";if(live&&!live.goAt)live.goAt=performance.now()}catch(e){}
+}
 function simInWorker(msg,ms){
   const w=simWorkerGet();if(!w)return Promise.resolve(null);
   const id=++simSeq;return new Promise(res=>{simWait.set(id,res);setTimeout(()=>{if(simWait.has(id)){simWait.delete(id);res(null);try{w.terminate()}catch(e){}if(simWorker===w)simWorker=false}},ms);w.postMessage(Object.assign({id},msg))});
@@ -1135,11 +1145,14 @@ function doStop(cid){
     const n=b0.held.filter(h=>!h).length;
     if(n&&live.bodies.length===n){
       stopPending.add(cid);
-      simInWorker({Wu:u.Wu,Hu:u.Hu,start:live.states(),n,tries:8},4000).then(sim=>{
+      const jr=opsJudgeOn(cid)?opsJudgeRoll(b0.held):null;   // refereed game: the server is asked in the same moment as the physics, not after it
+      throwCue(v,jr?null:live);
+      Promise.all([simInWorker({Wu:u.Wu,Hu:u.Hu,start:live.states(),n,tries:8},4000),jr]).then(([sim,d])=>{
         stopPending.delete(cid);
-        const v1=views.get(cid);if(!v1||v1.anim!==live)return;   // cancelled (and maybe shaken again) meanwhile
+        const v1=views.get(cid),same=!!v1&&v1.anim===live;
+        if(!jr&&!same)return;   // cancelled (and maybe shaken again) meanwhile
         const b1=boardOf(cid);if(!b1||!b1.rolling||!canAct(cid))return;
-        commitStop(cid,b1,sim&&sim.allOut?{sim,Wu:u.Wu,Hu:u.Hu}:null);
+        commitStop(cid,b1,same&&sim&&sim.allOut?{sim,Wu:u.Wu,Hu:u.Hu}:null,jr?d||false:undefined);
       });
       return;
     }
@@ -1149,7 +1162,7 @@ function doStop(cid){
 function commitStop(cid,b0,pre,dice){
   // server referee (a game between people): the dice come from the server; the cup keeps shaking while we wait. dice===false: the server could not be asked, roll here.
   if(dice===undefined&&opsJudgeOn(cid)){
-    if(stopPending.has(cid))return;stopPending.add(cid);
+    if(stopPending.has(cid))return;stopPending.add(cid);throwCue(views.get(cid),null);
     opsJudgeRoll(b0.held).then(d=>{stopPending.delete(cid);const b1=boardOf(cid);if(!b1||!b1.rolling||!canAct(cid))return;commitStop(cid,b1,pre,d||false)});
     return;
   }
@@ -1424,6 +1437,13 @@ function d3Shake(v,b,idx){
   a.tick=now=>{
     const dt=Math.min(.05,Math.max(0,(now-a.last)/1000)),t=(now-t0)/1000;a.last=now;
     const f1=3.1*Math.PI*2,f2=2.3*Math.PI*2,ox=.2*Math.sin(t*f1),oz=.16*Math.sin(t*f2+1);
+    if(a.goAt){   // 던지기 was pressed: no more shaking; the cup begins the throw's own tip (the first CUE_MS of it) and holds there until the throw takes over at that same point
+      const e=Math.min(CUE_MS,now-a.goAt),c=cupThrowAt(e*(v.cid===myCid&&opsFast()?1.8:1)/1000,cupM.userData.Rt),k=1-Math.min(1,(now-a.goAt)/CUE_MS);
+      cup.velocity.set(0,0,0);if(dt>0)w.step(1/120,dt,8);
+      bodies.forEach((bd,j)=>{meshes[j].position.set(bd.position.x,bd.position.y,bd.position.z);meshes[j].quaternion.set(bd.quaternion.x,bd.quaternion.y,bd.quaternion.z,bd.quaternion.w)});
+      cupPose(cupM,(a.gox||0)*k+c.ox,(a.goz||0)*k,c.tilt,c.lift);return;
+    }
+    a.gox=ox;a.goz=oz;
     cup.position.set(g.cx+ox,0,oz);cup.velocity.set(.2*f1*Math.cos(t*f1),0,.16*f2*Math.cos(t*f2+1));
     if(t-a.kick>.13){a.kick=t;for(const bd of bodies)if(bd.position.y<1.05){bd.velocity.y+=7+rnd()*5;bd.velocity.x+=(rnd()-.5)*4;bd.velocity.z+=(rnd()-.5)*4;bd.angularVelocity.set((rnd()-.5)*30,(rnd()-.5)*30,(rnd()-.5)*30)}}
     if(dt>0)w.step(1/120,dt,8);
@@ -1731,8 +1751,9 @@ function d3Roll(v,b,idx){
   cam.position.set(0,1+Hc,0);cam.up.set(0,0,-1);cam.lookAt(0,1,0);
   const pr=D3PR(),cv=document.createElement("canvas");
   cv.className="d3";cv.width=Math.round(W*pr);cv.height=Math.round(H*pr);v.tray.appendChild(cv);
+  const off=v.anim&&v.anim.live&&v.anim.goAt?Math.max(0,Math.min(CUE_MS,performance.now()-v.anim.goAt)):0;   // the cup already began to tip when 던지기 was pressed: go on from there
   if(v.anim)v.anim.stop();
-  const a={v,hide:new Set(idx),scene,cam,meshes,cupM,frames:sim.frames,cv,ctx:cv.getContext("2d"),pr,W,H,start:performance.now(),rate:v.cid===myCid&&opsFast()?1.8:1,dur:0,done:false,rid:b.rollId,stillAt:sim.stillAt||0};a.dur=(sim.frames.length-1)*1000/60/a.rate;   // "빠른 연출": my own throw plays back faster (same dice, same result)
+  const a={v,hide:new Set(idx),scene,cam,meshes,cupM,frames:sim.frames,cv,ctx:cv.getContext("2d"),pr,W,H,start:performance.now()-off,rate:v.cid===myCid&&opsFast()?1.8:1,dur:0,done:false,rid:b.rollId,stillAt:sim.stillAt||0};a.dur=(sim.frames.length-1)*1000/60/a.rate;   // "빠른 연출": my own throw plays back faster (same dice, same result)
   a.stop=()=>{if(a.done)return;a.done=true;D3.anims.delete(a);if(v.anim===a)v.anim=null;flG.dispose();flM.dispose();L.dispose&&L.dispose();cv.style.opacity="0";setTimeout(()=>cv.remove(),220)};
   // (when the resting picture was ready, the stop needs no redraw of the whole screen: the board's own timer does that a moment later, see busyT in syncTray)
   a.finish=()=>{if(a.done)return;const ok=d3PreUse(a);a.stop();if(ok&&v.busyT&&busy.get(v.cid)){for(const i of a.hide){const el=v.dieEls[i];if(el.parentNode===v.tray)el.classList.add("ghost");el.style.visibility=""}}else render()};
@@ -1740,8 +1761,8 @@ function d3Roll(v,b,idx){
   v.anim=a;D3.anims.add(a);d3Draw(a,a.start);
   if(!D3.loop){D3.loop=true;requestAnimationFrame(d3Loop)}
   // a clack for every real hit (die on die, floor or wall)
-  if(ready()){const t0=S.ctx.currentTime,vol=isMine(v.cid)?1:.4;let lt=-1;for(const h of sim.hits){if(h.t-lt<.04)continue;lt=h.t;clack(t0+h.t/a.rate,Math.min(.6,h.s/16)*vol,2200+Math.random()*1300)}}
-  return {dur:a.dur,rest:rk*1000/60/a.rate};
+  if(ready()){const t0=S.ctx.currentTime,vol=isMine(v.cid)?1:.4;let lt=-1;for(const h of sim.hits){if(h.t-lt<.04||h.t/a.rate<off/1000)continue;lt=h.t;clack(t0+h.t/a.rate-off/1000,Math.min(.6,h.s/16)*vol,2200+Math.random()*1300)}}
+  return {dur:a.dur-off,rest:Math.max(0,rk*1000/60/a.rate-off)};
 }
 // Resting dice stay 3D: the last physics frame (or, for dice that did not just roll, a flat pose)
 // is drawn once onto a canvas that stays in the tray. The flat dice sit on top, invisible, so
@@ -2052,13 +2073,13 @@ function paintView(v,p){
   if(away)hint=fin?"":"연결이 끊겼어요 · 다시 들어오면 이어서 해요";
   else if(!b)hint="준비 중…";
   else if(fin)hint=mine&&G.phase==="play"?"12칸 완료! 다른 사람이 끝나면 결과가 나와요":"12칸 완료!";
-  else if(rolling)hint=act?"흔드는 중… 던지기를 눌러 주세요":"흔드는 중…";
+  else if(rolling)hint=stopPending.has(p.cid)?"던지는 중…":act?"흔드는 중… 던지기를 눌러 주세요":"흔드는 중…";
   else if(b.rolls===0)hint=mine?"흔들기를 눌러 시작하세요":"";
   v.hint.textContent=hint;
   v.ctrl.hidden=!mine||fin;
   v.kickBtn.hidden=!(mode==="online"&&G.phase==="play"&&isOwner()&&p.cid!==myCid&&!botSeat(p.cid));
   if(mine&&b){
-    v.rollBtn.textContent=b.rolling?"던지기":(b.rolls===0?"흔들기":"다시 흔들기");
+    {const going=b.rolling&&stopPending.has(p.cid);v.rollBtn.textContent=b.rolling?(going?"던지는 중…":"던지기"):(b.rolls===0?"흔들기":"다시 흔들기");v.rollBtn.classList.toggle("going",going)}
     v.cancelBtn.hidden=!(b.rolling&&act);
     v.rollBtn.disabled=!act||(!b.rolling&&(b.rolls>=3||busy.get(p.cid)||b.held.every(Boolean)));
     v.rnote.textContent=b.rolling?(act?(b.rolls>0?"취소하면 고정할 주사위를 다시 고를 수 있어요":"취소하면 흔들기 전으로 돌아가요"):""):b.rolls>=3?"점수판에서 칸을 골라 주세요":b.rolls>0?"주사위를 눌러 고정하거나 점수판에서 칸을 고르세요":"";
@@ -3682,6 +3703,15 @@ $("feedbackBtn").onclick=()=>openBoard("feedback");
    One line on the start screen shows the newest version ("2026.11.25 ver 1.6 업데이트 공지");
    clicking it lists what changed, newest first. Add an entry at the top for every release. */
 const CHANGELOG=[
+  {ver:"2.89",time:"21:51",date:"2026.12.04",items:[
+    "휴대폰에서 방에 들어가면 화면이 옆으로 넓어져서, 화면을 축소하면 배경이 오른쪽에서 잘려 보이던 문제를 고쳤어요. 방 안에서는 위쪽 줄의 로고가 숨고 아이콘 간격이 조금 좁아져요.",
+  ]},
+  {ver:"2.88",time:"15:52",date:"2026.12.04",items:[
+    "빅뱅 주사위의 효과가 밝은 펠트 위에서도 잘 보여요. (전에는 밝은 바탕에서 물결과 별이 거의 안 보였어요.)",
+  ]},
+  {ver:"2.87",time:"14:49",date:"2026.12.04",items:[
+    "던지기 버튼이 늦게 눌리는 것처럼 느껴지던 것을 고쳤어요. 누르는 순간 버튼이 '던지는 중…'으로 바뀌고 컵이 바로 기울기 시작해요. 사람끼리 하는 판에서는 서버에 주사위를 묻는 일과 굴림 계산을 동시에 해서 기다림이 줄었어요. 나오는 눈과 규칙은 그대로예요.",
+  ]},
   {ver:"2.86",time:"14:17",date:"2026.12.04",items:[
     "블랙홀 주사위와 빅뱅 주사위의 효과가 각자 따로 생겼어요. 블랙홀 주사위는 빛줄기가 소용돌이치며 안으로 빨려 들고, 빅뱅 주사위는 한 점에서 물결이 퍼져 나가며 별이 생겨요. (전에는 둘 다 초신성 주사위와 같은 효과였어요.)",
   ]},
@@ -7296,10 +7326,14 @@ if(typeof fxDraw==="function"&&typeof fxSpawn==="function"&&typeof fxBurst==="fu
       x.globalCompositeOperation="lighter";x.strokeStyle=`rgba(255,205,140,${.8*k})`;x.lineWidth=1.3;x.beginPath();x.arc(0,0,r*.64,0,7);x.stroke()},
     // a wave that cools as it spreads: white, then gold, then a dull red
     bbwave(x,p,f){const e=1-(1-f)*(1-f),r=p.sz+p.grow*e,c=f<.3?[255,255,255-Math.round(f*300)]:f<.7?[255,Math.round(230-(f-.3)*200),Math.round(165-(f-.3)*250)]:[Math.round(255-(f-.7)*250),Math.round(150-(f-.7)*300),65];
-      x.translate(p.x,p.y);x.globalCompositeOperation="lighter";x.strokeStyle=`rgba(${c[0]},${c[1]},${c[2]},${(1-f)*.85})`;x.lineWidth=p.w*(1-.6*f);x.beginPath();x.arc(0,0,r,0,7);x.stroke()},
+      x.translate(p.x,p.y);
+      // (on a pale felt, light added to light does not show: a dark amber line goes underneath first)
+      x.strokeStyle=`rgba(150,62,0,${(1-f)*.6})`;x.lineWidth=p.w*(1-.6*f)+1.6;x.beginPath();x.arc(0,0,r,0,7);x.stroke();
+      x.globalCompositeOperation="lighter";x.strokeStyle=`rgba(${c[0]},${c[1]},${c[2]},${(1-f)*.85})`;x.lineWidth=p.w*(1-.6*f);x.beginPath();x.arc(0,0,r,0,7);x.stroke()},
     // matter thrown out: a white-hot point that turns gold, then settles into a small blue-white star
     bbmat(x,p,f){const al=f<.1?f/.1:1-(f-.1)/.9,col=f<.25?"rgba(255,255,255,1)":f<.6?"rgba(255,214,120,1)":"rgba(185,210,255,1)",r=p.sz*(1+.5*f);
-      x.translate(p.x,p.y);x.globalCompositeOperation="lighter";x.globalAlpha=al;x.drawImage(fxSprite(col.replace(",1)",",.8)")),-r*3.4,-r*3.4,r*6.8,r*6.8);x.fillStyle=col;
+      x.translate(p.x,p.y);x.globalAlpha=al*.75;x.fillStyle=f<.6?"rgba(196,88,0,1)":"rgba(40,70,170,1)";x.beginPath();x.arc(0,0,r*1.7,0,7);x.fill();   // dark body under the glow (shows on a pale felt)
+      x.globalCompositeOperation="lighter";x.globalAlpha=al;x.drawImage(fxSprite(col.replace(",1)",",.8)")),-r*3.4,-r*3.4,r*6.8,r*6.8);x.fillStyle=col;
       if(f>.6){x.rotate(p.rot);fxStarPath(x,r*1.9,4,.32);x.fill()}else{x.beginPath();x.arc(0,0,r,0,7);x.fill()}}};
   const bhIn=(L,cx,cy,s,o)=>fxAdd(L,Object.assign({k:"bhin",x:cx,y:cy,vx:0,vy:0,cx,cy,a:fxR(0,6.283),w:fxR(3.2,5)*(Math.random()<.5?1:1),r0:fxR(.8,1.25)*s,r1:0,fl:.6,life:fxR(.45,.75),sz:fxR(1.2,2.2)*s/40},o));
   {const base=fxDraw;fxDraw=function(x,p){const d=RW2_DRAW[p.k];if(!d)return base(x,p);x.save();try{d(x,p,p.t/p.life)}finally{x.restore()}}}
@@ -8587,7 +8621,7 @@ function rgRoll(){
   const R=RG.run,b=R.st.b;
   if(b.rolling){rgStop();return}
   if(b.rolls>=rgRollsOf(R)||b.held.every(Boolean))return;
-  b.rolling=true;render();
+  b.rolling=true;render();simWarm(RG.v);
 }
 function rgCancel(){
   if(!rgPlaying())return;const b=RG.run.st.b;if(!b.rolling)return;
@@ -8600,7 +8634,7 @@ function rgStop(){
   if(live&&u&&simWorkerGet()){
     const n=b.held.filter(h=>!h).length;
     if(n&&live.bodies.length===n){
-      stopPending.add(myCid);
+      stopPending.add(myCid);throwCue(v,live);
       simInWorker({Wu:u.Wu,Hu:u.Hu,start:live.states(),n,tries:8},4000).then(sim=>{
         stopPending.delete(myCid);
         if(!RG.v||RG.v.anim!==live||!rgPlaying()||RG.run!==R||!R.st.b.rolling)return;
@@ -8744,9 +8778,9 @@ function rgRender(){
   // held dice sit in the slots as dot pictures; a landing without 3D physics gets its own short hop
   v.dieEls.forEach((el,i)=>{const u=b.held[i]&&b.rolls>0?`url(${RGPX.url(RGPX.die(b.dice[i],R.dice[i]||"",rgDieN(v)))})`:"";if(el.dataset.bg!==u){el.dataset.bg=u;el.style.backgroundImage=u}});
   if(b.rollId!==RGT.seen){if(RGT.seen!==undefined&&b.rolls>0&&!b.rolling&&!v.anim&&!reduced)RGT.land={id:b.rollId,t0:performance.now(),mask:b.mask.slice()};RGT.seen=b.rollId}
-  v.hint.textContent=!playing?"":rolling?"흔드는 중… 던지기를 눌러요":b.rolls===0?"흔들기를 눌러 시작해요":"";
+  v.hint.textContent=!playing?"":rolling?(stopPending.has(myCid)?"던지는 중…":"흔드는 중… 던지기를 눌러요"):b.rolls===0?"흔들기를 눌러 시작해요":"";
   v.ctrl.hidden=!playing;
-  v.rollBtn.textContent=b.rolling?"던지기":b.rolls===0?"흔들기":"다시 흔들기";
+  {const going=b.rolling&&stopPending.has(myCid);v.rollBtn.textContent=b.rolling?(going?"던지는 중…":"던지기"):b.rolls===0?"흔들기":"다시 흔들기";v.rollBtn.classList.toggle("going",going)}
   v.cancelBtn.hidden=!(b.rolling&&playing);
   v.rollBtn.disabled=!playing||(!b.rolling&&(left<=0||bz||b.held.every(Boolean)));
   v.rnote.textContent=b.rolling?(b.rolls>0?"취소하면 고정할 주사위를 다시 고를 수 있어요":"취소하면 흔들기 전으로 돌아가요"):left<=0?"족보를 골라 점수를 내세요":b.rolls>0?"주사위를 눌러 고정하거나 족보를 고르세요":"";
@@ -9862,7 +9896,7 @@ $("netErr").hidden=netReady();
 renderRooms();dirStart();
 // New-version notice: every few minutes, compare our version with the one now on the site.
 // (Reloading mid-game is safe: the page rejoins the table and keeps the scores.)
-const APP_VER="2026-12-04zd";
+const APP_VER="2026-12-04zg";
 // version.txt (a few bytes, written on every deploy) instead of downloading the whole page
 function checkVersion(){
   if(!/^https?:$/.test(location.protocol)||document.hidden)return;
