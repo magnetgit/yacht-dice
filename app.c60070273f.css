@@ -1673,6 +1673,40 @@ html[data-site="volcano"]{--accent:#ff6a2b;--accent2:#c23a12;--accent-ink:#fffff
 .nk-sunset{background-image:linear-gradient(180deg,#ffd27a 0%,#ff7a59 45%,#c2478f 75%,#5a2a7a 100%);background-size:100% 240%;animation:nkDusk 7s ease-in-out infinite alternate}
 @keyframes nkDusk{0%{background-position:0 5%}100%{background-position:0 80%}}
 @media (prefers-reduced-motion:reduce){.nk-sakura::after,.nk-ocean,.nk-ocean::after,.nk-pumpkin,.nk-xmas::after,.nk-sunset{animation:none}}
+/* ===== 닉네임·칭호 고급화 1 (2026-12-07): 또렷한 테두리와 금속·에나멜 마감, 칭호끼리 겹치던 "빛띠"는 골드 등급과 보석에만 남김 ===== */
+.nk-gold{background-image:linear-gradient(180deg,#fff3b8 0%,#f0c74e 38%,#b07a14 52%,#e9c35a 68%,#fff0a8 100%);filter:drop-shadow(0 1px 0 #6b4a08) drop-shadow(0 0 .6px #6b4a08)}
+.nk-neon{text-shadow:0 0 1px #fff,0 0 4px rgba(20,220,255,.95),0 0 11px rgba(20,220,255,.5);animation:nkNeon 5s steps(1) infinite}
+@keyframes nkNeon{0%,100%{opacity:1}91%{opacity:.55}92%{opacity:1}94%{opacity:.7}95%{opacity:1}}
+.nk-rainbow{filter:drop-shadow(0 1px 0 rgba(0,0,0,.28))}
+.nk-ice{filter:drop-shadow(0 1px 0 rgba(20,90,150,.55)) drop-shadow(0 0 3px rgba(120,210,255,.45))}
+.nk-toxic{text-shadow:0 0 5px rgba(120,255,60,.8),0 1px 0 #17480a,0 0 1px #17480a}
+.nk-thunder{-webkit-text-stroke:.4px #6a4a00}
+.ttl{letter-spacing:.01em;box-shadow:inset 0 1px 0 rgba(255,255,255,.6),inset 0 -1px 0 rgba(0,0,0,.1),0 1px 1.5px rgba(0,0,0,.2)}
+.ttl.t-silver:not([class*="ts-"]){color:#2f3a44;border-color:#8fa1af;background:linear-gradient(180deg,#fff 0%,#e3eaef 48%,#c3ced7 52%,#dfe7ec 100%);text-shadow:0 1px 0 rgba(255,255,255,.8)}
+.ttl.t-gold:not([class*="ts-"]){color:#3d2900;border-color:#a87a16;text-shadow:0 1px 0 rgba(255,246,200,.8);background:linear-gradient(110deg,transparent 35%,rgba(255,255,255,.85) 48%,transparent 60%),linear-gradient(180deg,#fff6cf 0%,#f0cb62 48%,#d49f2a 52%,#f2d47c 100%);background-size:260% 100%,100% 100%}
+.ttl.ts-dawn,.ttl.ts-lucky,.ttl.ts-sakura,.ttl.ts-straight,.ttl.ts-lastcard,.ttl.ts-hunter,.ttl.ts-yacht,.ttl.ts-comeback,.ttl.ts-jewel,.ttl.ts-rdhunt{box-shadow:inset 0 1px 0 rgba(255,255,255,.38),inset 0 -1px 0 rgba(0,0,0,.22),0 1px 2px rgba(0,0,0,.28)}
+.ttl.ts-dawn{--tpr:11px;text-shadow:0 1px 1px rgba(20,20,60,.5)}
+.ttl.ts-dawn::after{content:"";position:absolute;right:5px;top:50%;width:7px;height:7px;margin-top:-3.5px;border-radius:50%;background:radial-gradient(circle,#fffbe0 0 35%,#ffd27a 75%);box-shadow:0 0 5px #ffc56b;animation:ttSun 5s ease-in-out infinite alternate}
+@keyframes ttSun{from{transform:translateY(7px);opacity:.35}to{transform:translateY(-1px);opacity:1}}
+.ttl.ts-lucky::before{animation:ttClover 5s ease-in-out infinite}
+@keyframes ttClover{0%,70%{rotate:0deg}100%{rotate:360deg}}
+.ttl.ts-straight::after{content:"";position:absolute;left:7px;top:50%;translate:0 -50%;width:6px;height:6px;border-radius:1px;background:#ffd24a;box-shadow:0 0 3px #ffb300;animation:ttStep 2.4s steps(5,end) infinite}
+@keyframes ttStep{from{left:7px}to{left:43.25px}}
+.ttl.ts-lastcard::after{animation:ttBeat 1.3s ease-in-out infinite}
+@keyframes ttBeat{0%,30%,60%,100%{scale:1}15%,45%{scale:1.3}}
+.ttl.ts-hunter{text-shadow:0 1px 0 #10180a}
+.ttl.ts-legend{background:radial-gradient(rgba(255,255,255,.09) .6px,transparent .9px) 0 0/3px 3px,radial-gradient(120% 140% at 50% 30%,#2a8a6a,#0c3a2e);animation:ttHaloG 2s ease-in-out infinite alternate}
+.ttl.ts-cardking{background:repeating-linear-gradient(135deg,rgba(255,214,130,.07) 0 1px,transparent 1px 6px),linear-gradient(135deg,#120606,#5a0f14 55%,#120606);animation:ttHaloR 2s ease-in-out infinite alternate}
+.ttl.ts-lvbh::after{background:none;animation:none}
+.ttl.ts-lvbb::after{background:radial-gradient(circle at 9px 50%,transparent 0 30%,rgba(255,255,255,.7) 34% 38%,transparent 42%) 9px 50%/0 0 no-repeat;animation:ttBang 2.6s ease-out infinite}
+@keyframes ttBang{0%{background-size:0 0;background-position:9px 50%;opacity:1}100%{background-size:400% 1200%;background-position:3% 50%;opacity:0}}
+@media (prefers-reduced-motion:reduce){.nk-neon,.ttl.ts-dawn::after,.ttl.ts-lucky::before,.ttl.ts-straight::after,.ttl.ts-lastcard::after,.ttl.ts-lvbb::after{animation:none}}
+/* 닉네임 고급화 2: 불·용암은 번지는 빛 때문에 밝은 바탕에서 글자가 흐렸다 → 어두운 가는 테두리를 먼저 깔고 그 위에 빛 */
+@keyframes nkfire{from{background-position:0 0;filter:drop-shadow(0 1px 0 #8a1f00) drop-shadow(0 0 3px rgba(255,110,30,.6))}to{background-position:0 100%;filter:drop-shadow(0 1px 0 #8a1f00) drop-shadow(0 -2px 6px rgba(255,150,30,.9))}}
+.nk-lava{filter:drop-shadow(0 1px 0 #5a0c00) drop-shadow(0 0 .6px #5a0c00) drop-shadow(0 0 4px rgba(255,90,20,.7))}
+.nk-sunset{filter:drop-shadow(0 1px 0 rgba(90,30,70,.45))}
+.nk-sakura{filter:drop-shadow(0 1px 0 rgba(150,30,80,.4))}
+.nk-ocean{filter:drop-shadow(0 1px 0 rgba(5,40,80,.45))}
 /*NK2-END*/
 /*RG-CSS-BEGIN*/
 /* 요트 로그라이크 (혼자 하는 항해 모드) */
@@ -2050,6 +2084,25 @@ body.rgpx #rgRanks .rtab td.nm,body.rgpx #rgRanks .rtab td.nm *{font-family:var(
   .rg-card .rg-slot.shp{width:100px;height:92px}.rg-card .rg-slot.shp img{width:96px!important;height:88px!important}
 }
 @media (prefers-reduced-motion:reduce){.rg-ship img,.rg-stage .rg-mon img,.rg-wv{animation:none}}
+/* ---------- 무대의 날씨 (wx.js): 폭풍 종류마다 배와 바다가 다르게 움직인다. 보이는 것만 ---------- */
+.rg-wxc{position:absolute;left:0;top:0;pointer-events:none}
+.rg-stage[data-wx] .rg-ship img{transform-origin:50% 88%}
+.rg-stage[data-wx=wave] .rg-wv{display:none}
+.rg-stage[data-wx=wave] .rg-ship img{animation:rgPitch 1.7s steps(10) infinite}
+.rg-stage[data-wx=wave] .rg-mon:not(.ko) img{animation:rgBobBig 1.5s steps(8) infinite reverse}
+@keyframes rgPitch{0%,100%{transform:translateY(3px) rotate(-8deg)}25%{transform:translateY(-5px) rotate(-2deg)}50%{transform:translateY(-10px) rotate(7deg)}75%{transform:translateY(-3px) rotate(3deg)}}
+@keyframes rgBobBig{0%,100%{transform:translateY(2px)}50%{transform:translateY(-8px)}}
+.rg-stage[data-wx=head] .rg-ship img{animation:rgLean .9s steps(6) infinite}
+.rg-stage[data-wx=head] .rg-wv{animation-duration:.9s}
+@keyframes rgLean{0%,100%{transform:translateX(-1px) rotate(-5deg)}50%{transform:translate(-3px,-3px) rotate(-8deg)}}
+.rg-stage[data-wx=whirl] .rg-ship img{animation:rgSway 2.6s steps(12) infinite}
+@keyframes rgSway{0%,100%{transform:translateX(-3px) rotate(-6deg)}50%{transform:translate(3px,-4px) rotate(6deg)}}
+.rg-stage[data-wx=fog] .rg-ship img{animation-duration:2.8s}
+.rg-stage[data-wx=fog] .rg-wv{height:12px;animation-duration:3.2s}
+.rg-stage[data-wx=calm] .rg-ship img,.rg-stage[data-wx=calm] .rg-mon:not(.ko) img{animation:rgStill 5s steps(2) infinite}
+.rg-stage[data-wx=calm] .rg-wv{height:8px;animation-duration:9s;opacity:.6}
+@keyframes rgStill{0%,100%{transform:translateY(0)}50%{transform:translateY(-1px)}}
+@media (prefers-reduced-motion:reduce){.rg-stage[data-wx] .rg-ship img,.rg-stage[data-wx] .rg-mon img,.rg-stage[data-wx] .rg-wv{animation:none}.rg-stage[data-wx=wave] .rg-wv{display:block}}
 
 .rg-harbor{height:112px;flex:none;background:var(--k) center/760px 112px no-repeat;image-rendering:pixelated;image-rendering:crisp-edges;box-shadow:0 0 0 2px var(--k)}
 .rg-nextbox img{vertical-align:middle}
