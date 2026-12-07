@@ -10699,7 +10699,7 @@ const SHOP_GAMES=[
   {k:"raid",n:"주사위 원정대",has:i=>!!(i.data&&i.data.rd)},
   {k:"onecard",n:"원카드",kinds:["cback","cface"],url:"../onecard/?shop=onecard"},
   {k:"darts",n:"다트",kinds:["dboard","ddart","dfont"],url:"../darts/?look=1"},
-  {k:"bowling",n:"볼링",kinds:["bball","blane","bpin","bfx"],url:"../bowling/?look=1"},{k:"pool",n:"포켓볼",soon:1},{k:"golf",n:"골프",kinds:["gball","gtrail","gclub"],url:"../golf/?look=1"},{k:"ludo",n:"루도",soon:1}];
+  {k:"bowling",n:"볼링",kinds:["bball","blane","bpin","bfx"],url:"../bowling/?look=1"},{k:"pool",n:"포켓볼",kinds:["pball","pcue","ptable"],url:"../pool/?look=1"},{k:"golf",n:"골프",kinds:["gball","gtrail","gclub"],url:"../golf/?look=1"},{k:"ludo",n:"루도",soon:1}];
 const SHOP_HERE=[...document.querySelectorAll("#shopTabs input")].map(i=>i.value);
 SHOP.game="all";
 {const st=document.createElement("style");st.textContent="#shopGames label{flex:0 1 auto;min-width:0}#shopGames span{padding:6px 11px;font-size:13.5px;border-radius:999px}#shopGames .soon:not(:checked)+span{opacity:.6;border-style:dashed}.shopmsg{padding:36px 12px;text-align:center;display:grid;gap:8px;justify-items:center}.shopmsg b{font-size:17px}.shopmsg p{margin:0}#shopBody .shopmore{margin:10px 0 0}";document.head.appendChild(st);
@@ -10737,7 +10737,7 @@ $("netErr").hidden=netReady();
 renderRooms();dirStart();
 // New-version notice: every few minutes, compare our version with the one now on the site.
 // (Reloading mid-game is safe: the page rejoins the table and keeps the scores.)
-const APP_VER="2026-12-08a";
+const APP_VER="2026-12-08b";
 // version.txt (a few bytes, written on every deploy) instead of downloading the whole page
 function checkVersion(){
   if(!/^https?:$/.test(location.protocol)||document.hidden)return;
