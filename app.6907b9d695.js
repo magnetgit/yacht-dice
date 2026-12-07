@@ -1709,9 +1709,8 @@ function d3PreUse(a){
 // Roll dice idx of board b in view v in 3D. Returns {dur} or null (then the 2D animation is used).
 function d3Roll(v,b,idx){
   if(!d3on()||!v.el.isConnected)return null;
-  const W=v.tray.clientWidth,H=v.tray.clientHeight;
-  if(!v.probe){v.probe=document.createElement("div");v.probe.style.cssText="position:absolute;left:0;top:0;width:var(--td);height:0;visibility:hidden;pointer-events:none";v.tray.appendChild(v.probe)}
-  const d=v.probe.offsetWidth;if(W<60||H<40||d<8)return null;
+  const {W,H,d}=traySize(v);   // the remembered size (kept fresh by the resize watcher): measuring here forced a layout in the middle of the landing frame
+  if(W<60||H<40||d<8)return null;
   const Wu=W/d,Hu=H/d;
   const live=v.anim&&v.anim.live&&v.anim.bodies.length===idx.length?v.anim:null;
   // (if, against all odds, a die would stay in the cup, pour fresh dice onto the felt instead)
@@ -1761,7 +1760,9 @@ function d3Roll(v,b,idx){
   v.anim=a;D3.anims.add(a);d3Draw(a,a.start);
   if(!D3.loop){D3.loop=true;requestAnimationFrame(d3Loop)}
   // a clack for every real hit (die on die, floor or wall)
-  if(ready()){const t0=S.ctx.currentTime,vol=isMine(v.cid)?1:.4;let lt=-1;for(const h of sim.hits){if(h.t-lt<.04||h.t/a.rate<off/1000)continue;lt=h.t;clack(t0+h.t/a.rate-off/1000,Math.min(.6,h.s/16)*vol,2200+Math.random()*1300)}}
+  if(ready()){const t0=S.ctx.currentTime,vol=isMine(v.cid)?1:.4;let lt=-1;const L=[];for(const h of sim.hits){if(h.t-lt<.04||h.t/a.rate<off/1000)continue;lt=h.t;L.push([h.t/a.rate-off/1000,Math.min(.6,h.s/16)*vol,2200+Math.random()*1300])}
+    // the sounds are still placed on the audio clock at the exact moment of each hit; they are just prepared a third of a second ahead, a few at a time, instead of all at once in the landing frame
+    L.sort((x,y)=>x[0]-y[0]);let k=0;const pump=()=>{if(a.done||!ready())return;const el=S.ctx.currentTime-t0;while(k<L.length&&L[k][0]<el+.35){clack(t0+L[k][0],L[k][1],L[k][2]);k++}if(k<L.length)setTimeout(pump,110)};pump()}
   return {dur:a.dur-off,rest:Math.max(0,rk*1000/60/a.rate-off)};
 }
 // Resting dice stay 3D: the last physics frame (or, for dice that did not just roll, a flat pose)
@@ -1859,6 +1860,8 @@ function syncTray(v,b,act,away){
   let trect=null;const TR=()=>trect||(trect=v.tray.getBoundingClientRect());
   const can=act&&b&&!rolling&&b.rolls>0&&b.rolls<3;
   let maxDur=0;const fly2d=[];
+  // asking a die for its running animations forces a style pass. Inside the loop below that came after each die had just been moved, so a landing paid for it five times (70-130 ms on a slow phone, the freeze at the start of a throw). Ask all five once, before anything is moved.
+  const preAn=landed&&sim3?v.dieEls.map(e=>e.isConnected?e.getAnimations():[]):null;
   for(let i=0;i<5;i++){
     const el=v.dieEls[i];
     el.classList.toggle("can",!!can);el.disabled=!can;
@@ -1875,7 +1878,7 @@ function syncTray(v,b,act,away){
     if(el.parentNode!==v.tray)v.tray.appendChild(el);
     el.style.left=p.x+"%";el.style.top=p.y+"%";el.style.setProperty("--r",p.r+"deg");
     el.style.visibility=v.anim&&v.anim.hide.has(i)?"hidden":"";
-    if(landed&&b.mask[i]&&sim3){el.getAnimations().forEach(a=>a.cancel());face(el,b.dice[i]);maxDur=Math.max(maxDur,sim3.dur)}
+    if(landed&&b.mask[i]&&sim3){preAn[i].forEach(a=>a.cancel());face(el,b.dice[i]);maxDur=Math.max(maxDur,sim3.dur)}
     else if(landed&&b.mask[i]){
       const dur=reduced?220:Math.round((780+i*70)/(v.cid===myCid&&opsFast()?1.8:1));maxDur=Math.max(maxDur,dur);
       const dx=(0.14-p.x/100)*TR().width,dy=(0.5-p.y/100)*TR().height;
@@ -3703,6 +3706,18 @@ $("feedbackBtn").onclick=()=>openBoard("feedback");
    One line on the start screen shows the newest version ("2026.11.25 ver 1.6 업데이트 공지");
    clicking it lists what changed, newest first. Add an entry at the top for every release. */
 const CHANGELOG=[
+  {ver:"2.99",time:"13:25",date:"2026.12.07",items:[
+    "주사위를 던지는 순간 화면이 잠깐 멈칫하던 것을 줄였어요. 느린 휴대폰을 흉내 낸 측정에서 가장 긴 멈춤이 약 220에서 약 120으로 줄었어요 (천분의 1초 단위).",
+    "주사위 눈이 나오는 것, 소리가 나는 때, 게임 규칙은 그대로예요.",
+  ]},
+  {ver:"2.98",time:"12:50",date:"2026.12.07",items:[
+    "'용의 화산' 테마를 쓰는 분이 페이지를 새로 열면 잠깐(로그인하지 않았으면 계속) 기본 화면으로 보이던 것을 고쳤어요. 이제 열자마자 화산 배경이 나와요.",
+    "'빅뱅' 테마 배경을 조금 다듬었어요. 은하가 더 크고 또렷하게 보이고, 따뜻한 빛 속에 푸르고 보랏빛 구름이 살짝 섞여요.",
+  ]},
+  {ver:"2.97",time:"11:39",date:"2026.12.07",items:[
+    "닉네임 고급화 2차: 불·용암·노을·벚꽃·바다 닉네임에 가는 어두운 테두리를 넣어 밝은 화면에서도 글자가 또렷하게 보여요.",
+    "게임 규칙과 주사위 눈은 그대로예요.",
+  ]},
   {ver:"2.96",time:"11:22",date:"2026.12.07",items:[
     "닉네임·칭호 고급화 1차: 글자 테두리를 또렷하게 하고 금속·에나멜 느낌의 마감을 넣었어요. 골드 닉네임은 닦은 금속처럼, 네온은 진짜 네온사인처럼 가끔 깜빡여요.",
     "칭호마다 움직임을 따로 넣었어요. 새벽반: 해가 떠오름 / 행운의 주사위: 클로버가 빙글 / 스트레이트 장인: 주사위 눈이 차례로 켜짐 / 라스트 카드 장인: 하트가 두근 / 빅뱅: 한 점에서 빛이 퍼짐. 여러 칭호에 똑같이 쓰이던 '지나가는 빛띠'는 골드 등급과 보석 칭호에만 남겼어요.",
@@ -6736,6 +6751,7 @@ SCENES.bigbang={
   init(w,h){const u=this.u=uOf(h);this.sp=Math.max(w,h)/9;
     this.L=stLayer(w,h,c=>{const g=c.createLinearGradient(0,0,w,h);g.addColorStop(0,"#4a2203");g.addColorStop(.45,"#1f0d03");g.addColorStop(1,"#070302");c.fillStyle=g;c.fillRect(0,0,w,h);
       c.globalAlpha=.45;c.drawImage(bbMottle(w,h,71,["255,190,90","255,140,50","230,100,40","255,225,160"],26),0,0);c.globalAlpha=1;
+      c.globalAlpha=.26;c.drawImage(bbMottle(w,h,93,["200,110,255","110,170,255","255,120,190"],16),0,0);c.globalAlpha=1;   // cooler clouds in the warm glow: depth, so the scene is not one flat brown
       {const g2=c.createRadialGradient(w*.12,h*.1,0,w*.12,h*.1,Math.max(w,h)*.9);g2.addColorStop(0,"rgba(255,214,140,.34)");g2.addColorStop(.4,"rgba(255,150,60,.10)");g2.addColorStop(1,"rgba(255,120,40,0)");c.fillStyle=g2;c.fillRect(0,0,w,h)}
       const R=stRand(72);for(let i=0;i<Math.round(520*area(w,h));i++){c.fillStyle=`rgba(255,235,190,${R(.12,.7)})`;const s=R(.5,1.3);c.fillRect(R(0,w),R(0,h),s,s)}});
     this.gal=[40,26,50,16].map(hh=>bbGal(Math.round(96*u),hh))},
@@ -6749,8 +6765,8 @@ SCENES.bigbang={
     for(let j=-ny;j<=ny;j++){const a=(j&1?f:1)*.34;c.strokeStyle=`rgba(255,205,120,${a})`;c.beginPath();c.moveTo(0,cy+j*sp);c.lineTo(w,cy+j*sp);c.stroke()}
     // galaxies ride on the grid and drift apart with it
     for(let k=-nx;k<=nx;k++)for(let j=-ny;j<=ny;j++){if(!k&&!j)continue;let a=k,b=j;while(!(a&1)&&!(b&1)){a>>=1;b>>=1}const hv=bbHash(a,b);if(hv>.5)continue;
-      const al=((k&1)||(j&1))?f:1,x=cx+(k+(bbHash(a+7,b)-.5)*.5)*sp,y=cy+(j+(bbHash(a,b+7)-.5)*.5)*sp,im=this.gal[Math.floor(hv*13.3)%4],S=im.width/ST.dpr*(.6+bbHash(a+3,b+3)*.8);
-      c.globalAlpha=al*(.75+.25*Math.sin(t*1.3+hv*40));c.save();c.translate(x,y);c.rotate(hv*20+t*.05);c.drawImage(im,-S/2,-S/2,S,S);c.restore()}
+      const al=((k&1)||(j&1))?f:1,x=cx+(k+(bbHash(a+7,b)-.5)*.5)*sp,y=cy+(j+(bbHash(a,b+7)-.5)*.5)*sp,im=this.gal[Math.floor(hv*13.3)%4],S=im.width/ST.dpr*(.95+bbHash(a+3,b+3)*1.0);
+      c.globalAlpha=al*(.88+.12*Math.sin(t*1.3+hv*40));c.save();c.translate(x,y);c.rotate(hv*20+t*.05);c.drawImage(im,-S/2,-S/2,S,S);c.restore()}
     c.globalAlpha=1;c.restore()}};
 // ----- 이름 등록 -----
 Object.assign(SITE_TH,{galleon:{n:"대항해 범선",scene:"galleon",bgm:"voyage"},pirate:{n:"검은 해적선",scene:"pirate",bgm:"blackflag"},blackhole:{n:"블랙홀",scene:"blackhole",bgm:"horizon"},bigbang:{n:"빅뱅",scene:"bigbang",bgm:"genesis"}});
@@ -7724,6 +7740,8 @@ if(typeof fxDraw==="function"&&typeof fxBurst==="function"&&typeof SKIN==="objec
       return fxGo()}
     return base(L,fx,x,y,s)}}
 }
+/* 용의 화산 테마는 이 파일에서 뒤늦게 등록된다. 페이지가 열릴 때의 첫 적용(applySiteTheme)은 그보다 앞이라, 화산을 쓰는 사람은 새로 열 때마다 기본 화면이 먼저 보였다(로그인 정보가 올 때까지, 로그인 안 했으면 계속). 등록 뒤에 한 번 더 적용한다. */
+try{if(store.get("yd-site-mine")==="volcano"&&ST.key!=="volcano")applySiteTheme("volcano")}catch(e){}
 /* ---------- 일일·주간 퀘스트 (rw2-src/quest.js) ----------
    무엇이 오늘·이번 주 퀘스트인지, 얼마나 했는지, 포인트를 줄지는 전부 서버가 정한다(yacht-dice-quests.sql: quests, quest_claim).
    여기는 보여 주고 "받기"를 누르는 것만 한다. 서버에 함수가 아직 없으면 패널은 아예 나오지 않는다. */
@@ -10494,7 +10512,7 @@ $("netErr").hidden=netReady();
 renderRooms();dirStart();
 // New-version notice: every few minutes, compare our version with the one now on the site.
 // (Reloading mid-game is safe: the page rejoins the table and keeps the scores.)
-const APP_VER="2026-12-07d";
+const APP_VER="2026-12-07g";
 // version.txt (a few bytes, written on every deploy) instead of downloading the whole page
 function checkVersion(){
   if(!/^https?:$/.test(location.protocol)||document.hidden)return;
