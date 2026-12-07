@@ -3703,6 +3703,25 @@ $("feedbackBtn").onclick=()=>openBoard("feedback");
    One line on the start screen shows the newest version ("2026.11.25 ver 1.6 업데이트 공지");
    clicking it lists what changed, newest first. Add an entry at the top for every release. */
 const CHANGELOG=[
+  {ver:"2.94",time:"10:44",date:"2026.12.07",items:[
+    "주사위 효과를 주사위마다 다르게 다시 만들었어요 (1차, 7종). 전에는 루비·에메랄드·사파이어가 색만 다른 같은 효과였어요.",
+    "루비: 깎은 보석 면과 붉은 빛줄기 / 에메랄드: 수정 기둥이 솟아남 / 사파이어: 여섯 갈래 별빛이 돌고 푸른 고리가 조여 듦",
+    "골드: 나부끼는 금박과 주사위를 훑는 빛띠 / 민트: 바람 소용돌이와 휘도는 잎 / 진주: 무지갯빛 방울과 굴러 나가는 진주 / 대리석: 돌 조각과 금 간 자국",
+    "해적 금화 주사위는 금화만 튀도록 정리했어요. 주사위 눈이 나오는 것은 그대로예요.",
+  ]},
+  {ver:"2.93",time:"10:18",date:"2026.12.07",items:[
+    "요트 로그라이크(솔로)의 전투 화면이 새로워졌어요. 내 배와 괴물이 바다 위에서 마주 서고, 점수를 내면 카메라가 내 배로 다가가 포를 쏜 뒤 포탄을 따라가 괴물이 맞는 모습을 보여 줘요. 크게 맞히면 전체 화면에서 포 세 발이 한꺼번에 날아가요.",
+    "턴을 하나 쓰면 괴물이 받아치는 모습이 나와요. (보여 주는 것만 바뀌었어요. 점수, 턴 수, 보상 같은 규칙은 그대로예요.)",
+    "괴물 다섯 마리와 배 여섯 척을 크고 자세한 도트 그림으로 새로 그렸어요. 배마다 생김새가 달라요.",
+    "배경이 생겼어요. 스테이지에 따라 낮 바다, 노을, 밤 바다가 나오고 폭풍 스테이지는 번개 치는 바다예요.",
+    "유물 17개의 그림도 새로 그렸어요.",
+    "항구(상점) 위쪽에 등대와 마을, 내 배가 묶여 있는 항구 그림이 생겼어요.",
+    "묵직한 주사위는 놋쇠 못이 박힌 쇠 주사위로, 낮은 주사위는 푸른색으로, 금화 주사위는 반짝임이 있는 모습으로 바뀌었어요. (나오는 눈은 그대로예요.)",
+  ]},
+  {ver:"2.92",time:"04:04",date:"2026.12.05",items:[
+    "요트 로그라이크를 하는 중에도 휴대폰에서 채팅과 이모티콘을 쓸 수 있어요. 위쪽 줄의 말풍선 단추를 누르면 채팅 줄이 열리고, 한 번 더 누르면 접혀요. (전에는 휴대폰에서 항해 중에 채팅 줄이 아예 숨겨져 있었어요.)",
+    "PC에서는 접어 둔 '라운지 채팅' 단추 옆에 😊 이모티콘 단추가 바로 보여요.",
+  ]},
   {ver:"2.91",time:"03:20",date:"2026.12.05",items:[
     "용 비늘 주사위의 비늘이 더 입체적으로 보여요. 비늘마다 볼록한 몸, 빛 받는 쪽과 어두운 쪽, 아래 비늘에 지는 그림자를 넣었고, 3D 화면에서는 빛에 따라 실제로 울퉁불퉁하게 보여요.",
   ]},
@@ -7577,6 +7596,102 @@ setInterval(()=>{if(ACC.uid&&RW2.uid!==ACC.uid){RW2.uid=ACC.uid;setTimeout(rw2Cl
         const b=el.querySelector("button");if(b){if(ACC.uid){b.textContent="⚔ "+rw2Cond(k,+n||1);b.title="주사위 원정대에서 "+rw2Cond(k,+n||1)+" 성공"}else b.textContent="로그인하고 원정 가기"}});
     }catch(e){}}}
 try{if(window.__yd)window.__yd.rw2={claim:rw2Claim,get st(){return RW2.st},felt:f=>feltLayer(f),RAID:RW2_RAID,pv:it=>itemPreview(it),pvw:el=>fxPvWatch(el),lv:LV_REWARDS,rg:RW_ROGUE,th:SITE_TH,bg:BG_TR,shop:()=>SHOP,render:()=>renderShop(),scene:k=>SCENES[k]}}catch(e){}
+/* ===== 주사위 효과 리메이크 1 (2026-12-07): 서로 겹치던 효과를 주사위마다 다르게 (보이는 것만, 주사위 눈과는 무관) =====
+   루비 = 깎은 면과 붉은 빛줄기 / 에메랄드 = 수정 기둥이 자라남 / 사파이어 = 여섯 갈래 별빛이 돌고 푸른 고리가 조여 듦 / 골드 = 나부끼는 금박과 빛띠
+   민트 = 바람 소용돌이 / 진주 = 무지갯빛 방울과 구르는 진주 / 대리석 = 돌 조각과 금 간 자국. 전에는 루비·에메랄드·사파이어가 색만 다른 같은 효과였고, 반짝임 꼬리를 8종이 같이 썼다. */
+if(typeof fxDraw==="function"&&typeof fxSpawn==="function"&&typeof fxBurst==="function"&&typeof SKIN==="object"){
+  Object.assign(SKIN.ruby,{trail:["rfacet","rfacet","rglow"],land:"rcut"});
+  Object.assign(SKIN.emerald,{trail:["ecol","ecol","emote"],land:"egrow"});
+  Object.assign(SKIN.sapphire,{trail:["saster","sdrift"],land:"sstar"});
+  Object.assign(SKIN.gold,{trail:["gleaf","gleaf","gold"],land:"gfoil"});
+  Object.assign(SKIN.mint,{trail:["leaf","mswirl"],land:"mgust"});
+  Object.assign(SKIN.pearl,{trail:["pbub","pbub","pearl"],land:"pnacre"});
+  Object.assign(SKIN.marble,{trail:["mchip","dust"],land:"mcrack"});
+  if(SKIN.doubloon)SKIN.doubloon.trail=["coin","coin","gold"];
+  const fd=f=>f<.15?f/.15:1-(f-.15)/.85,TAU=6.283;
+  const RM_DRAW={
+    rfacet(x,p,f){const r=p.sz*(1.25-.5*f);x.translate(p.x,p.y);x.rotate(p.rot);x.globalAlpha=fd(f);x.lineWidth=Math.max(1,p.sz*.28);x.strokeStyle="#ff3355";x.beginPath();x.moveTo(0,-r*1.4);x.lineTo(r,0);x.lineTo(0,r*1.4);x.lineTo(-r,0);x.closePath();x.fillStyle="rgba(255,90,110,.28)";x.fill();x.stroke();x.strokeStyle="rgba(255,255,255,.9)";x.beginPath();x.moveTo(0,-r*1.4);x.lineTo(-r,0);x.stroke()},
+    // a ray of light: a long thin wedge from r0 outward (ruby: still; sapphire: the whole star turns)
+    rray(x,p,f){const l=p.len*(.3+.7*Math.min(1,f*3));x.translate(p.x,p.y);x.rotate(p.a+p.rot);x.globalCompositeOperation="lighter";x.globalAlpha=1-f;const g=x.createLinearGradient(p.r0,0,p.r0+l,0);g.addColorStop(0,p.c0);g.addColorStop(1,p.c1);x.fillStyle=g;x.beginPath();x.moveTo(p.r0,-p.w);x.lineTo(p.r0+l,0);x.lineTo(p.r0,p.w);x.fill()},
+    // the outline of a cut stone seen from above: girdle, table, and the edges between them
+    rgirdle(x,p,f){const r=p.sz*(.5+.9*f),P=(rr,i)=>[Math.cos(i/8*TAU)*rr,Math.sin(i/8*TAU)*rr];x.translate(p.x,p.y);x.rotate(p.rot);x.globalAlpha=1-f;x.strokeStyle="#ff5a6e";x.lineWidth=p.w;x.beginPath();
+      for(const k of[1,.55]){for(let i=0;i<8;i++){const[q,w]=P(r*k,i);i?x.lineTo(q,w):x.moveTo(q,w)}x.closePath()}
+      for(let i=0;i<8;i++){const a=P(r,i),b=P(r*.55,i);x.moveTo(a[0],a[1]);x.lineTo(b[0],b[1])}x.stroke()},
+    ecol(x,p,f){const a=fd(f),w=p.sz,h=p.sz*2.6;x.translate(p.x,p.y);x.rotate(p.rot);x.globalAlpha=a;x.fillStyle="#13a86a";x.beginPath();x.moveTo(-w/2,h/2);x.lineTo(-w/2,-h/2+w*.6);x.lineTo(0,-h/2);x.lineTo(w/2,-h/2+w*.6);x.lineTo(w/2,h/2);x.closePath();x.fill();
+      x.globalAlpha=a*.75;x.fillStyle="#b8ffe0";x.beginPath();x.moveTo(-w/2,h/2);x.lineTo(-w/2,-h/2+w*.6);x.lineTo(0,-h/2);x.lineTo(0,h/2);x.closePath();x.fill()},
+    // a crystal that shoots out of the ground and stays a moment
+    espike(x,p,f){const g=Math.min(1,f*4),l=p.len*(1-(1-g)*(1-g)),w=p.w;x.translate(p.x,p.y);x.rotate(p.a);x.globalAlpha=f<.6?1:1-(f-.6)/.4;x.fillStyle="#0e8a58";x.beginPath();x.moveTo(0,-w);x.lineTo(l*.8,-w);x.lineTo(l,0);x.lineTo(l*.8,w);x.lineTo(0,w);x.closePath();x.fill();
+      x.fillStyle="#7df0bd";x.beginPath();x.moveTo(0,-w);x.lineTo(l*.8,-w);x.lineTo(l,0);x.lineTo(0,0);x.closePath();x.fill();x.fillStyle="rgba(255,255,255,.8)";x.fillRect(l*.15,-w*.7,l*.5,Math.max(1,w*.25))},
+    saster(x,p,f){const a=Math.sin(f*Math.PI),r=p.sz*(.6+.6*a);x.translate(p.x,p.y);x.rotate(p.rot);x.globalCompositeOperation="lighter";x.globalAlpha=a;x.drawImage(fxSprite("rgba(90,150,255,.8)"),-r*.7,-r*.7,r*1.4,r*1.4);x.strokeStyle="#cfe2ff";x.lineWidth=Math.max(1,p.sz*.14);x.beginPath();
+      for(let i=0;i<3;i++){const an=i/3*Math.PI;x.moveTo(Math.cos(an)*r,Math.sin(an)*r);x.lineTo(-Math.cos(an)*r,-Math.sin(an)*r)}x.stroke()},
+    sring(x,p,f){x.translate(p.x,p.y);x.globalCompositeOperation="lighter";x.globalAlpha=Math.sin(f*Math.PI)*.8;x.strokeStyle="#6fa0ff";x.lineWidth=p.w;x.beginPath();x.arc(0,0,p.sz*(1.6-1.1*f),0,7);x.stroke()},
+    gleaf(x,p,f){const fl=Math.cos(p.ph+p.t*p.sp);x.translate(p.x,p.y);x.rotate(p.rot);x.scale(1,fl||.01);x.globalAlpha=fd(f);x.fillStyle=fl>0?"#ffe08a":"#c8912a";x.beginPath();x.moveTo(-p.sz,-p.sz*.5);x.lineTo(p.sz*.7,-p.sz*.8);x.lineTo(p.sz,p.sz*.4);x.lineTo(-p.sz*.6,p.sz*.7);x.closePath();x.fill();
+      if(fl>.8){x.fillStyle="rgba(255,255,255,.85)";x.fillRect(-p.sz*.5,-p.sz*.3,p.sz,p.sz*.25)}},
+    // a band of light sliding across the face of the die
+    gsweep(x,p,f){const s=p.sz,o=(f*2-1)*s*.9;x.translate(p.x,p.y);x.beginPath();x.rect(-s*.5,-s*.5,s,s);x.clip();x.rotate(-.6);x.globalCompositeOperation="lighter";x.globalAlpha=Math.sin(f*Math.PI);x.fillStyle="rgba(255,246,208,.9)";x.fillRect(o-s*.09,-s,s*.18,s*2);x.fillRect(o+s*.16,-s,s*.05,s*2)},
+    mswirl(x,p,f){const r=p.sz;x.translate(p.x,p.y);x.rotate(p.rot+f*2.5*p.dir);x.globalAlpha=Math.sin(f*Math.PI)*.85;x.strokeStyle="#bff5df";x.lineWidth=Math.max(1,p.sz*.16);x.lineCap="round";x.beginPath();
+      for(let i=0;i<=14;i++){const t=i/14,an=t*4.2*p.dir,rr=r*(1-t*.75),q=Math.cos(an)*rr,w=Math.sin(an)*rr;i?x.lineTo(q,w):x.moveTo(q,w)}x.stroke()},
+    pbub(x,p,f){const r=p.sz*(1+.3*f);x.translate(p.x,p.y);x.globalAlpha=fd(f);x.lineWidth=Math.max(1,r*.22);x.strokeStyle="rgba(255,200,230,.95)";x.beginPath();x.arc(0,0,r,.3,3.4);x.stroke();x.strokeStyle="rgba(180,220,255,.95)";x.beginPath();x.arc(0,0,r,3.4,6.58);x.stroke();
+      x.fillStyle="rgba(255,255,255,.9)";x.beginPath();x.arc(-r*.35,-r*.35,r*.22,0,7);x.fill()},
+    pring(x,p,f){const r=p.sz+p.grow*f,C=["rgba(255,205,232,1)","rgba(205,228,255,1)","rgba(255,250,225,1)"];x.translate(p.x,p.y);x.rotate(p.rot+f*1.5);x.globalAlpha=(1-f)*.9;x.lineWidth=p.w*(1-.5*f);
+      for(let i=0;i<6;i++){x.strokeStyle=C[i%3];x.beginPath();x.arc(0,0,r,i*1.047,i*1.047+1.06);x.stroke()}},
+    mchip(x,p,f){x.translate(p.x,p.y);x.rotate(p.rot);x.globalAlpha=fd(f);x.fillStyle=p.col;x.beginPath();x.moveTo(-p.sz,p.sz*.5);x.lineTo(-p.sz*.2,-p.sz*.8);x.lineTo(p.sz,p.sz*.3);x.closePath();x.fill();x.strokeStyle="rgba(255,255,255,.7)";x.lineWidth=1;x.beginPath();x.moveTo(-p.sz,p.sz*.5);x.lineTo(-p.sz*.2,-p.sz*.8);x.stroke()},
+    // a crack running out from under the die: it opens fast and fades slowly
+    mcrk(x,p,f){const n=Math.max(1,Math.ceil(p.pts.length*Math.min(1,f*6)));x.translate(p.x,p.y);x.globalAlpha=(f<.5?1:1-(f-.5)/.5)*.85;x.lineJoin="round";
+      for(const[col,w,o]of[["rgba(255,255,255,.55)",Math.max(.6,p.w*.5),1],["rgba(62,58,52,1)",p.w,0]]){x.strokeStyle=col;x.lineWidth=w;x.beginPath();x.moveTo(o,o);for(let i=0;i<n;i++)x.lineTo(p.pts[i][0]+o,p.pts[i][1]+o);x.stroke()}}
+  };
+  {const base=fxDraw;fxDraw=function(x,p){const d=RM_DRAW[p.k];if(!d)return base(x,p);x.save();try{d(x,p,p.t/p.life)}finally{x.restore()}}}
+  {const base=fxSpawn;fxSpawn=function(L,kind,x,y,vx,vy,s,col){const k=s/40,j=(a)=>fxR(-a,a)*s;
+    switch(kind){
+    case"rfacet":if(Math.random()<.35)return;return fxAdd(L,{k:"rfacet",x:x+j(.3),y:y+j(.3),vx:vx*.06,vy:vy*.06,dr:3,life:fxR(.35,.6),sz:fxR(2.4,4)*k,rot:fxR(-.5,.5),vr:fxR(-1.5,1.5)});
+    case"rglow":return fxAdd(L,{k:"dot",x:x+j(.3),y:y+j(.3),vx:vx*.05+fxR(-15,15)*k,vy:vy*.05+fxR(-15,15)*k,dr:2,life:fxR(.35,.7),sz:fxR(1,2)*k,col:"rgba(255,70,95,1)",glow:1});
+    case"ecol":if(Math.random()<.3)return;return fxAdd(L,{k:"ecol",x:x+j(.3),y:y+j(.3),vx:vx*.08+fxR(-25,25)*k,vy:vy*.08-fxR(10,50)*k,ay:210*k,dr:.8,life:fxR(.5,.85),sz:fxR(1.8,3)*k,rot:fxR(-.35,.35),vr:fxR(-1,1)});
+    case"emote":return fxAdd(L,{k:"dot",x:x+j(.35),y:y+j(.35),vx:fxR(-12,12)*k,vy:-fxR(8,30)*k,dr:1.5,life:fxR(.5,.9),sz:fxR(.9,1.8)*k,col:"rgba(95,224,168,1)",glow:1});
+    case"saster":if(Math.random()<.45)return;return fxAdd(L,{k:"saster",x:x+j(.45),y:y+j(.45),vx:0,vy:0,life:fxR(.4,.75),sz:fxR(3.5,6)*k,rot:fxR(0,1),vr:fxR(-.6,.6)});
+    case"sdrift":return fxAdd(L,{k:"dot",x:x+j(.35),y:y+j(.35),vx:vx*.04+fxR(-8,8)*k,vy:vy*.04+fxR(-8,8)*k,dr:2,life:fxR(.5,1),sz:fxR(.8,1.6)*k,col:"rgba(127,178,255,1)",glow:1});
+    case"gleaf":if(Math.random()<.3)return;return fxAdd(L,{k:"gleaf",x:x+j(.3),y:y+j(.3),vx:vx*.1+fxR(-35,35)*k,vy:vy*.1+fxR(-45,5)*k,ay:60*k,dr:1.4,life:fxR(.8,1.3),sz:fxR(2.2,3.8)*k,rot:fxR(0,TAU),vr:fxR(-3,3),sw:fxR(0,TAU),sp:fxR(7,13),ph:fxR(0,TAU)});
+    case"mswirl":if(Math.random()<.6)return;return fxAdd(L,{k:"mswirl",x:x+j(.3),y:y+j(.3),vx:vx*.15,vy:vy*.15,dr:2,life:fxR(.45,.7),sz:fxR(6,10)*k,rot:fxR(0,TAU),dir:Math.random()<.5?1:-1});
+    case"pbub":if(Math.random()<.35)return;return fxAdd(L,{k:"pbub",x:x+j(.3),y:y+j(.3),vx:vx*.05+fxR(-10,10)*k,vy:-fxR(12,34)*k,dr:.9,life:fxR(.7,1.2),sz:fxR(2.4,4.6)*k,sw:fxR(0,TAU)});
+    case"mchip":if(Math.random()<.35)return;return fxAdd(L,{k:"mchip",x:x+j(.25),y:y+j(.25),vx:vx*.15+fxR(-60,60)*k,vy:vy*.15-fxR(20,90)*k,ay:420*k,dr:.5,life:fxR(.4,.7),sz:fxR(1.6,3)*k,rot:fxR(0,TAU),vr:fxR(-12,12),col:fxPick(["#d8d3c8","#bdb7ab","#8f8a80"])});
+    }
+    return base(L,kind,x,y,vx,vy,s,col)}}
+  {const base=fxBurst;fxBurst=function(L,fx,x,y,s){const sk=SKIN[fx],k=s/40,ld=sk&&sk.land,ring=(m,f)=>{for(let i=0;i<m;i++)f(i/m*TAU+fxR(-.15,.15),i)};
+    if(ld==="rcut"){
+      ring(8,(a,i)=>fxAdd(L,{k:"rray",x,y,vx:0,vy:0,life:i%2?.4:.6,a:i/8*TAU,r0:.42*s,len:(i%2?.55:1.05)*s,w:(i%2?1.6:2.6)*k,c0:"rgba(255,230,235,.95)",c1:"rgba(255,40,80,0)"}));
+      fxAdd(L,{k:"rgirdle",x,y,vx:0,vy:0,life:.6,sz:.75*s,w:Math.max(1,1.4*k),rot:fxR(0,.4)});
+      ring(6,a=>fxAdd(L,{k:"rfacet",x:x+Math.cos(a)*s*.4,y:y+Math.sin(a)*s*.4,vx:Math.cos(a)*120*k,vy:Math.sin(a)*120*k,dr:3,life:fxR(.45,.7),sz:fxR(2.6,4.2)*k,rot:a,vr:0}));
+      return fxGo()}
+    if(ld==="egrow"){
+      ring(7,a=>fxAdd(L,{k:"espike",x:x+Math.cos(a)*s*.32,y:y+Math.sin(a)*s*.32,vx:0,vy:0,life:fxR(.75,1.05),a,len:fxR(.45,.95)*s,w:fxR(2.2,3.6)*k}));
+      ring(6,a=>fxAdd(L,{k:"ecol",x:x+Math.cos(a)*s*.4,y:y+Math.sin(a)*s*.4,vx:Math.cos(a)*90*k,vy:Math.sin(a)*90*k-70*k,ay:300*k,dr:.8,life:fxR(.5,.8),sz:fxR(1.8,2.8)*k,rot:fxR(-.4,.4),vr:fxR(-2,2)}));
+      for(let i=0;i<5;i++)fxSpawn(L,"emote",x,y,0,0,s*1.6);
+      return fxGo()}
+    if(ld==="sstar"){const r=fxR(0,1),vr=Math.random()<.5?.9:-.9;
+      for(let i=0;i<6;i++)fxAdd(L,{k:"rray",x,y,vx:0,vy:0,life:.95,a:i/6*TAU,rot:r,vr,r0:.3*s,len:1.25*s,w:1.8*k,c0:"rgba(215,230,255,.95)",c1:"rgba(60,120,255,0)"});
+      fxAdd(L,{k:"sring",x,y,vx:0,vy:0,life:.6,sz:s,w:Math.max(1,2*k)});fxAdd(L,{k:"sring",x,y,vx:0,vy:0,life:.85,sz:s*.75,w:Math.max(1,1.4*k)});
+      ring(6,a=>fxAdd(L,{k:"saster",x:x+Math.cos(a)*s*fxR(.8,1.2),y:y+Math.sin(a)*s*fxR(.8,1.2),vx:0,vy:0,life:fxR(.5,.9),sz:fxR(3,5)*k,rot:fxR(0,1),vr:.5}));
+      return fxGo()}
+    if(ld==="gfoil"){
+      fxAdd(L,{k:"gsweep",x,y,vx:0,vy:0,life:.55,sz:s});
+      ring(10,a=>fxAdd(L,{k:"gleaf",x:x+Math.cos(a)*s*.3,y:y+Math.sin(a)*s*.3,vx:Math.cos(a)*fxR(60,130)*k,vy:Math.sin(a)*fxR(60,130)*k-60*k,ay:90*k,dr:1.8,life:fxR(.9,1.5),sz:fxR(2.4,4.2)*k,rot:fxR(0,TAU),vr:fxR(-3,3),sw:fxR(0,TAU),sp:fxR(7,13),ph:fxR(0,TAU)}));
+      for(let i=0;i<6;i++)fxSpawn(L,"gold",x,y,fxR(-200,200),fxR(-200,200),s);
+      return fxGo()}
+    if(ld==="mgust"){const dir=Math.random()<.5?1:-1;
+      for(let i=0;i<3;i++)fxAdd(L,{k:"mswirl",x,y,vx:0,vy:0,life:.6+i*.12,sz:(.55+i*.3)*s,rot:i*2.1,dir});
+      ring(7,a=>fxAdd(L,{k:"leaf",x:x+Math.cos(a)*s*.45,y:y+Math.sin(a)*s*.45,vx:(-Math.sin(a)*dir*150+Math.cos(a)*40)*k,vy:(Math.cos(a)*dir*150+Math.sin(a)*40)*k,ay:20*k,dr:2,life:fxR(.8,1.2),sz:fxR(4,6)*k,rot:fxR(0,TAU),vr:fxR(-5,5),sw:fxR(0,TAU),col:fxPick(["#5fd39a","#8ff0c8","#bff5df"])}));
+      return fxGo()}
+    if(ld==="pnacre"){
+      fxAdd(L,{k:"pring",x,y,vx:0,vy:0,life:.7,sz:.4*s,grow:.9*s,w:Math.max(1.5,3*k),rot:fxR(0,TAU)});fxAdd(L,{k:"pring",x,y,vx:0,vy:0,life:1,sz:.3*s,grow:.55*s,w:Math.max(1,2*k),rot:fxR(0,TAU)});
+      ring(6,a=>fxAdd(L,{k:"pearl",x:x+Math.cos(a)*s*.4,y:y+Math.sin(a)*s*.4,vx:Math.cos(a)*150*k,vy:Math.sin(a)*150*k,dr:3.2,life:fxR(.8,1.2),sz:fxR(2.4,3.8)*k}));
+      for(let i=0;i<4;i++)fxSpawn(L,"pbub",x,y,0,0,s*1.4);
+      return fxGo()}
+    if(ld==="mcrack"){
+      ring(5,a=>{const pts=[];let r=.35*s,an=a;for(let i=0;i<6;i++){r+=fxR(.12,.24)*s;an+=fxR(-.35,.35);pts.push([Math.cos(an)*r,Math.sin(an)*r])}fxAdd(L,{k:"mcrk",x,y,vx:0,vy:0,life:fxR(1.1,1.5),pts,w:Math.max(1,1.6*k)})});
+      ring(8,a=>fxAdd(L,{k:"mchip",x:x+Math.cos(a)*s*.35,y:y+Math.sin(a)*s*.35,vx:Math.cos(a)*fxR(80,170)*k,vy:Math.sin(a)*fxR(80,170)*k-90*k,ay:460*k,dr:.5,life:fxR(.45,.75),sz:fxR(1.8,3.2)*k,rot:fxR(0,TAU),vr:fxR(-12,12),col:fxPick(["#d8d3c8","#bdb7ab","#8f8a80"])}));
+      for(let i=0;i<6;i++)fxSpawn(L,"dust",x,y,fxR(-150,150),fxR(-150,150),s);
+      return fxGo()}
+    return base(L,fx,x,y,s)}}
+}
 /* ---------- 일일·주간 퀘스트 (rw2-src/quest.js) ----------
    무엇이 오늘·이번 주 퀘스트인지, 얼마나 했는지, 포인트를 줄지는 전부 서버가 정한다(yacht-dice-quests.sql: quests, quest_claim).
    여기는 보여 주고 "받기"를 누르는 것만 한다. 서버에 함수가 아직 없으면 패널은 아예 나오지 않는다. */
@@ -8420,12 +8535,14 @@ mute:`
       rc(1,0,14,16,O);rc(0,1,16,14,O);
       rc(1,1,14,14,L);rc(13,2,1,12,M);rc(2,13,12,1,M);rc(14,2,1,13,S);rc(2,14,13,1,S);
     }
+    if(type==="heavy"){const e=big?2:1,q=n-1-e;for(const[a,b]of[[e,e],[q,e],[e,q],[q,q]])rc(a,b,1,1,"#f4cf4a")}   // iron with brass rivets
+    if(type==="coin"){rc(n-(big?5:4),big?2:1,2,1,"#fffaf0");rc(n-(big?3:2),big?3:2,1,2,"#fffaf0")}                            // a glint on the gold
     const X=n===24?[4,10,16]:n===20?[3,8,13]:[3,7,11],at={1:[[1,1]],2:[[0,0],[2,2]],3:[[0,0],[1,1],[2,2]],4:[[0,0],[2,0],[0,2],[2,2]],5:[[0,0],[2,0],[1,1],[0,2],[2,2]],6:[[0,0],[2,0],[0,1],[2,1],[0,2],[2,2]]}[face]||[];
     at.forEach(([i,j])=>pip(X[i],X[j]));
     return this._c[id]=c;
   },
-  dieCol:{heavy:["#d9a05a","#b0733a","#7a4a2a","#fffaf0"],odd:["#f59a6a","#e0533d","#a52a35","#fffaf0"],even:["#9fd6c2","#4fa3a5","#2f6f8f","#0f1626"],
-          high:["#59b86a","#1f6b4a","#1f6b4a","#fffaf0"],low:["#b9b3a6","#6f6a78","#1b2a44","#fffaf0"],coin:["#f4cf4a","#d29a1e","#8a5a12","#fffaf0"]},
+  dieCol:{heavy:["#b9b3a6","#6f6a78","#3d3a4a","#f4cf4a"],odd:["#f59a6a","#e0533d","#a52a35","#fffaf0"],even:["#9fd6c2","#4fa3a5","#2f6f8f","#0f1626"],
+          high:["#59b86a","#1f6b4a","#1f6b4a","#fffaf0"],low:["#5f86ad","#3b5a80","#1b2a44","#fffaf0"],coin:["#f4cf4a","#d29a1e","#8a5a12","#fffaf0"]},
   /* the leather dice cup, w dots wide (drawn by rule so it fits any tray). lying: on its side, mouth to the right */
   cup(w,lying){
     w=Math.max(16,w&~1);const id="cup"+w+(lying?"L":"");if(this._c[id])return this._c[id];
@@ -8471,6 +8588,253 @@ mute:`
     for(let n=0;n<w*(h-hz)/150;n++){const y=hz+2+Math.floor(rnd()*(h-hz-3)),i=Math.floor(rnd()*w),l=2+Math.floor(rnd()*5);x.fillStyle=y<hz+30?P["4"]:P["2"];x.fillRect(i,y,l,1)}
     return c;
   }
+};
+/* 요트 로그라이크 큰 도트 그림 (전부 코드로 직접 그린 것: 남의 그림·AI 그림 없음).
+   전투 무대에 서는 괴물(40~64도트), 배 여섯 척(48도트), 배경 네 가지. 1도트 = 화면 2px 은 px.js 와 같다.
+   그리는 법: 작은 격자에 도형을 색 네 단계(어두움→밝음)로 칠하고, 빛은 왼쪽 위에서 온다고 보고 단계를 고른 뒤, 마지막에 검은 테두리를 두른다. */
+const RGA={
+  _c:{},K:"#0f1626",
+  C:{red:["#5a1626","#a52a35","#e0533d","#f59a6a"],teal:["#27466b","#2f6f8f","#4fa3a5","#9fd6c2"],gold:["#8a5a12","#d29a1e","#f4cf4a","#fff3b0"],
+     grey:["#3d3a4a","#6f6a78","#b9b3a6","#efe6cf"],wood:["#2b1a1a","#4a2c22","#7a4a2a","#b0733a"],wood2:["#4a2c22","#7a4a2a","#b0733a","#d9a05a"],
+     white:["#6f6a78","#b9b3a6","#efe6cf","#fffaf0"],purple:["#2a1a4a","#5a3a8a","#8a62c8","#c8a8f0"],green:["#123a2c","#1f6b4a","#59b86a","#b4e88a"],
+     navy:["#0f1626","#1b2a44","#27466b","#2f6f8f"],crim:["#3a0e1c","#7a1c2c","#b83040","#e8685a"],pink:["#8a2a4a","#d0507a","#f08aa8","#ffd0dc"]},
+  kit(w,h){
+    const g=new Array(w*h).fill(null),K=this.K;
+    const k={w,h,g,
+      set(x,y,c){x=Math.round(x);y=Math.round(y);if(x>=0&&x<w&&y>=0&&y<h)g[y*w+x]=c},
+      get(x,y){return x>=0&&x<w&&y>=0&&y<h?g[y*w+x]:null},
+      /* shaded ellipse. r: ramp of 4, or one colour. o.clip(x,y) keeps only some dots; o.lx/o.ly move the light */
+      ell(cx,cy,rx,ry,r,o){o=o||{};const lx=o.lx==null?.55:o.lx,ly=o.ly==null?.75:o.ly;
+        for(let y=Math.floor(cy-ry);y<=Math.ceil(cy+ry);y++)for(let x=Math.floor(cx-rx);x<=Math.ceil(cx+rx);x++){
+          const nx=(x-cx)/rx,ny=(y-cy)/ry,d=nx*nx+ny*ny;if(d>1||(o.clip&&!o.clip(x,y)))continue;
+          if(typeof r==="string"){k.set(x,y,r);continue}
+          const v=-(nx*lx+ny*ly)+(1-d)*.18;k.set(x,y,v>.6?r[3]:v>.1?r[2]:v>-.48?r[1]:r[0])}
+        return k},
+      rect(x,y,a,b,c){for(let j=0;j<b;j++)for(let i=0;i<a;i++)k.set(x+i,y+j,typeof c==="function"?c(x+i,y+j):c);return k},
+      /* filled polygon; c: colour or (x,y)=>colour */
+      poly(p,c){let y0=1e9,y1=-1e9;for(const q of p){y0=Math.min(y0,q[1]);y1=Math.max(y1,q[1])}
+        for(let y=Math.floor(y0);y<=Math.ceil(y1);y++){const xs=[];
+          for(let i=0;i<p.length;i++){const a=p[i],b=p[(i+1)%p.length];if((a[1]<=y+.01&&b[1]>y+.01)||(b[1]<=y+.01&&a[1]>y+.01))xs.push(a[0]+(y+.01-a[1])/(b[1]-a[1])*(b[0]-a[0]))}
+          xs.sort((a,b)=>a-b);for(let i=0;i+1<xs.length;i+=2)for(let x=Math.round(xs[i]);x<=Math.round(xs[i+1]);x++){const col=typeof c==="function"?c(x,y):c;if(col)k.set(x,y,col)}}
+        return k},
+      line(x0,y0,x1,y1,c,t){const n=Math.max(1,Math.ceil(Math.max(Math.abs(x1-x0),Math.abs(y1-y0))));
+        for(let i=0;i<=n;i++){const x=x0+(x1-x0)*i/n,y=y0+(y1-y0)*i/n;if(t>1)k.rect(Math.round(x),Math.round(y),t,t,c);else k.set(x,y,c)}return k},
+      /* a thick, tapering, shaded limb along points given by f(t), t 0..1 */
+      limb(f,r0,r1,r,n){n=n||40;for(let i=0;i<=n;i++){const t=i/n,[x,y]=f(t),rr=r0+(r1-r0)*t;k.ell(x,y,Math.max(.6,rr),Math.max(.6,rr),r)}return k},
+      /* black line around everything drawn so far */
+      outline(c){c=c||K;const b=g.slice();for(let y=0;y<h;y++)for(let x=0;x<w;x++)if(!b[y*w+x]&&((x>0&&b[y*w+x-1])||(x<w-1&&b[y*w+x+1])||(y>0&&b[(y-1)*w+x])||(y<h-1&&b[(y+1)*w+x])))g[y*w+x]=c;return k},
+      /* eye: face 0 fine, 1 worried, 2 hurting, 3 knocked out. looks to the left (at the ship) */
+      eye(x,y,f,o){o=o||{};const W=o.w||"#fffaf0",B=o.tear||"#4fa3a5",s=o.s||3;
+        if(f===3){for(let i=0;i<s;i++){k.set(x+i,y+i,K);k.set(x+s-1-i,y+i,K)}return k}
+        if(f===2){for(let i=0;i<s;i++){k.set(x+i,y+(i<s/2?i:s-1-i)+0,K)}k.set(x+1,y+s,B);k.set(x+1,y+s+1,B);return k}
+        k.rect(x,y,s,s,W);k.rect(x,y+(f===1?s-2:1),s>3?2:1,s>3?2:1+(f===1?0:0),K);if(s<=3&&f===0)k.set(x,y+1,K);
+        if(o.brow&&f===0){for(let i=-1;i<=s;i++)k.set(x+i,y-1-(o.brow>0?(i>s/2?1:0):(i<s/2?1:0)),K)}
+        if(f===1){k.set(x+s+2,y-2,B);k.set(x+s+2,y-1,B);k.set(x+s+1,y-1,"#9fd6c2")}
+        return k},
+      canvas(){const c=document.createElement("canvas");c.width=w;c.height=h;const x=c.getContext("2d");
+        for(let i=0;i<w*h;i++)if(g[i]){x.fillStyle=g[i];x.fillRect(i%w,(i/w)|0,1,1)}return c}
+    };
+    return k;
+  },
+  /* ---------- monsters (they face left, toward the ship). size in dots: MON[kind] ---------- */
+  MON:{crab:[48,40],jelly:[40,46],puffer:[46,42],shark:[52,40],kraken:[64,56]},
+  mon(kind,face){
+    if(!this.MON[kind])kind="crab";face=face|0;const id="m"+kind+face;if(this._c[id])return this._c[id];
+    const C=this.C,K=this.K,[w,h]=this.MON[kind],k=this.kit(w,h),W="#fffaf0";
+    if(kind==="crab"){
+      const R=C.red;
+      for(const s of[-1,1]){const m=x=>24+s*x;
+        for(let i=0;i<3;i++)k.line(m(11+i*2),28+i*2,m(19+i),34+i*2,R[1],2);                 // legs
+        k.limb(t=>[m(13+t*5),24-t*10],2.4,2,R);                                             // arm
+        k.ell(m(19),9,5.5,5,R);k.poly([[m(19),9],[m(15),2],[m(20),3]],null);                // claw
+        for(let i=0;i<5;i++){k.set(m(19)-s*0+ (s<0?-i:i)*0+ (s*-1)*i*.0+ m(0)*0+0,0,null)}
+        k.line(m(18),8,m(15),3,K);k.line(m(19),8,m(16),3,null);
+        k.line(m(5),17,m(5),12,R[1],2);k.ell(m(5)+.5,10,2.6,2.6,W)}                           // eye stalks
+      k.ell(24,27,14,9.5,R);
+      for(const[a,b]of[[17,22],[24,20],[31,23],[21,25],[28,26]])k.set(a,b,R[3]);
+      k.outline();
+      for(const s of[-1,1])k.eye(s<0?17:28,9,face,{s:3,brow:0});
+      if(face===0){k.line(20,30,23,32,K);k.line(24,32,27,30,K)}else if(face===1)k.line(20,31,27,31,K);
+      else if(face===2){k.rect(20,30,8,3,K);k.rect(22,31,4,1,R[0])}else{k.line(20,31,27,31,K);k.rect(23,32,3,3,C.pink[2])}
+    }else if(kind==="jelly"){
+      const T=C.teal,P=C.purple;
+      for(let i=0;i<5;i++){const x0=7+i*6.5;k.limb(t=>[x0+Math.sin(t*6+i)*2,22+t*21],1.6,.7,i%2?P:T,30)}
+      k.ell(20,15,16,14,T,{clip:(x,y)=>y<=23});
+      for(let i=0;i<6;i++)k.ell(6.5+i*5.4,23,3,2.4,T);                                      // frill
+      k.ell(14,9,5,3.5,T[3],{clip:(x,y)=>(x+y)%2===0});k.ell(26,17,3,2,P[2]);k.ell(10,18,2,1.5,P[2]);k.ell(22,6,1.5,1,W);
+      k.outline();
+      k.eye(11,13,face,{s:4});k.eye(21,13,face,{s:4});
+      if(face===0){k.line(16,20,17,21,K);k.line(18,21,19,20,K)}else if(face===1)k.line(15,21,20,21,K);
+      else if(face===2){k.rect(15,20,6,3,K);k.rect(16,21,4,1,P[1])}else{k.line(15,20,20,20,K);k.rect(17,21,2,3,C.pink[2])}
+    }else if(kind==="puffer"){
+      const G=C.gold,cx=24,cy=21;
+      for(let i=0;i<14;i++){const a=i/14*Math.PI*2+.2;k.line(cx+Math.cos(a)*13,cy+Math.sin(a)*13,cx+Math.cos(a)*18.5,cy+Math.sin(a)*18.5,i%2?"#efe6cf":W,2)}
+      k.poly([[37,18],[45,12],[43,21],[45,30],[37,24]],G[1]);k.line(40,18,43,15,G[0]);k.line(40,24,43,27,G[0]);   // tail
+      k.ell(cx,cy,14,14,G);
+      k.ell(cx-1,cy+7,10,6.5,C.white,{clip:(x,y)=>y>cy+3});                                  // belly
+      k.poly([[27,24],[33,27],[28,31]],G[0]);                                                // fin
+      for(const[a,b]of[[20,9],[27,11],[31,16],[17,13],[24,14]])k.set(a,b,G[0]);
+      k.outline();
+      k.eye(11,15,face,{s:4,brow:face===0?-1:0});k.eye(20,15,face,{s:4,brow:face===0?1:0});
+      const L=C.pink;if(face===3){k.rect(9,23,5,2,L[1]);k.rect(11,25,2,3,L[2])}else if(face===2){k.rect(9,22,5,5,L[1]);k.rect(10,23,3,3,K)}else{k.rect(8,22,5,2,L[2]);k.rect(8,24,5,2,L[1]);if(face===1)k.rect(9,24,3,1,K)}
+    }else if(kind==="shark"){
+      const S=["#1b2a44","#3b5a80","#5f86ad","#a9c8e0"],B=C.white;
+      k.poly([[41,18],[51,6],[48,19],[51,31],[41,24]],(x,y)=>y<19?S[2]:S[1]);              // tail
+      k.poly([[24,12],[33,1],[35,13]],(x,y)=>x>31?S[0]:S[1]);                               // dorsal fin
+      k.ell(25,21,19,10.5,S);
+      k.poly([[1,22],[10,14],[12,29]],(x,y)=>y<20?S[2]:y<24?S[1]:B[2]);                     // snout
+      k.ell(24,26,17,6,B,{clip:(x,y)=>y>24&&(x-25)*(x-25)/361+(y-21)*(y-21)/110<=1});       // belly
+      k.poly([[24,29],[31,39],[33,29]],(x,y)=>x>30?S[0]:S[1]);                              // side fin
+      for(let i=0;i<3;i++)k.line(21+i*2,17,20+i*2,22,S[0]);                                 // gills
+      k.outline();
+      if(face===3){k.line(5,25,17,27,K);k.rect(9,27,3,3,C.pink[2])}
+      else{const open=face===2?4:face===1?1:3;k.poly([[4,25],[18,25],[17,25+open],[7,25+open]],K);
+        if(open>1)for(let x=6;x<17;x+=2){k.set(x,25,W);if(open>2)k.set(x+1,25+open,W)}if(face===2)k.rect(9,27,5,1,C.crim[2])}
+      k.eye(12,18,face,{s:3,brow:face===0?1:0});
+    }else{ // kraken
+      const R=C.crim,Y=C.gold;
+      const tent=(x0,dir,ht,ph)=>{k.limb(t=>[x0+dir*(Math.sin(t*3.6+ph)*5+t*4),54-t*ht],3.6,1.2,R,46);
+        for(let i=1;i<6;i++){const t=i/7,x=x0+dir*(Math.sin(t*3.6+ph)*5+t*4),y=54-t*ht;k.set(x-dir*2,y,C.pink[2])}};
+      tent(6,-0.2,34,.4);tent(15,-1,24,2.2);tent(49,1,24,2.2);tent(58,.2,36,.4);
+      k.ell(32,22,15,18,R);k.ell(32,38,18,9,R,{clip:(x,y)=>y>30});
+      for(const[a,b,r]of[[24,10,2],[37,8,1.5],[41,15,1],[28,17,1]])k.ell(a,b,r,r,R[3],{clip:(x,y)=>(x+y)%2===0||r<2});
+      k.outline();
+      if(face===3){k.eye(22,27,3,{s:5});k.eye(37,27,3,{s:5})}
+      else if(face===2){k.eye(22,28,2,{s:5,tear:"#9fd6c2"});k.eye(37,28,2,{s:5,tear:"#9fd6c2"})}
+      else for(const ex of[21,37]){k.poly([[ex,26],[ex+6,face?26:(ex<30?28:26)],[ex+6,31],[ex,31]],Y[2]);if(ex>30&&!face)k.poly([[ex,26],[ex+6,26],[ex,28]],null);
+        if(!face){k.rect(ex,26,7,1,K);k.set(ex<30?ex+5:ex+1,27,K)}k.rect(ex+1,28,2,3,K);k.rect(ex,25,7,1,K);k.rect(ex,32,7,1,K);if(face===1){k.set(ex+9,24,"#4fa3a5");k.set(ex+9,25,"#4fa3a5")}}
+      if(face===0){for(let x=27;x<38;x++)k.set(x,36+(x%2),K)}else if(face===1)k.line(28,37,36,37,K);else if(face===2){k.rect(28,35,9,4,K);k.rect(30,36,5,2,R[0])}else{k.line(28,36,36,36,K);k.rect(31,37,3,4,C.pink[2])}
+    }
+    return this._c[id]=k.canvas();
+  },
+  /* ---------- ships (they face right, toward the monster): six different boats, 48×44, the waterline is at y 38 ---------- */
+  SHIP:{
+    sail:{hull:[8,36,30],stripe:"#a52a35",masts:[{x:22,h:26,sails:[["tri",0,16,22,"white"],["jib",0,12,20,"white"]]}],flag:"#e0533d",crew:"#2f6f8f"},
+    merchant:{hull:[5,38,30],stripe:"#d29a1e",castle:1,masts:[{x:15,h:22,sails:[["sq",0,12,9,"gold"],["sq",10,12,9,"gold"]]},{x:29,h:27,sails:[["sq",0,13,10,"gold"],["sq",11,13,11,"gold"]]}],flag:"#f4cf4a",crew:"#a52a35"},
+    fisher:{hull:[10,33,32],stripe:"#4fa3a5",masts:[{x:24,h:18,sails:[["tri",0,11,15,"teal"]]}],rod:1,lamp:1,flag:"#9fd6c2",crew:"#d29a1e"},
+    explorer:{hull:[7,37,30],stripe:"#f59a6a",masts:[{x:14,h:21,sails:[["tri",0,10,17,"red"]]},{x:26,h:29,sails:[["sq",2,14,9,"red"],["sq",12,15,11,"red"]],nest:1}],flag:"#fffaf0",crew:"#59b86a",fig:1},
+    cargo:{hull:[4,39,31],stripe:"#6f6a78",crates:1,masts:[{x:27,h:24,sails:[["sq",1,15,17,"wood2"]]}],flag:"#b0733a",crew:"#5a3a8a"},
+    swift:{hull:[9,39,32],stripe:"#fffaf0",low:1,masts:[{x:17,h:21,sails:[["rake",0,13,18,"white"]]},{x:29,h:25,sails:[["rake",0,13,22,"teal"]]}],flag:"#4fa3a5",crew:"#e0533d"}
+  },
+  ship(id){
+    const S=this.SHIP[id]||this.SHIP.sail,key="s"+id;if(this._c[key])return this._c[key];
+    const C=this.C,K=this.K,k=this.kit(48,44),[x0,x1,dy]=S.hull,Wd=C.wood2,Wk=C.wood;
+    // masts and sails first (the hull covers their feet)
+    for(const m of S.masts){
+      k.rect(m.x,dy-m.h,2,m.h,(x)=>x===m.x?Wd[2]:Wd[1]);
+      for(const[t,off,sw,sh,rn]of m.sails){const r=C[rn],top=dy-m.h+2+off;
+        if(t==="tri")k.poly([[m.x+2,top],[m.x+2,top+sh],[m.x+2+sw,top+sh]],(x,y)=>{const u=(x-m.x-2)/Math.max(1,(y-top)*sw/sh);return y>top+sh-2?r[1]:u<.3?r[3]:u<.75?r[2]:r[1]});
+        else if(t==="jib")k.poly([[m.x-1,top+2],[m.x-1,top+sh],[m.x-1-sw,top+sh]],(x,y)=>y>top+sh-2?r[0]:x>m.x-4?r[2]:r[1]);
+        else if(t==="rake")k.poly([[m.x+1,top],[m.x+3+sw,top+sh],[m.x-4,top+sh-1]],(x,y)=>y>top+sh-2?r[1]:x<m.x?r[1]:x<m.x+5?r[3]:r[2]);
+        else k.poly([[m.x-sw/2+1,top],[m.x+sw/2+1,top],[m.x+sw/2+3,top+sh/2],[m.x+sw/2+1,top+sh],[m.x-sw/2+1,top+sh],[m.x-sw/2+2,top+sh/2]],(x,y)=>y>=top+sh-1?r[0]:x<m.x-sw/2+3?r[1]:x<m.x+2?r[3]:x<m.x+sw/2?r[2]:r[1]);
+        if(t==="sq"&&rn==="red")k.rect(m.x-1,top+Math.floor(sh/2)-1,4,3,"#fffaf0");     // the explorer's mark
+      }
+      if(m.nest)k.rect(m.x-2,dy-m.h+1,6,2,Wd[1]);
+    }
+    const tm=S.masts[S.masts.length-1];k.rect(tm.x-4,dy-tm.h-3,4,3,S.flag);k.rect(tm.x,dy-tm.h-3,1,3,Wd[1]);k.set(tm.x-5,dy-tm.h-2,S.flag);
+    // hull: gunwale stripe, two rows of planks, dark keel. The bow rises to a point
+    const hb=S.low?5:7;
+    k.poly([[x0,dy],[x1,dy],[x1+7,dy-2],[x1+1,dy+hb],[x0+3,dy+hb],[x0-1,dy+2]],(x,y)=>y<=dy?S.stripe:y<dy+2?Wd[3]:y<dy+hb-2?((x+y*3)%7===0?Wd[1]:Wd[2]):Wd[1]);
+    if(S.castle){k.rect(x0-1,dy-5,9,5,(x,y)=>y===dy-5?S.stripe:Wd[2]);k.rect(x0+1,dy-3,2,2,"#f4cf4a");k.rect(x0+5,dy-3,2,2,"#f4cf4a")}
+    if(S.crates){k.rect(9,dy-5,6,5,(x,y)=>(x===9||x===14||y===dy-5)?Wd[1]:Wd[3]);k.rect(15,dy-4,5,4,(x,y)=>(x===15||x===19||y===dy-4)?Wk[2]:Wd[2]);k.rect(11,dy-9,5,4,(x,y)=>(x===11||x===15||y===dy-9)?Wd[1]:Wd[3])}
+    for(let x=x0+5;x<x1-4;x+=6)k.rect(x,dy+2,2,2,K);                                         // portholes
+    if(S.fig)k.rect(x1+6,dy-4,2,3,"#f4cf4a");
+    // cannon at the bow
+    k.rect(x1-3,dy-3,7,2,"#3d3a4a");k.set(x1+4,dy-3,"#6f6a78");k.rect(x1-3,dy-1,3,1,Wk[1]);
+    // a sailor on deck
+    const cx=S.castle?x0+3:S.crates?22:x0+4,cy=S.castle?dy-5:dy;k.rect(cx,cy-6,3,3,"#f59a6a");k.rect(cx,cy-7,3,1,S.crew);k.rect(cx,cy-3,3,3,S.crew);k.set(cx+3,cy-2,"#f59a6a");
+    if(S.lamp){k.rect(x1-8,dy-6,1,6,Wk[1]);k.rect(x1-9,dy-8,3,3,"#f4cf4a");k.set(x1-8,dy-7,"#fff3b0")}
+    if(S.rod){k.line(x0+2,dy-2,x0-6,dy-13,Wd[1]);k.outline();k.line(x0-6,dy-12,x0-6,dy+6,"#b9b3a6")}
+    else k.outline();
+    return this._c[key]=k.canvas();
+  },
+  /* ---------- backdrops: sky, far things, and the top of the sea. w×h in dots; hz = the horizon row ---------- */
+  BG:{
+    day:{sky:["#3f8fd6","#6cb6e8","#a8dcf0","#e6f6f4"],sea:["#1f5f9a","#2f7fb8","#4fa3c8","#9fd6e0"],sun:"#fff3b0",cloud:["#a8c8e0","#e6f0f4","#fffaf0"],isle:["#2f6f5a","#3f8f5a"]},
+    dusk:{sky:["#3a2a6a","#8a4a7a","#e0734d","#f8c06a"],sea:["#2a2458","#4a3a78","#8a4a7a","#f59a6a"],sun:"#fff3b0",cloud:["#5a3a7a","#b85a6a","#f8a878"],isle:["#2a1a4a","#3a2458"]},
+    night:{sky:["#0a0f1e","#0f1626","#1b2a44","#27466b"],sea:["#0f1626","#1b2a44","#27466b","#4fa3a5"],sun:"#fff3b0",cloud:["#1b2a44","#27466b","#3b5a80"],isle:["#0a0f1e","#141e34"],stars:1},
+    storm:{sky:["#12101e","#241e38","#3a3350","#5a5470"],sea:["#0c1420","#18283c","#2a4458","#6a8a98"],sun:null,cloud:["#1a1628","#342c48","#544c68"],isle:["#0a0a14","#161424"],bolt:1,rough:1}
+  },
+  bgOf(stage){return stage%3===0?"storm":["day","dusk","night"][Math.floor((stage-1)/3)%3]},
+  bg(kind,w,h){
+    const B=this.BG[kind]||this.BG.night,id="bg"+kind+w+"x"+h;if(this._c[id])return this._c[id];
+    const c=document.createElement("canvas");c.width=w;c.height=h;const x=c.getContext("2d"),D=[[0,8,2,10],[12,4,14,6],[3,11,1,9],[15,7,13,5]];
+    let s=kind.length*977+w;const rnd=()=>(s=(s*16807)%2147483647)/2147483647;
+    const hz=Math.round(h*.56),px=(i,y,k)=>{x.fillStyle=k;x.fillRect(i,y,1,1)};
+    const band=(y0,y1,r)=>{for(let y=y0;y<y1;y++)for(let i=0;i<w;i++){const t=(y-y0)/(y1-y0)*(r.length-1),lo=Math.floor(t),f=t-lo;px(i,y,r[Math.min(r.length-1,(f*16>D[y&3][i&3]+.5)?lo+1:lo)])}};
+    band(0,hz,B.sky);
+    if(B.stars)for(let n=0;n<w*hz/90;n++)px(Math.floor(rnd()*w),Math.floor(rnd()*hz*.8),rnd()<.3?"#fffaf0":"#4fa3a5");
+    // sun or moon, a little right of the middle (the monster stands on the right, the light is behind it)
+    const sx=Math.round(w*.62),sy=kind==="dusk"?hz-5:Math.round(hz*.3);
+    if(B.sun){const r=kind==="dusk"?7:5;for(let b=-r;b<=r;b++)for(let a=-r;a<=r;a++)if(a*a+b*b<=r*r&&sy+b<hz)px(sx+a,sy+b,B.sun);
+      if(kind==="night")for(let b=-r;b<=r;b++)for(let a=-r;a<=r;a++)if((a-3)*(a-3)+(b+1)*(b+1)<=r*r-4)px(sx+a,sy+b,B.sky[1])}
+    // clouds: rows of round lumps, flat underneath
+    const cloud=(cx,cy,n,big)=>{for(let i=0;i<n;i++){const r=(big?5:3)+Math.floor(rnd()*(big?5:3)),ox=cx+i*(big?7:5);
+      for(let b=-r;b<=1;b++)for(let a=-r;a<=r;a++)if(a*a+b*b*1.6<=r*r&&cy+b>=0&&cy+b<hz)px(ox+a,cy+b,b>-1?B.cloud[0]:b>-r*.55?B.cloud[1]:B.cloud[2])}};
+    if(kind==="storm"){for(let i=-1;i<w/22+1;i++)cloud(i*22+Math.floor(rnd()*8),8+Math.floor(rnd()*7),4,true);for(let i=0;i<w/30+1;i++)cloud(i*30+Math.floor(rnd()*10),20+Math.floor(rnd()*5),3,false)}
+    else for(let i=0;i<Math.max(2,w/60);i++)cloud(Math.floor(rnd()*w),5+Math.floor(rnd()*(hz*.45)),2+Math.floor(rnd()*3),rnd()<.4);
+    if(B.bolt){let bx=Math.round(w*.74),by=14;x.fillStyle="#fff3b0";for(let i=0;i<9&&by<hz-2;i++){const dx=i%2?-3:2;x.fillRect(Math.min(bx,bx+dx),by,Math.abs(dx)+1,1);bx+=dx;x.fillRect(bx,by,1,4);by+=4}}
+    // far islands on the horizon
+    for(let n=0;n<Math.max(2,Math.round(w/90));n++){const cx=Math.floor(rnd()*w),r=8+Math.floor(rnd()*14),ht=3+Math.floor(rnd()*6);
+      for(let a=-r;a<=r;a++){const t=1-Math.abs(a)/r,hh=Math.round(ht*Math.sqrt(t)+(Math.sin(a*.9+n)*1));for(let b=0;b<hh;b++)px(cx+a,hz-1-b,b>hh-2?B.isle[1]:B.isle[0])}}
+    band(hz,h,[B.sea[2],B.sea[1],B.sea[0],B.sea[0]]);
+    x.fillStyle=B.sea[3];x.fillRect(0,hz,w,1);
+    for(let n=0;n<w*(h-hz)/(B.rough?60:110);n++){const y=hz+2+Math.floor(rnd()*(h-hz-3)),l=2+Math.floor(rnd()*(B.rough?8:5));x.fillStyle=y<hz+(h-hz)*.4?B.sea[3]:B.sea[2];x.fillRect(Math.floor(rnd()*w),y,l,1)}
+    if(B.sun&&kind!=="day")for(let y=hz+1;y<h;y+=2){const l=Math.max(1,Math.round((kind==="dusk"?9:5)*(1-(y-hz)/(h-hz))+rnd()*3));x.fillStyle=kind==="dusk"?"#f8c06a":"#9fd6c2";x.fillRect(sx-l+Math.floor(rnd()*3)-1,y,l*2,1)}
+    c._hz=hz;c._sea=B.sea;return this._c[id]=c;
+  },
+  /* ---------- relics (the things the ship carries): 16×16, shaded and outlined like the big figures ---------- */
+  rel(id){
+    const key="r"+id;if(this._c[key])return this._c[key];
+    const C=this.C,K=this.K,k=this.kit(16,16),W="#fffaf0",G=C.gold,T=C.teal,R=C.red,Wd=C.wood2,Wh=C.white,P=C.pink;
+    const D={
+      compass(){k.ell(7.5,8,6,6,G);k.ell(7.5,8,4,4,Wh[3]);k.outline();k.line(7,8,5,5,R[2]);k.line(8,8,6,6,R[1]);k.line(8,8,10,11,T[1]);k.line(7,9,9,11,T[2]);k.set(7.5,8,K);k.rect(7,1,2,1,G[2])},
+      light(){k.poly([[5,13],[6,5],[9,5],[10,13]],(x,y)=>(y>=7&&y<9)||(y>=11&&y<13)?(x<8?R[2]:R[1]):(x<8?W:Wh[2]));k.rect(6,2,4,3,G[2]);k.rect(7,3,2,1,G[3]);k.rect(6,1,4,1,R[1]);k.rect(3,13,10,2,(x,y)=>y===13?Wh[1]:Wh[0]);k.outline();k.set(3,3,G[3]);k.set(2,2,G[2]);k.set(12,3,G[3]);k.set(13,2,G[2])},
+      sails(){k.rect(7,1,1,12,Wd[1]);k.poly([[8,2],[8,10],[13,10]],(x,y)=>x<10?W:Wh[2]);k.poly([[6,3],[6,10],[2,10]],(x,y)=>x>4?Wh[2]:Wh[1]);k.poly([[2,11],[13,11],[11,14],[4,14]],(x,y)=>y===11?R[1]:y<13?Wd[2]:Wd[1]);k.outline()},
+      chart(){k.rect(3,3,10,10,(x,y)=>y===3||x===3?Wh[3]:(x===12||y===12)?Wh[1]:Wh[2]);k.rect(1,2,2,12,(x)=>x===1?Wd[3]:Wd[2]);k.rect(13,2,2,12,(x)=>x===13?Wd[2]:Wd[1]);k.outline();k.line(4,6,7,5,T[1]);k.line(7,5,9,8,T[1]);k.line(5,10,8,10,T[2]);k.line(9,9,11,11,R[2]);k.line(11,9,9,11,R[2])},
+      barn(){k.poly([[1,13],[5,4],[10,4],[14,13]],(x,y)=>x%3===1?C.grey[1]:x<6?C.grey[3]:x<10?C.grey[2]:C.grey[1]);k.rect(5,3,6,1,C.grey[3]);k.rect(1,13,14,2,(x,y)=>y===13?Wd[1]:Wd[0]);k.outline();k.rect(6,4,4,2,K);k.set(7,5,T[1]);k.set(8,5,T[1])},
+      star(){const p=[];for(let i=0;i<10;i++){const a=-Math.PI/2+i*Math.PI/5,r=i%2?3:7;p.push([7.5+Math.cos(a)*r,8.3+Math.sin(a)*r])}k.poly(p,(x,y)=>x+y<14?G[3]:x+y<19?G[2]:G[1]);k.outline();k.set(7,7,K);k.set(9,7,K)},
+      map(){k.poly([[2,3],[13,2],[14,12],[3,13]],(x,y)=>y<4?Wh[3]:x>11||y>11?Wd[3]:"#efd9a0");k.outline();for(let i=0;i<4;i++)k.set(4+i*2,10-i,K);k.line(10,5,12,7,R[2]);k.line(12,5,10,7,R[2]);k.rect(4,5,2,2,C.green[2])},
+      log(){k.rect(3,2,10,12,(x,y)=>x===3?R[0]:y===2?R[3]:x>10?R[1]:R[2]);k.rect(4,13,9,1,Wh[2]);k.outline();k.rect(6,5,5,4,G[2]);k.rect(7,6,3,2,G[0]);k.rect(12,7,2,2,G[2])},
+      wind(){for(const[y,a,b]of[[4,2,10],[8,1,12],[12,3,9]]){k.line(a,y,b,y,T[3]);k.line(a+1,y+1,b,y+1,T[2]);k.set(b+1,y-1,T[3]);k.set(b+2,y-2,T[2]);k.set(b+1,y-3,T[2])}k.outline(C.navy[1])},
+      tide(){k.ell(7.5,8,6.5,6.5,T,{clip:(x,y)=>x<8});k.ell(7.5,8,6.5,6.5,C.purple,{clip:(x,y)=>x>=8});k.outline();k.rect(4,7,2,2,W);k.rect(10,5,2,2,W);k.rect(10,10,2,2,W)},
+      last(){k.ell(7,9.5,5.5,5.5,["#0a0f1e","#1b2a44","#27466b","#5f86ad"]);k.rect(9,3,3,2,C.grey[1]);k.outline();k.line(11,3,13,1,Wd[3]);k.set(14,1,G[3]);k.set(13,0,R[2]);k.set(15,2,G[2]);k.set(14,0,G[2])},
+      chest(){k.rect(2,7,12,7,(x,y)=>x===2||x===13?G[1]:y===7?Wd[1]:Wd[2]);k.poly([[2,6],[3,3],[12,3],[13,6]],(x,y)=>x===2||x===3||x>=12?G[1]:y===3?Wd[3]:Wd[2]);k.rect(2,6,12,1,G[2]);k.outline();k.rect(7,6,2,4,G[3]);k.set(7,8,K);k.rect(5,4,6,1,G[3])},
+      rum(){k.ell(7.5,8,5,6.5,Wd);k.outline();k.rect(3,4,10,1,C.grey[1]);k.rect(3,12,10,1,C.grey[1]);k.rect(6,7,4,3,K);k.rect(7,8,2,1,G[2])},
+      pearl(){k.ell(7.5,10,6.5,4,P,{clip:(x,y)=>y>=9});k.ell(7.5,6,6.5,5,P,{clip:(x,y)=>y<=7});for(const x of[3,6,9,12])k.line(x,2,x,6,P[1]);k.outline();k.rect(2,8,12,1,K);k.ell(7.5,8.5,2.2,2.2,Wh);k.set(7,8,W)},
+      hat(){k.ell(7.5,7,6,5,C.navy.map((c,i)=>["#141e34","#1b2a44","#27466b","#3b5a80"][i]),{clip:(x,y)=>y<=9});k.rect(1,10,14,2,(x,y)=>y===10?G[2]:G[1]);k.rect(2,12,12,1,K);k.outline();k.rect(6,5,4,4,G[2]);k.rect(7,6,2,2,G[3])},
+      gull(){k.poly([[1,5],[5,3],[8,7],[11,3],[15,5],[11,6],[9,10],[7,10],[5,6]],(x,y)=>y<5?W:x<8?Wh[2]:Wh[1]);k.ell(8,9,2.5,3,Wh);k.outline();k.rect(8,13,3,1,G[2]);k.set(7,8,K);k.set(0,5,K);k.set(15,5,K)},
+      echo(){const E=["#b0733a","#f08aa8","#ffd0dc","#fffaf0"];k.ell(3,3,2,1.8,E);k.ell(5.5,5.5,3.5,3,E);k.ell(8.5,9,6,5,E);k.outline();k.ell(10.5,10,3,2.4,P[1]);k.ell(10.5,10.3,1.8,1.3,P[0]);k.line(4,8,7,6,E[1]);k.line(3,10,5,12,E[1]);k.line(6,13,9,14,E[1])}
+    };
+    (D[id]||D.compass)();return this._c[key]=k.canvas();
+  },
+  /* ---------- the harbour above the shop: the day sea with a lighthouse, a row of houses, a pier, and my ship moored ---------- */
+  harbor(w,h,ship){
+    const id="hb"+w+"x"+h+ship;if(this._c[id])return this._c[id];
+    const b=this.bg("day",w,h),c=document.createElement("canvas");c.width=w;c.height=h;const x=c.getContext("2d"),hz=b._hz,m=w>>1,C=this.C,K=this.K;
+    const r=(a,y,ww,hh,k)=>{x.fillStyle=k;x.fillRect(a,y,ww,hh)};
+    x.drawImage(b,0,0);
+    // the town on the shore, right of the middle
+    r(m+34,hz-2,150,3,"#3f8f5a");r(m+34,hz-3,150,1,"#59b86a");
+    const roofs=["#a52a35","#2f6f8f","#d29a1e","#a52a35","#5a3a8a","#2f6f8f"];
+    for(let i=0;i<6;i++){const hx=m+40+i*22,hh=9+(i*5)%6,ww=14+(i%2)*3;
+      r(hx-1,hz-2-hh-1,ww+2,hh+1,K);r(hx,hz-2-hh,ww,hh,i%2?"#efe6cf":"#fffaf0");r(hx+ww-3,hz-2-hh,3,hh,"#b9b3a6");
+      for(let j=0;j<5;j++){r(hx-2+j,hz-3-hh-j,ww+4-j*2,1,roofs[i]);r(hx-3+j,hz-3-hh-j,1,1,K);r(hx+ww+2-j,hz-3-hh-j,1,1,K)}
+      r(hx+3,hz-2-hh+3,3,3,"#f4cf4a");if(ww>14)r(hx+9,hz-2-hh+3,3,3,"#f4cf4a");r(hx+ww-6,hz-6,3,4,"#7a4a2a")}
+    // the lighthouse on its rock, left of the middle
+    const lx=m-92;r(lx-10,hz-3,26,4,"#6f6a78");r(lx-8,hz-5,20,2,"#b9b3a6");
+    for(let y=0;y<22;y++){const ww=6+Math.floor(y/8);r(lx-1+3-Math.floor(ww/2),hz-27+y,ww+2,1,K);r(lx+3-Math.floor(ww/2),hz-27+y,ww,1,(y>>2)%2?"#e0533d":"#fffaf0");r(lx+3+Math.floor(ww/2)-2,hz-27+y,2,1,(y>>2)%2?"#a52a35":"#b9b3a6")}
+    r(lx-1,hz-33,8,6,K);r(lx,hz-32,6,4,"#f4cf4a");r(lx+1,hz-31,3,2,"#fff3b0");r(lx-1,hz-35,8,2,"#a52a35");r(lx+7,hz-31,10,1,"#fff3b0");r(lx-12,hz-31,10,1,"#fff3b0");
+    // my ship, moored
+    const s=this.ship(ship||"sail");x.drawImage(s,m-30,h-12-38);
+    // the pier across the front
+    r(0,h-9,w,9,K);r(0,h-8,w,3,"#b0733a");r(0,h-5,w,5,"#7a4a2a");for(let a=0;a<w;a+=12){r(a,h-8,1,3,"#7a4a2a");r(a+5,h-4,2,4,"#4a2c22")}
+    for(const a of[m-70,m+46]){r(a-1,h-17,6,10,K);r(a,h-16,4,9,"#7a4a2a");r(a,h-16,4,2,"#d9a05a")}
+    r(m+60,h-16,9,8,K);r(m+61,h-15,7,7,"#d9a05a");r(m+61,h-12,7,1,"#7a4a2a");r(m+64,h-15,1,7,"#7a4a2a");                      // a crate
+    r(m-56,h-15,8,7,K);r(m-55,h-14,6,6,"#b0733a");r(m-55,h-12,6,1,"#6f6a78");r(m-55,h-10,6,1,"#6f6a78");                     // a barrel
+    return this._c[id]=c;
+  },
+  url(cv){return cv._u||(cv._u=cv.toDataURL())}
 };
 /* ===== 요트 로그라이크: 전용 음악과 효과음 (8비트 칩튠) =====
    Nothing is recorded: every tune is played live by the browser (WebAudio) with three "chip" voices
@@ -8648,6 +9012,9 @@ function rgSfx(k,a){
       rgmHit(c,o,t+.3,"t",.12);rgmHit(c,o,t+.6,"t",.14);break;
     case"over":[[0,69,.22],[.24,65,.22],[.48,62,.22],[.72,57,.7]].forEach(([d,m,l])=>{rgmTone(c,o,t+d,m,l,.11,{duty:.25,vib:1});rgmTone(c,o,t+d,m-12,l,.08,{})});break;
     case"storm":rgmTone(c,o,t,38,.9,.12,{slide:-5});rgmHit(c,o,t,"k",.2);rgmHit(c,o,t+.02,"t",.13);[60,63,66].forEach(m=>rgmTone(c,o,t+.1,m,.7,.045,{duty:.5,dec:1}));rgmHit(c,o,t+.45,"k",.17);break;
+    case"cannon":rgmHit(c,o,t,"k",.22);rgmTone(c,o,t,45,.12,.1,{duty:.5,slide:-12});break;
+    case"boom":rgmHit(c,o,t,"k",a>1?.26:.2);rgmHit(c,o,t+.02,"t",.14);rgmTone(c,o,t,40,.3,.1,{slide:-9});break;
+    case"splash":rgmHit(c,o,t,"t",.12);rgmTone(c,o,t,52,.18,.07,{duty:.5,slide:-6});break;
     case"sail":n(0,67,.08);n(.09,72,.08);n(.18,76,.22);break;
   }
 }
@@ -8761,7 +9128,7 @@ function rgDoPick(c){
   if(R.phase==="clear"){rgMusicHush(1700);setTimeout(()=>rgSfx("clear"),420);const v=RG.v;if(v)setTimeout(()=>{if(RG.on&&v.el.isConnected)celebrate(v,{id:"rgclear",text:"통과!",say:"",fireworks:false,color:"#ffd54a",edge:"#7a1d10",size:.2},true);rgTrayKick()},60)}
   if(R.phase==="over"){rgEnd();setTimeout(()=>rgSfx("over"),450)}
   // let the score pop (and the fireworks) be seen before the result window covers the board
-  if(R.phase!=="play"&&!reduced){const ms=R.phase==="clear"?1500:1000;RG.hold=Date.now()+ms;setTimeout(()=>{if(RG.on)render()},ms+20)}
+  if(R.phase!=="play"&&!reduced){const ms=R.phase==="clear"?2300:r.total?3400:2000;RG.hold=Date.now()+ms;setTimeout(()=>{if(RG.on)render()},ms+20)}
   rgSave();render();
 }
 // things that happened in this run and count for an achievement; sent with the result (server keeps only names it knows)
@@ -8818,7 +9185,7 @@ function rgRecNote(){
 /* ---------- drawing ---------- */
 const rgIc=(name,scale)=>RGPX.img(name,scale||2);
 const rgCoin=n=>RGPX.img("coin",1)+n;
-const rgRelIc=id=>rgIc(RGPX.rel[id]||"lock");
+const rgRelIc=id=>RGPX.rel[id]?RGPX.img(RGA.rel(id),2):rgIc("lock");
 const rgDieIc=(t,face,scale)=>RGPX.img(RGPX.die(face||6,t||"",16),scale||2);
 const rgRelicHTML=(id,extra)=>{const r=rgBy(RGD.relics,id);return`<span class="rg-rn r${r.r}">${esc(r.n)}</span><span class="rg-rd">${esc(r.d)}${extra||""}</span>`};
 const rgStormHTML=id=>{const s=rgBy(RGD.storms,id);return s?`${RGPX.img(RGPX.stm[id]||"storm",1)}<b>${esc(s.n)}</b><span class="x"> · ${esc(s.d)}</span>`:""};
@@ -8844,20 +9211,27 @@ function rgRender(){
   $("rgShip").hidden=ph!=="ship";$("rgClear").hidden=ph!=="clear"||hold;$("rgShop").hidden=ph!=="shop";$("rgOver").hidden=ph!=="over"||hold;
   $("rgArena").hidden=$("rgGoal").hidden=ph==="ship";
   const gold=rgIc("coin",2)+R.gold;if(RG.goldH!==gold){RG.goldH=gold;$("rgGold").innerHTML=gold}
-  const shipIc=R.ship?RGPX.img(RGPX.ship(R.ship),2):rgIc("anchor",2);if(RG.shipH!==shipIc){RG.shipH=shipIc;$("rgShipIc").innerHTML=shipIc}
+  const shipIc=R.ship?RGPX.img(RGA.ship(R.ship),1):rgIc("anchor",2);if(RG.shipH!==shipIc){RG.shipH=shipIc;$("rgShipIc").innerHTML=shipIc}
   if(ph==="ship"){
     $("rgStage").textContent="배 고르기";stopRattle();
-    $("rgShipList").innerHTML=R.ships.map(id=>{const s=rgBy(RGD.ships,id);return`<button type="button" class="rg-card" data-ship="${id}"><span class="rg-slot">${RGPX.img(RGPX.ship(id),2)}</span><b>${esc(s.n)}</b><span>${esc(s.d)}</span></button>`}).join("");
+    $("rgShipList").innerHTML=R.ships.map(id=>{const s=rgBy(RGD.ships,id);return`<button type="button" class="rg-card" data-ship="${id}"><span class="rg-slot shp">${RGPX.img(RGA.ship(id),2)}</span><b>${esc(s.n)}</b><span>${esc(s.d)}</span></button>`}).join("");
     return;
   }
   const st=R.st,b=st.b,v=rgView(),total=rgRollsOf(R),left=total-b.rolls,playing=ph==="play";
   $("rgStage").innerHTML="스테이지<b>"+(R.reward?R.reward.stage:R.stage)+"</b>";
   $("rgStorm").hidden=!st.storm;if(st.storm)$("rgStorm").innerHTML="폭풍 · "+rgStormHTML(st.storm);
   // the stage target is shown as a monster's HP: what is left = target - score. Its face gets more worn as the HP goes, and it is knocked out at 0.
-  const hp=Math.max(0,st.target-st.score),mon=rgMon(R.reward?R.reward.stage:R.stage),face=hp<=0?3:hp<=st.target/3?2:hp<=st.target*2/3?1:0;
+  // what happened since the last drawing of this stage: a hit (the score went up) and/or a turn used. The stage shows it; until the shot lands the HP stays as it was.
+  const stNo=R.reward?R.reward.stage:R.stage,mon=rgMon(stNo),hitK=st.gid+":"+st.score+":"+st.turn;
+  if(RG.hitK!==hitK){const o=RG.hitK===undefined?null:RG.hitK.split(":");RG.hitK=hitK;
+    if(o&&o[0]===String(st.gid)){const dmg=st.score-(+o[1]),used=st.turn>+o[2]||ph!=="play";
+      if(dmg>0&&!reduced)RG.hpShow=Math.max(0,st.target-(+o[1]));
+      if(dmg>0||used)setTimeout(()=>{if(RG.on&&RG.run===R)rgcPlay({dmg,prevHp:Math.max(0,st.target-(+o[1])),big:dmg>=st.target*.4,kill:st.score>=st.target,turnUsed:used&&st.score<st.target,over:ph==="over",kind:mon.id})},0)}
+    else rgcStop()}
+  rgStageDraw(R,stNo,b.rolling);
+  const hp=RG.hpShow!=null?RG.hpShow:Math.max(0,st.target-st.score),face=hp<=0?3:hp<=st.target/3?2:hp<=st.target*2/3?1:0;
   $("rgScoreNow").textContent=rgN(hp);$("rgTarget").textContent=rgN(st.target);$("rgMonName").textContent=mon.n;
-  const monH=mon.id+face;if(RG.monH!==monH){RG.monH=monH;$("rgMon").innerHTML=RGPX.img(RGPX.mon(mon.id,face),2);$("rgMon").classList.toggle("ko",face===3)}
-  const hitK=st.gid+":"+st.score;if(RG.hitK!==hitK){if(RG.hitK!==undefined&&st.score>0&&RG.hitK.split(":")[0]===String(st.gid)&&!reduced){const m=$("rgMon");m.classList.remove("hit");void m.offsetWidth;m.classList.add("hit")}RG.hitK=hitK}
+  const monH=mon.id+face;if(RG.monH!==monH){const m=$("rgMon"),fresh=!RG.monH||RG.monH.slice(0,-1)!==mon.id;RG.monH=monH;m.innerHTML=RGPX.img(RGA.mon(mon.id,face),2);m.classList.toggle("ko",face===3);m.classList.toggle("boss",mon.id==="kraken");if(fresh&&!reduced){m.classList.remove("enter");void m.offsetWidth;m.classList.add("enter")}}
   const seg=20,on=hp<=0?0:Math.max(1,Math.ceil(hp/st.target*seg)),barH=on+"/"+seg;
   if(RG.barH!==barH){RG.barH=barH;$("rgBar").innerHTML=Array.from({length:seg},(_,i)=>`<i class="${i<on?"on":""}${i<on&&on<=seg/3?" low":""}"></i>`).join("")}
   $("rgTurns").innerHTML="남은 턴"+Array.from({length:st.turns},(_,i)=>`<i class="${i<st.turns-st.turn?"on":""}"></i>`).join("");
@@ -8913,12 +9287,12 @@ function rgRender(){
 function rgClearUI(){
   const R=RG.run,w=R.reward;
   $("rgClearTitle").textContent="스테이지 "+w.stage+" 통과!";
-  $("rgClearBody").innerHTML=`<p class="rg-big rg-kobox">${RGPX.img(RGPX.mon(rgMon(w.stage).id,3),3)}<span>${esc(rgEul(rgMon(w.stage).n))} 물리쳤어요!<small>준 피해 ${rgN(w.score)} / 체력 ${rgN(w.target)}</small></span></p><ul class="rg-rw">${w.parts.map(p=>`<li><span>${esc(p[0])}</span><b>${rgCoin("+"+p[1])}</b></li>`).join("")}<li class="sum"><span>받은 금화</span><b>${rgCoin("+"+w.sum)}</b></li></ul>`;
+  $("rgClearBody").innerHTML=`<p class="rg-big rg-kobox">${RGPX.img(RGA.mon(rgMon(w.stage).id,3),2)}<span>${esc(rgEul(rgMon(w.stage).n))} 물리쳤어요!<small>준 피해 ${rgN(w.score)} / 체력 ${rgN(w.target)}</small></span></p><ul class="rg-rw">${w.parts.map(p=>`<li><span>${esc(p[0])}</span><b>${rgCoin("+"+p[1])}</b></li>`).join("")}<li class="sum"><span>받은 금화</span><b>${rgCoin("+"+w.sum)}</b></li></ul>`;
 }
 function rgShopUI(){
   const R=RG.run,s=R.shop,full=R.relics.length>=rgSlots(R);
   $("rgShopGold").innerHTML=rgIc("coin",2)+R.gold;if(!$("rgShopIc").firstChild)$("rgShopIc").innerHTML=rgIc("anchor",2);
-  let h=`<h3>유물 <small>${R.relics.length}/${rgSlots(R)}칸</small></h3><div class="rg-offers">`;
+  let h=`<div class="rg-harbor" style="background-image:url(${RGA.url(RGA.harbor(380,56,R.ship))})"></div><h3>유물 <small>${R.relics.length}/${rgSlots(R)}칸</small></h3><div class="rg-offers">`;
   s.relics.forEach((id,i)=>{if(!id){h+='<div class="rg-off sold">팔렸어요</div>';return}const r=rgBy(RGD.relics,id);
     h+=`<div class="rg-off"><span class="rg-slot r${r.r}">${rgRelIc(id)}</span><div class="tx"><div class="nm r${r.r}">${esc(r.n)}<span class="tg">${RGD.rare[r.r]}</span></div><div class="ds">${esc(r.d)}</div></div><button type="button" class="rg-b buy" data-buy="r${i}"${R.gold<r.p||full?" disabled":""}>${full?"칸 없음":rgCoin(r.p)}</button></div>`});
   h+=`</div><h3>족보 강화 <small>기본점과 배수가 같이 올라요</small></h3><div class="rg-offers two">`;
@@ -8933,7 +9307,7 @@ function rgShopUI(){
   h+=`</div><div class="rg-row rg-rr"><button type="button" class="rg-b" data-buy="rr"${R.gold<s.rr?" disabled":""}>진열 새로고침 ${rgCoin(s.rr)}</button></div>`;
   h+=`<h3>내 유물 <small>${R.relics.length}/${rgSlots(R)}</small></h3>`+(R.relics.length?`<ul class="rg-rl sell">${R.relics.map(x=>{const r=rgBy(RGD.relics,x.id);return`<li><span class="rg-slot r${r.r}">${rgRelIc(x.id)}</span><div>${rgRelicHTML(x.id)}</div><button type="button" class="rg-b" data-sell="${x.id}">팔기 ${rgCoin("+"+rgSellGold(x.id))}</button></li>`}).join("")}</ul>`:'<p class="rg-note">아직 없어요.</p>');
   const storm=R.stage%3===0?R.nextStorm:null,tg=rgTarget(R.stage,storm);
-  h+=`<div class="rg-nextbox"><span>다음: <b>스테이지 ${R.stage}</b> · ${RGPX.img(RGPX.mon(rgMon(R.stage).id,0),1)} ${esc(rgMon(R.stage).n)} 체력 <span class="gd">${rgN(tg)}</span></span>${storm?`<span class="rg-storm">폭풍 · ${rgStormHTML(storm)}</span>`:""}</div>`;
+  h+=`<div class="rg-nextbox"><span>다음: <b>스테이지 ${R.stage}</b> · ${RGPX.img(RGA.mon(rgMon(R.stage).id,0),1)} ${esc(rgMon(R.stage).n)} 체력 <span class="gd">${rgN(tg)}</span></span>${storm?`<span class="rg-storm">폭풍 · ${rgStormHTML(storm)}</span>`:""}</div>`;
   $("rgShopBody").innerHTML=h;
 }
 // under the result list: today's total and any achievement this run unlocked
@@ -9080,6 +9454,7 @@ $("rgRankBtn").onclick=rgRanksOpen;$("rgRankBtn2").onclick=rgRanksOpen;$("rgOver
 $("rgRanksClose").onclick=()=>{$("rgRanks").hidden=true};
 $("rgRanks").addEventListener("click",e=>{if(e.target.id==="rgRanks")$("rgRanks").hidden=true});
 $("rgRTabs").addEventListener("change",e=>{if(e.target.name==="rgperiod")rgRanksLoad(e.target.value)});
+$("rgChat").onclick=()=>{const b=$("chatWhere");if(b)b.click()};   // phones: the chat bar is folded away during a run; this opens it (with its 😊) and folds it again
 $("rgQuit").onclick=rgClose;$("rgShipBack").onclick=rgClose;$("rgShopQuit").onclick=rgClose;$("rgOverLeave").onclick=rgClose;
 $("rgOverAgain").onclick=()=>rgOpen(true);
 $("rgOverSend").onclick=()=>{RG.rec="";rgSubmit();render()};
@@ -9126,6 +9501,94 @@ bgmRefresh=function(){
   if(RGM.timer)rgmStop();rgBaseBgm();
 };
 rgHomeUI();
+/* ---------- 전투 무대: 카메라와 공격 연출 (보이는 것만. 점수·턴·보상 계산은 건드리지 않는다) ----------
+   처음에는 배와 괴물이 한 화면에 마주 서 있다. 점수를 내면 카메라가 내 배로 다가가 포를 쏘고, 포탄을 따라 괴물까지 옮겨 가 맞는 것을 보여 준 뒤 물러난다.
+   턴을 하나 쓰면 괴물이 받아친다(턴이 하나 줄었다는 것을 그림으로 보여 주는 것뿐이다). 크게 맞히거나 넓게 치는 공격(복어 가시, 크라켄)은 전체 화면으로 보여 준다. */
+const RGC={tok:0,timers:[],busy:false};
+function rgcAt(ms,f){const tok=RGC.tok;RGC.timers.push(setTimeout(()=>{if(tok===RGC.tok&&RG.on)f()},ms))}
+function rgcCam(el,z,ms){
+  const cam=$("rgCam");if(!cam)return;const W=cam.offsetWidth,H=cam.offsetHeight;
+  cam.style.transition=`transform ${ms}ms cubic-bezier(.4,0,.2,1)`;
+  const box=$("rgStageBox");box.classList.toggle("zoom",!!el&&z>1.35);
+  if(!el||z<=1||!W){cam.style.transform="translate(0px,0px) scale(1)";return}
+  if(z>=2)z=Math.max(1.3,Math.min(2,H/(el.offsetHeight+10)));   // close-up: as near as the whole figure still fits
+  const fx=el.offsetLeft+el.offsetWidth/2,fy=el.offsetTop+el.offsetHeight/2;
+  const tx=Math.min(0,Math.max(W-W*z,W/2-fx*z)),ty=Math.min(0,Math.max(H-H*z,H*.5-fy*z));
+  cam.style.transform=`translate(${Math.round(tx)}px,${Math.round(ty)}px) scale(${z})`;
+}
+function rgcStop(){
+  RGC.tok++;for(const t of RGC.timers)clearTimeout(t);RGC.timers=[];RGC.busy=false;RG.hpShow=null;RG.camK=null;
+  const s=$("rgStageBox");if(!s)return;
+  $("rgFx").innerHTML="";$("rgShipS").classList.remove("fire","rock","sunk");$("rgMon").classList.remove("hit","lunge","sink");s.classList.remove("shake");rgcCam(null,1,0);
+}
+function rgcFx(cls,x,y,life,txt){const e=document.createElement("i");e.className="rg-f "+cls;e.style.left=Math.round(x)+"px";e.style.top=Math.round(y)+"px";if(txt)e.textContent=txt;$("rgFx").appendChild(e);if(life)setTimeout(()=>e.remove(),life);return e}
+// something thrown from a to b along an arc
+function rgcFly(cls,a,b,ms,arc,delay){
+  const e=rgcFx(cls,a[0],a[1],ms+(delay||0)+40),dx=b[0]-a[0],dy=b[1]-a[1],kf=[];
+  for(let i=0;i<=8;i++){const t=i/8;kf.push({transform:`translate(${Math.round(dx*t)}px,${Math.round(dy*t-Math.sin(t*Math.PI)*arc)}px)`})}
+  try{e.animate(kf,{duration:ms,delay:delay||0,fill:"both",easing:"linear"})}catch(err){}
+  return e;
+}
+function rgcPts(){
+  const ship=$("rgShipS"),mon=$("rgMon"),S=RGA.SHIP[RG.run&&RG.run.ship]||RGA.SHIP.sail;
+  return{ship,mon,tip:[ship.offsetLeft+(S.hull[1]+5)*2,ship.offsetTop+(S.hull[2]-3)*2-4],
+    sc:[ship.offsetLeft+ship.offsetWidth/2,ship.offsetTop+ship.offsetHeight*.55],
+    mc:[mon.offsetLeft+mon.offsetWidth*.42,mon.offsetTop+mon.offsetHeight*.5],
+    mm:[mon.offsetLeft+mon.offsetWidth*.2,mon.offsetTop+mon.offsetHeight*.55]};
+}
+/* o: {dmg, prevHp, big (a hit worth 40% of the HP or more: shown as a broadside in the wide view), kill, turnUsed, over, kind} */
+function rgcPlay(o){
+  rgcStop();if(reduced||!$("rgCam").offsetWidth)return;
+  RGC.busy=true;const P=rgcPts(),stage=$("rgStageBox");
+  const done=ms=>rgcAt(ms,()=>{RGC.busy=false;RG.camK=null;render()});
+  let t=0;
+  if(o.dmg>0){
+    RG.hpShow=o.prevHp;
+    if(!o.big)rgcCam(P.ship,2,300);
+    rgcAt(260,()=>{P.ship.classList.add("fire");rgcFx("flash",P.tip[0]-4,P.tip[1]-8,220);rgSfx("cannon")});
+    const n=o.big?3:1;
+    rgcAt(330,()=>{for(let i=0;i<n;i++)rgcFly("ball",[P.tip[0],P.tip[1]-4],[P.mc[0]-4+(i-(n-1)/2)*14,P.mc[1]-4+(i-(n-1)/2)*8],430,o.big?46:26,i*110);if(!o.big)rgcCam(P.mon,2,430)});
+    rgcAt(760,()=>{
+      RG.hpShow=null;P.ship.classList.remove("fire");P.mon.classList.remove("hit");void P.mon.offsetWidth;P.mon.classList.add("hit");
+      for(let i=0;i<n;i++)setTimeout(()=>{if(RG.on)rgcFx("boom"+(o.big?" big":""),P.mc[0]-20+(i-(n-1)/2)*14,P.mc[1]-20+(i-(n-1)/2)*8,460)},i*110);
+      if(o.big){stage.classList.remove("shake");void stage.offsetWidth;stage.classList.add("shake")}
+      rgcFx("dmg"+(o.big?" big":""),P.mc[0]-38,P.mon.offsetTop+6,1100,"-"+rgN(o.dmg));rgSfx("boom",o.big?2:1);render();
+    });
+    if(o.kill){rgcAt(1150,()=>{P.mon.classList.add("sink");rgcFx("splash",P.mc[0]-24,P.mon.offsetTop+P.mon.offsetHeight-30,600)});rgcAt(1900,()=>rgcCam(null,1,350));done(2300);return}
+    rgcAt(1300,()=>rgcCam(null,1,320));t=1650;
+  }
+  if(!o.turnUsed){done(t||50);return}
+  // the monster's answer: the picture of "one turn gone"
+  const wide=o.kind==="puffer"||o.kind==="kraken";
+  rgcAt(t,()=>{if(!wide)rgcCam(P.mon,2,280)});
+  rgcAt(t+260,()=>{P.mon.classList.remove("hit");P.mon.classList.add("lunge")});
+  rgcAt(t+420,()=>{
+    const to=[P.sc[0]-6,P.sc[1]-6];
+    if(o.kind==="kraken"){rgcFx("slam",P.sc[0]-14,P.ship.offsetTop-10,520)}
+    else if(o.kind==="puffer")for(let i=0;i<4;i++)rgcFly("spk",P.mm,[to[0]-20+i*16,to[1]-10+((i*7)%12)],400,30+i*6,i*50);
+    else if(o.kind==="jelly")rgcFly("zap",P.mm,to,380,10);
+    else if(o.kind==="shark")rgcFly("bite",P.mm,to,380,4);
+    else for(let i=0;i<3;i++)rgcFly("bub",P.mm,[to[0]-8+i*8,to[1]],400,22+i*8,i*70);
+    if(!wide)rgcCam(P.ship,2,400);
+  });
+  rgcAt(t+840,()=>{
+    P.mon.classList.remove("lunge");P.ship.classList.remove("rock");void P.ship.offsetWidth;P.ship.classList.add(o.over?"sunk":"rock");
+    rgcFx("splash",P.sc[0]-24,P.ship.offsetTop+P.ship.offsetHeight-34,600);rgSfx("splash");
+    if(wide||o.over){stage.classList.remove("shake");void stage.offsetWidth;stage.classList.add("shake")}
+    rgcFx("dmg turn",P.sc[0]-38,P.ship.offsetTop+10,1000,o.over?"침몰!":"턴 -1");
+  });
+  rgcAt(t+1500,()=>rgcCam(null,1,320));done(t+1850);
+}
+/* the stage itself: called from rgRender. Draws the backdrop for this stage and width, the ship, and keeps the camera a little on the ship while the dice are shaken */
+function rgStageDraw(R,stageNo,rolling){
+  const box=$("rgStageBox"),w=Math.ceil(box.clientWidth/2),h=Math.ceil(box.clientHeight/2);if(!w||!h)return;
+  const kind=RGA.bgOf(stageNo),key=kind+w+"x"+h;
+  if(RG.bgK!==key){RG.bgK=key;const c=$("rgBg"),s=RGA.bg(kind,w,h);c.width=w;c.height=h;c.style.width=w*2+"px";c.style.height=h*2+"px";c.getContext("2d").drawImage(s,0,0);
+    box.style.setProperty("--w1",s._sea[1]);box.style.setProperty("--w2",s._sea[2]);box.style.setProperty("--w3",s._sea[3]);box.dataset.bg=kind}
+  if(RG.shipS!==R.ship){RG.shipS=R.ship;$("rgShipS").innerHTML=RGPX.img(RGA.ship(R.ship),2);$("rgShipName").textContent=(rgBy(RGD.ships,R.ship)||{n:""}).n}
+  if(!RGC.busy&&!reduced){const want=rolling?"aim":"";if(RG.camK!==want){RG.camK=want;rgcCam(want?$("rgShipS"):null,1.3,600)}}
+}
+try{if(window.__yd)window.__yd.rg=RG}catch(e){}   // tests only (?debug)
 /* ===== 요트 로그라이크: 구경하기 (rogue-src/watch.js) =====
    A run is still played alone. Others can only look and talk:
    - the player's page sends a copy of the run (never its id, so nobody else can hand it in) on a Supabase Realtime
@@ -9201,7 +9664,7 @@ function rgwHi(){
   try{ch.send({type:"broadcast",event:"hi",payload:{}})}catch(e){}
   RGW.hiT=setTimeout(rgwHi,2000);
 }
-function rgwClearView(){if(RG.v){const v=RG.v;if(v.anim)v.anim.stop();if(trayRO)trayRO.unobserve(v.tray);v.el.remove();RG.v=null}RG.sheet="";RG.side="";RG.diePick=false;RG.info=null;RG.hold=0;RG.hitK=undefined;RGT.seen=undefined;RGT.land=null;RGT.parts=[]}
+function rgwClearView(){if(RG.v){const v=RG.v;if(v.anim)v.anim.stop();if(trayRO)trayRO.unobserve(v.tray);v.el.remove();RG.v=null}RG.sheet="";RG.side="";RG.diePick=false;RG.info=null;RG.hold=0;RG.hitK=undefined;RG.monH=null;RG.shipS=null;RG.bgK=null;try{rgcStop()}catch(e){}RGT.seen=undefined;RGT.land=null;RGT.parts=[]}
 function rgwRunIn(p){
   const w=RG.watch;if(!w||!p||mode)return;const r=p.r;if(!rgValid(r))return;
   if(typeof p.n==="string"&&p.n)w.name=maskBad(p.n.slice(0,12));
@@ -9991,7 +10454,7 @@ $("netErr").hidden=netReady();
 renderRooms();dirStart();
 // New-version notice: every few minutes, compare our version with the one now on the site.
 // (Reloading mid-game is safe: the page rejoins the table and keeps the scores.)
-const APP_VER="2026-12-05zi";
+const APP_VER="2026-12-07b";
 // version.txt (a few bytes, written on every deploy) instead of downloading the whole page
 function checkVersion(){
   if(!/^https?:$/.test(location.protocol)||document.hidden)return;
