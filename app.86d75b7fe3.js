@@ -3703,6 +3703,25 @@ $("feedbackBtn").onclick=()=>openBoard("feedback");
    One line on the start screen shows the newest version ("2026.11.25 ver 1.6 업데이트 공지");
    clicking it lists what changed, newest first. Add an entry at the top for every release. */
 const CHANGELOG=[
+  {ver:"2.96",time:"11:22",date:"2026.12.07",items:[
+    "닉네임·칭호 고급화 1차: 글자 테두리를 또렷하게 하고 금속·에나멜 느낌의 마감을 넣었어요. 골드 닉네임은 닦은 금속처럼, 네온은 진짜 네온사인처럼 가끔 깜빡여요.",
+    "칭호마다 움직임을 따로 넣었어요. 새벽반: 해가 떠오름 / 행운의 주사위: 클로버가 빙글 / 스트레이트 장인: 주사위 눈이 차례로 켜짐 / 라스트 카드 장인: 하트가 두근 / 빅뱅: 한 점에서 빛이 퍼짐. 여러 칭호에 똑같이 쓰이던 '지나가는 빛띠'는 골드 등급과 보석 칭호에만 남겼어요.",
+    "혼자 하는 로그라이크: 구르는 중에 잠깐 보이던 주사위 그림이 '눈이 이상한 4'처럼 보이던 것을 뺐어요. 휴대폰에서 주사위가 파란 판 밖 나무 위에 걸쳐 멈추던 것도 고쳤어요.",
+    "주사위 눈이 나오는 것과 게임 규칙은 그대로예요.",
+  ]},
+  {ver:"2.95",time:"11:05",date:"2026.12.07",items:[
+    "주사위 효과 다시 만들기 2차: 별 주사위는 별똥별이 주사위로 떨어지고, 빅뱅 주사위는 한 점에서 소용돌이 은하가 풀려 나가요. 전에는 별·초신성·빅뱅이 모두 퍼지는 고리였어요.",
+    "닉네임 효과 다섯 개에 각자 다른 움직임을 넣었어요. 벚꽃: 꽃잎이 떨어짐 / 바다: 물빛이 위아래로 차오르고 파도가 출렁임 / 호박: 촛불처럼 깜빡임 / 크리스마스: 전구가 깜빡임 / 노을: 해가 지듯 색이 천천히 바뀜",
+    "혼자 하는 로그라이크: 누가 구경하고 있을 때 뜨던 '관전 N명' 띠가 족보 맨 아래 줄(휴대폰)과 굴리기 버튼(PC)을 가리던 것을 고쳤어요. 이제 유물 칸 안의 작은 '관전 N' 버튼으로 나오고, 누르면 채팅이 열려요. 채팅이 와도 창이 저절로 열려 화면을 가리지 않아요.",
+    "혼자 하는 로그라이크: 휴대폰에서 폭풍 단계 때 화면이 아래로 조금 넘치던 것을 고쳤어요.",
+    "주사위 눈이 나오는 것과 게임 규칙은 그대로예요.",
+  ]},
+  {ver:"2.94",time:"10:44",date:"2026.12.07",items:[
+    "주사위 효과를 주사위마다 다르게 다시 만들었어요 (1차, 7종). 전에는 루비·에메랄드·사파이어가 색만 다른 같은 효과였어요.",
+    "루비: 깎은 보석 면과 붉은 빛줄기 / 에메랄드: 수정 기둥이 솟아남 / 사파이어: 여섯 갈래 별빛이 돌고 푸른 고리가 조여 듦",
+    "골드: 나부끼는 금박과 주사위를 훑는 빛띠 / 민트: 바람 소용돌이와 휘도는 잎 / 진주: 무지갯빛 방울과 굴러 나가는 진주 / 대리석: 돌 조각과 금 간 자국",
+    "해적 금화 주사위는 금화만 튀도록 정리했어요. 주사위 눈이 나오는 것은 그대로예요.",
+  ]},
   {ver:"2.93",time:"10:18",date:"2026.12.07",items:[
     "요트 로그라이크(솔로)의 전투 화면이 새로워졌어요. 내 배와 괴물이 바다 위에서 마주 서고, 점수를 내면 카메라가 내 배로 다가가 포를 쏜 뒤 포탄을 따라가 괴물이 맞는 모습을 보여 줘요. 크게 맞히면 전체 화면에서 포 세 발이 한꺼번에 날아가요.",
     "턴을 하나 쓰면 괴물이 받아치는 모습이 나와요. (보여 주는 것만 바뀌었어요. 점수, 턴 수, 보상 같은 규칙은 그대로예요.)",
@@ -7590,6 +7609,121 @@ setInterval(()=>{if(ACC.uid&&RW2.uid!==ACC.uid){RW2.uid=ACC.uid;setTimeout(rw2Cl
         const b=el.querySelector("button");if(b){if(ACC.uid){b.textContent="⚔ "+rw2Cond(k,+n||1);b.title="주사위 원정대에서 "+rw2Cond(k,+n||1)+" 성공"}else b.textContent="로그인하고 원정 가기"}});
     }catch(e){}}}
 try{if(window.__yd)window.__yd.rw2={claim:rw2Claim,get st(){return RW2.st},felt:f=>feltLayer(f),RAID:RW2_RAID,pv:it=>itemPreview(it),pvw:el=>fxPvWatch(el),lv:LV_REWARDS,rg:RW_ROGUE,th:SITE_TH,bg:BG_TR,shop:()=>SHOP,render:()=>renderShop(),scene:k=>SCENES[k]}}catch(e){}
+/* ===== 주사위 효과 리메이크 1 (2026-12-07): 서로 겹치던 효과를 주사위마다 다르게 (보이는 것만, 주사위 눈과는 무관) =====
+   루비 = 깎은 면과 붉은 빛줄기 / 에메랄드 = 수정 기둥이 자라남 / 사파이어 = 여섯 갈래 별빛이 돌고 푸른 고리가 조여 듦 / 골드 = 나부끼는 금박과 빛띠
+   민트 = 바람 소용돌이 / 진주 = 무지갯빛 방울과 구르는 진주 / 대리석 = 돌 조각과 금 간 자국. 전에는 루비·에메랄드·사파이어가 색만 다른 같은 효과였고, 반짝임 꼬리를 8종이 같이 썼다. */
+if(typeof fxDraw==="function"&&typeof fxSpawn==="function"&&typeof fxBurst==="function"&&typeof SKIN==="object"){
+  Object.assign(SKIN.ruby,{trail:["rfacet","rfacet","rglow"],land:"rcut"});
+  Object.assign(SKIN.emerald,{trail:["ecol","ecol","emote"],land:"egrow"});
+  Object.assign(SKIN.sapphire,{trail:["saster","sdrift"],land:"sstar"});
+  Object.assign(SKIN.gold,{trail:["gleaf","gleaf","gold"],land:"gfoil"});
+  Object.assign(SKIN.mint,{trail:["leaf","mswirl"],land:"mgust"});
+  Object.assign(SKIN.pearl,{trail:["pbub","pbub","pearl"],land:"pnacre"});
+  Object.assign(SKIN.marble,{trail:["mchip","dust"],land:"mcrack"});
+  if(SKIN.doubloon)SKIN.doubloon.trail=["coin","coin","gold"];
+  const fd=f=>f<.15?f/.15:1-(f-.15)/.85,TAU=6.283;
+  const RM_DRAW={
+    rfacet(x,p,f){const r=p.sz*(1.25-.5*f);x.translate(p.x,p.y);x.rotate(p.rot);x.globalAlpha=fd(f);x.lineWidth=Math.max(1,p.sz*.28);x.strokeStyle="#ff3355";x.beginPath();x.moveTo(0,-r*1.4);x.lineTo(r,0);x.lineTo(0,r*1.4);x.lineTo(-r,0);x.closePath();x.fillStyle="rgba(255,90,110,.28)";x.fill();x.stroke();x.strokeStyle="rgba(255,255,255,.9)";x.beginPath();x.moveTo(0,-r*1.4);x.lineTo(-r,0);x.stroke()},
+    // a ray of light: a long thin wedge from r0 outward (ruby: still; sapphire: the whole star turns)
+    rray(x,p,f){const l=p.len*(.3+.7*Math.min(1,f*3));x.translate(p.x,p.y);x.rotate(p.a+p.rot);x.globalCompositeOperation="lighter";x.globalAlpha=1-f;const g=x.createLinearGradient(p.r0,0,p.r0+l,0);g.addColorStop(0,p.c0);g.addColorStop(1,p.c1);x.fillStyle=g;x.beginPath();x.moveTo(p.r0,-p.w);x.lineTo(p.r0+l,0);x.lineTo(p.r0,p.w);x.fill()},
+    // the outline of a cut stone seen from above: girdle, table, and the edges between them
+    rgirdle(x,p,f){const r=p.sz*(.5+.9*f),P=(rr,i)=>[Math.cos(i/8*TAU)*rr,Math.sin(i/8*TAU)*rr];x.translate(p.x,p.y);x.rotate(p.rot);x.globalAlpha=1-f;x.strokeStyle="#ff5a6e";x.lineWidth=p.w;x.beginPath();
+      for(const k of[1,.55]){for(let i=0;i<8;i++){const[q,w]=P(r*k,i);i?x.lineTo(q,w):x.moveTo(q,w)}x.closePath()}
+      for(let i=0;i<8;i++){const a=P(r,i),b=P(r*.55,i);x.moveTo(a[0],a[1]);x.lineTo(b[0],b[1])}x.stroke()},
+    ecol(x,p,f){const a=fd(f),w=p.sz,h=p.sz*2.6;x.translate(p.x,p.y);x.rotate(p.rot);x.globalAlpha=a;x.fillStyle="#13a86a";x.beginPath();x.moveTo(-w/2,h/2);x.lineTo(-w/2,-h/2+w*.6);x.lineTo(0,-h/2);x.lineTo(w/2,-h/2+w*.6);x.lineTo(w/2,h/2);x.closePath();x.fill();
+      x.globalAlpha=a*.75;x.fillStyle="#b8ffe0";x.beginPath();x.moveTo(-w/2,h/2);x.lineTo(-w/2,-h/2+w*.6);x.lineTo(0,-h/2);x.lineTo(0,h/2);x.closePath();x.fill()},
+    // a crystal that shoots out of the ground and stays a moment
+    espike(x,p,f){const g=Math.min(1,f*4),l=p.len*(1-(1-g)*(1-g)),w=p.w;x.translate(p.x,p.y);x.rotate(p.a);x.globalAlpha=f<.6?1:1-(f-.6)/.4;x.fillStyle="#0e8a58";x.beginPath();x.moveTo(0,-w);x.lineTo(l*.8,-w);x.lineTo(l,0);x.lineTo(l*.8,w);x.lineTo(0,w);x.closePath();x.fill();
+      x.fillStyle="#7df0bd";x.beginPath();x.moveTo(0,-w);x.lineTo(l*.8,-w);x.lineTo(l,0);x.lineTo(0,0);x.closePath();x.fill();x.fillStyle="rgba(255,255,255,.8)";x.fillRect(l*.15,-w*.7,l*.5,Math.max(1,w*.25))},
+    saster(x,p,f){const a=Math.sin(f*Math.PI),r=p.sz*(.6+.6*a);x.translate(p.x,p.y);x.rotate(p.rot);x.globalCompositeOperation="lighter";x.globalAlpha=a;x.drawImage(fxSprite("rgba(90,150,255,.8)"),-r*.7,-r*.7,r*1.4,r*1.4);x.strokeStyle="#cfe2ff";x.lineWidth=Math.max(1,p.sz*.14);x.beginPath();
+      for(let i=0;i<3;i++){const an=i/3*Math.PI;x.moveTo(Math.cos(an)*r,Math.sin(an)*r);x.lineTo(-Math.cos(an)*r,-Math.sin(an)*r)}x.stroke()},
+    sring(x,p,f){x.translate(p.x,p.y);x.globalCompositeOperation="lighter";x.globalAlpha=Math.sin(f*Math.PI)*.8;x.strokeStyle="#6fa0ff";x.lineWidth=p.w;x.beginPath();x.arc(0,0,p.sz*(1.6-1.1*f),0,7);x.stroke()},
+    gleaf(x,p,f){const fl=Math.cos(p.ph+p.t*p.sp);x.translate(p.x,p.y);x.rotate(p.rot);x.scale(1,fl||.01);x.globalAlpha=fd(f);x.fillStyle=fl>0?"#ffe08a":"#c8912a";x.beginPath();x.moveTo(-p.sz,-p.sz*.5);x.lineTo(p.sz*.7,-p.sz*.8);x.lineTo(p.sz,p.sz*.4);x.lineTo(-p.sz*.6,p.sz*.7);x.closePath();x.fill();
+      if(fl>.8){x.fillStyle="rgba(255,255,255,.85)";x.fillRect(-p.sz*.5,-p.sz*.3,p.sz,p.sz*.25)}},
+    // a band of light sliding across the face of the die
+    gsweep(x,p,f){const s=p.sz,o=(f*2-1)*s*.9;x.translate(p.x,p.y);x.beginPath();x.rect(-s*.5,-s*.5,s,s);x.clip();x.rotate(-.6);x.globalCompositeOperation="lighter";x.globalAlpha=Math.sin(f*Math.PI);x.fillStyle="rgba(255,246,208,.9)";x.fillRect(o-s*.09,-s,s*.18,s*2);x.fillRect(o+s*.16,-s,s*.05,s*2)},
+    mswirl(x,p,f){const r=p.sz;x.translate(p.x,p.y);x.rotate(p.rot+f*2.5*p.dir);x.globalAlpha=Math.sin(f*Math.PI)*.85;x.strokeStyle="#bff5df";x.lineWidth=Math.max(1,p.sz*.16);x.lineCap="round";x.beginPath();
+      for(let i=0;i<=14;i++){const t=i/14,an=t*4.2*p.dir,rr=r*(1-t*.75),q=Math.cos(an)*rr,w=Math.sin(an)*rr;i?x.lineTo(q,w):x.moveTo(q,w)}x.stroke()},
+    pbub(x,p,f){const r=p.sz*(1+.3*f);x.translate(p.x,p.y);x.globalAlpha=fd(f);x.lineWidth=Math.max(1,r*.22);x.strokeStyle="rgba(255,200,230,.95)";x.beginPath();x.arc(0,0,r,.3,3.4);x.stroke();x.strokeStyle="rgba(180,220,255,.95)";x.beginPath();x.arc(0,0,r,3.4,6.58);x.stroke();
+      x.fillStyle="rgba(255,255,255,.9)";x.beginPath();x.arc(-r*.35,-r*.35,r*.22,0,7);x.fill()},
+    pring(x,p,f){const r=p.sz+p.grow*f,C=["rgba(255,205,232,1)","rgba(205,228,255,1)","rgba(255,250,225,1)"];x.translate(p.x,p.y);x.rotate(p.rot+f*1.5);x.globalAlpha=(1-f)*.9;x.lineWidth=p.w*(1-.5*f);
+      for(let i=0;i<6;i++){x.strokeStyle=C[i%3];x.beginPath();x.arc(0,0,r,i*1.047,i*1.047+1.06);x.stroke()}},
+    mchip(x,p,f){x.translate(p.x,p.y);x.rotate(p.rot);x.globalAlpha=fd(f);x.fillStyle=p.col;x.beginPath();x.moveTo(-p.sz,p.sz*.5);x.lineTo(-p.sz*.2,-p.sz*.8);x.lineTo(p.sz,p.sz*.3);x.closePath();x.fill();x.strokeStyle="rgba(255,255,255,.7)";x.lineWidth=1;x.beginPath();x.moveTo(-p.sz,p.sz*.5);x.lineTo(-p.sz*.2,-p.sz*.8);x.stroke()},
+    // a crack running out from under the die: it opens fast and fades slowly
+    mcrk(x,p,f){const n=Math.max(1,Math.ceil(p.pts.length*Math.min(1,f*6)));x.translate(p.x,p.y);x.globalAlpha=(f<.5?1:1-(f-.5)/.5)*.85;x.lineJoin="round";
+      for(const[col,w,o]of[["rgba(255,255,255,.55)",Math.max(.6,p.w*.5),1],["rgba(62,58,52,1)",p.w,0]]){x.strokeStyle=col;x.lineWidth=w;x.beginPath();x.moveTo(o,o);for(let i=0;i<n;i++)x.lineTo(p.pts[i][0]+o,p.pts[i][1]+o);x.stroke()}}
+  };
+  {const base=fxDraw;fxDraw=function(x,p){const d=RM_DRAW[p.k];if(!d)return base(x,p);x.save();try{d(x,p,p.t/p.life)}finally{x.restore()}}}
+  {const base=fxSpawn;fxSpawn=function(L,kind,x,y,vx,vy,s,col){const k=s/40,j=(a)=>fxR(-a,a)*s;
+    switch(kind){
+    case"rfacet":if(Math.random()<.35)return;return fxAdd(L,{k:"rfacet",x:x+j(.3),y:y+j(.3),vx:vx*.06,vy:vy*.06,dr:3,life:fxR(.35,.6),sz:fxR(2.4,4)*k,rot:fxR(-.5,.5),vr:fxR(-1.5,1.5)});
+    case"rglow":return fxAdd(L,{k:"dot",x:x+j(.3),y:y+j(.3),vx:vx*.05+fxR(-15,15)*k,vy:vy*.05+fxR(-15,15)*k,dr:2,life:fxR(.35,.7),sz:fxR(1,2)*k,col:"rgba(255,70,95,1)",glow:1});
+    case"ecol":if(Math.random()<.3)return;return fxAdd(L,{k:"ecol",x:x+j(.3),y:y+j(.3),vx:vx*.08+fxR(-25,25)*k,vy:vy*.08-fxR(10,50)*k,ay:210*k,dr:.8,life:fxR(.5,.85),sz:fxR(1.8,3)*k,rot:fxR(-.35,.35),vr:fxR(-1,1)});
+    case"emote":return fxAdd(L,{k:"dot",x:x+j(.35),y:y+j(.35),vx:fxR(-12,12)*k,vy:-fxR(8,30)*k,dr:1.5,life:fxR(.5,.9),sz:fxR(.9,1.8)*k,col:"rgba(95,224,168,1)",glow:1});
+    case"saster":if(Math.random()<.45)return;return fxAdd(L,{k:"saster",x:x+j(.45),y:y+j(.45),vx:0,vy:0,life:fxR(.4,.75),sz:fxR(3.5,6)*k,rot:fxR(0,1),vr:fxR(-.6,.6)});
+    case"sdrift":return fxAdd(L,{k:"dot",x:x+j(.35),y:y+j(.35),vx:vx*.04+fxR(-8,8)*k,vy:vy*.04+fxR(-8,8)*k,dr:2,life:fxR(.5,1),sz:fxR(.8,1.6)*k,col:"rgba(127,178,255,1)",glow:1});
+    case"gleaf":if(Math.random()<.3)return;return fxAdd(L,{k:"gleaf",x:x+j(.3),y:y+j(.3),vx:vx*.1+fxR(-35,35)*k,vy:vy*.1+fxR(-45,5)*k,ay:60*k,dr:1.4,life:fxR(.8,1.3),sz:fxR(2.2,3.8)*k,rot:fxR(0,TAU),vr:fxR(-3,3),sw:fxR(0,TAU),sp:fxR(7,13),ph:fxR(0,TAU)});
+    case"mswirl":if(Math.random()<.6)return;return fxAdd(L,{k:"mswirl",x:x+j(.3),y:y+j(.3),vx:vx*.15,vy:vy*.15,dr:2,life:fxR(.45,.7),sz:fxR(6,10)*k,rot:fxR(0,TAU),dir:Math.random()<.5?1:-1});
+    case"pbub":if(Math.random()<.35)return;return fxAdd(L,{k:"pbub",x:x+j(.3),y:y+j(.3),vx:vx*.05+fxR(-10,10)*k,vy:-fxR(12,34)*k,dr:.9,life:fxR(.7,1.2),sz:fxR(2.4,4.6)*k,sw:fxR(0,TAU)});
+    case"mchip":if(Math.random()<.35)return;return fxAdd(L,{k:"mchip",x:x+j(.25),y:y+j(.25),vx:vx*.15+fxR(-60,60)*k,vy:vy*.15-fxR(20,90)*k,ay:420*k,dr:.5,life:fxR(.4,.7),sz:fxR(1.6,3)*k,rot:fxR(0,TAU),vr:fxR(-12,12),col:fxPick(["#d8d3c8","#bdb7ab","#8f8a80"])});
+    }
+    return base(L,kind,x,y,vx,vy,s,col)}}
+  {const base=fxBurst;fxBurst=function(L,fx,x,y,s){const sk=SKIN[fx],k=s/40,ld=sk&&sk.land,ring=(m,f)=>{for(let i=0;i<m;i++)f(i/m*TAU+fxR(-.15,.15),i)};
+    if(ld==="rcut"){
+      ring(8,(a,i)=>fxAdd(L,{k:"rray",x,y,vx:0,vy:0,life:i%2?.4:.6,a:i/8*TAU,r0:.42*s,len:(i%2?.55:1.05)*s,w:(i%2?1.6:2.6)*k,c0:"rgba(255,230,235,.95)",c1:"rgba(255,40,80,0)"}));
+      fxAdd(L,{k:"rgirdle",x,y,vx:0,vy:0,life:.6,sz:.75*s,w:Math.max(1,1.4*k),rot:fxR(0,.4)});
+      ring(6,a=>fxAdd(L,{k:"rfacet",x:x+Math.cos(a)*s*.4,y:y+Math.sin(a)*s*.4,vx:Math.cos(a)*120*k,vy:Math.sin(a)*120*k,dr:3,life:fxR(.45,.7),sz:fxR(2.6,4.2)*k,rot:a,vr:0}));
+      return fxGo()}
+    if(ld==="egrow"){
+      ring(7,a=>fxAdd(L,{k:"espike",x:x+Math.cos(a)*s*.32,y:y+Math.sin(a)*s*.32,vx:0,vy:0,life:fxR(.75,1.05),a,len:fxR(.45,.95)*s,w:fxR(2.2,3.6)*k}));
+      ring(6,a=>fxAdd(L,{k:"ecol",x:x+Math.cos(a)*s*.4,y:y+Math.sin(a)*s*.4,vx:Math.cos(a)*90*k,vy:Math.sin(a)*90*k-70*k,ay:300*k,dr:.8,life:fxR(.5,.8),sz:fxR(1.8,2.8)*k,rot:fxR(-.4,.4),vr:fxR(-2,2)}));
+      for(let i=0;i<5;i++)fxSpawn(L,"emote",x,y,0,0,s*1.6);
+      return fxGo()}
+    if(ld==="sstar"){const r=fxR(0,1),vr=Math.random()<.5?.9:-.9;
+      for(let i=0;i<6;i++)fxAdd(L,{k:"rray",x,y,vx:0,vy:0,life:.95,a:i/6*TAU,rot:r,vr,r0:.3*s,len:1.25*s,w:1.8*k,c0:"rgba(215,230,255,.95)",c1:"rgba(60,120,255,0)"});
+      fxAdd(L,{k:"sring",x,y,vx:0,vy:0,life:.6,sz:s,w:Math.max(1,2*k)});fxAdd(L,{k:"sring",x,y,vx:0,vy:0,life:.85,sz:s*.75,w:Math.max(1,1.4*k)});
+      ring(6,a=>fxAdd(L,{k:"saster",x:x+Math.cos(a)*s*fxR(.8,1.2),y:y+Math.sin(a)*s*fxR(.8,1.2),vx:0,vy:0,life:fxR(.5,.9),sz:fxR(3,5)*k,rot:fxR(0,1),vr:.5}));
+      return fxGo()}
+    if(ld==="gfoil"){
+      fxAdd(L,{k:"gsweep",x,y,vx:0,vy:0,life:.55,sz:s});
+      ring(10,a=>fxAdd(L,{k:"gleaf",x:x+Math.cos(a)*s*.3,y:y+Math.sin(a)*s*.3,vx:Math.cos(a)*fxR(60,130)*k,vy:Math.sin(a)*fxR(60,130)*k-60*k,ay:90*k,dr:1.8,life:fxR(.9,1.5),sz:fxR(2.4,4.2)*k,rot:fxR(0,TAU),vr:fxR(-3,3),sw:fxR(0,TAU),sp:fxR(7,13),ph:fxR(0,TAU)}));
+      for(let i=0;i<6;i++)fxSpawn(L,"gold",x,y,fxR(-200,200),fxR(-200,200),s);
+      return fxGo()}
+    if(ld==="mgust"){const dir=Math.random()<.5?1:-1;
+      for(let i=0;i<3;i++)fxAdd(L,{k:"mswirl",x,y,vx:0,vy:0,life:.6+i*.12,sz:(.55+i*.3)*s,rot:i*2.1,dir});
+      ring(7,a=>fxAdd(L,{k:"leaf",x:x+Math.cos(a)*s*.45,y:y+Math.sin(a)*s*.45,vx:(-Math.sin(a)*dir*150+Math.cos(a)*40)*k,vy:(Math.cos(a)*dir*150+Math.sin(a)*40)*k,ay:20*k,dr:2,life:fxR(.8,1.2),sz:fxR(4,6)*k,rot:fxR(0,TAU),vr:fxR(-5,5),sw:fxR(0,TAU),col:fxPick(["#5fd39a","#8ff0c8","#bff5df"])}));
+      return fxGo()}
+    if(ld==="pnacre"){
+      fxAdd(L,{k:"pring",x,y,vx:0,vy:0,life:.7,sz:.4*s,grow:.9*s,w:Math.max(1.5,3*k),rot:fxR(0,TAU)});fxAdd(L,{k:"pring",x,y,vx:0,vy:0,life:1,sz:.3*s,grow:.55*s,w:Math.max(1,2*k),rot:fxR(0,TAU)});
+      ring(6,a=>fxAdd(L,{k:"pearl",x:x+Math.cos(a)*s*.4,y:y+Math.sin(a)*s*.4,vx:Math.cos(a)*150*k,vy:Math.sin(a)*150*k,dr:3.2,life:fxR(.8,1.2),sz:fxR(2.4,3.8)*k}));
+      for(let i=0;i<4;i++)fxSpawn(L,"pbub",x,y,0,0,s*1.4);
+      return fxGo()}
+    if(ld==="mcrack"){
+      ring(5,a=>{const pts=[];let r=.35*s,an=a;for(let i=0;i<6;i++){r+=fxR(.12,.24)*s;an+=fxR(-.35,.35);pts.push([Math.cos(an)*r,Math.sin(an)*r])}fxAdd(L,{k:"mcrk",x,y,vx:0,vy:0,life:fxR(1.1,1.5),pts,w:Math.max(1,1.6*k)})});
+      ring(8,a=>fxAdd(L,{k:"mchip",x:x+Math.cos(a)*s*.35,y:y+Math.sin(a)*s*.35,vx:Math.cos(a)*fxR(80,170)*k,vy:Math.sin(a)*fxR(80,170)*k-90*k,ay:460*k,dr:.5,life:fxR(.45,.75),sz:fxR(1.8,3.2)*k,rot:fxR(0,TAU),vr:fxR(-12,12),col:fxPick(["#d8d3c8","#bdb7ab","#8f8a80"])}));
+      for(let i=0;i<6;i++)fxSpawn(L,"dust",x,y,fxR(-150,150),fxR(-150,150),s);
+      return fxGo()}
+    return base(L,fx,x,y,s)}}
+}
+/* ===== 주사위 효과 리메이크 2 (2026-12-07): 별·초신성·빅뱅이 모두 "퍼지는 고리"였다. 별 = 별똥별이 주사위로 떨어짐, 빅뱅 = 한 점에서 소용돌이 은하가 풀려 나감, 초신성 = 충격파 고리(그대로) ===== */
+if(typeof fxDraw==="function"&&typeof fxBurst==="function"&&typeof SKIN==="object"&&SKIN.stars){
+  SKIN.stars.land="mshower";if(SKIN.bigbang)SKIN.bigbang.land="bang2";
+  {const base=fxDraw;fxDraw=function(x,p){if(p.k!=="mstreak")return base(x,p);
+    const f=p.t/p.life,l=p.len*(1-f*.3),n=Math.hypot(p.vx,p.vy)||1,ux=p.vx/n,uy=p.vy/n;x.save();x.globalCompositeOperation="lighter";x.globalAlpha=f<.8?1:1-(f-.8)/.2;
+    const g=x.createLinearGradient(p.x,p.y,p.x-ux*l,p.y-uy*l);g.addColorStop(0,"rgba(255,255,255,1)");g.addColorStop(1,"rgba(160,150,255,0)");x.strokeStyle=g;x.lineWidth=p.w;x.lineCap="round";x.beginPath();x.moveTo(p.x,p.y);x.lineTo(p.x-ux*l,p.y-uy*l);x.stroke();x.restore()}}
+  {const base=fxBurst;fxBurst=function(L,fx,x,y,s){const sk=SKIN[fx],k=s/40,ld=sk&&sk.land;
+    if(ld==="mshower"){
+      for(let i=0;i<5;i++){const life=fxR(.22,.5),ox=-fxR(1.1,1.9)*s+fxR(-.3,.3)*s,oy=-fxR(1.3,2.1)*s,tx=x+fxR(-.3,.3)*s,ty=y+fxR(-.3,.3)*s;
+        fxAdd(L,{k:"mstreak",x:tx+ox,y:ty+oy,vx:-ox/life,vy:-oy/life,life,len:fxR(.7,1.2)*s,w:Math.max(1,fxR(1.4,2.4)*k)})}
+      for(let i=0;i<7;i++){const a=fxR(0,6.283);fxSpawn(L,"star",x+Math.cos(a)*s*.35,y+Math.sin(a)*s*.35,Math.cos(a)*400,Math.sin(a)*400,s,sk.col)}
+      return fxGo()}
+    if(ld==="bang2"){const dir=Math.random()<.5?1:-1;
+      fxAdd(L,{k:"flash",x,y,vx:0,vy:0,life:.22,sz:.9*s});fxAdd(L,{k:"bbwave",x,y,vx:0,vy:0,life:.8,sz:.15*s,grow:1.5*s,w:2.2});
+      for(let arm=0;arm<2;arm++)for(let i=0;i<14;i++){const t=i/14,a=arm*Math.PI+t*3.6*dir+fxR(-.12,.12),sp=(70+t*230)*k;   // two arms: the further along the arm, the faster outward, with a sideways push so the arms wind
+        fxAdd(L,{k:"bbmat",x:x+Math.cos(a)*s*.15,y:y+Math.sin(a)*s*.15,vx:Math.cos(a)*sp-Math.sin(a)*dir*90*k,vy:Math.sin(a)*sp+Math.cos(a)*dir*90*k,dr:2.1,life:fxR(.8,1.3),sz:fxR(1,2.1)*k,rot:fxR(0,6.283),vr:fxR(-2,2)})}
+      return fxGo()}
+    return base(L,fx,x,y,s)}}
+}
 /* ---------- 일일·주간 퀘스트 (rw2-src/quest.js) ----------
    무엇이 오늘·이번 주 퀘스트인지, 얼마나 했는지, 포인트를 줄지는 전부 서버가 정한다(yacht-dice-quests.sql: quests, quest_claim).
    여기는 보여 주고 "받기"를 누르는 것만 한다. 서버에 함수가 아직 없으면 패널은 아예 나오지 않는다. */
@@ -9179,7 +9313,7 @@ function rgRender(){
   if(inf&&inf[0]==="d"){const t=R.dice[+inf.slice(1)],d=t&&rgBy(RGD.dice,t);if(d)it=`<span class="n">${esc(d.n)}</span> ${esc(d.d)}`}
   else if(inf){const x=rgHas(R,inf),r=x&&rgBy(RGD.relics,inf);if(r)it=`<span class="n r${r.r}">${esc(r.n)}</span> ${esc(r.d)}${inf==="pearl"?` (지금 +${pearl.k||0})`:""}`}
   s+=`<p class="rg-info">${it||(R.relics.length||sp.length?`<span class="dm">눌러서 효과 보기 · </span>`:"")+`${esc((rgBy(RGD.ships,R.ship)||{n:""}).n)} · 유물 ${R.relics.length}/${slots} · 총점 <span class="gd">${rgN(R.total)}</span>`}</p>`;
-  if(s!==RG.side){RG.side=s;$("rgSide").innerHTML=s}
+  if(s!==RG.side){RG.side=s;$("rgSide").innerHTML=s;if(typeof rgwChip==="function")rgwChip()}
   if(ph==="clear")rgClearUI();else if(ph==="shop")rgShopUI();else if(ph==="over")rgOverUI();
 }
 function rgClearUI(){
@@ -9248,6 +9382,7 @@ function rgTrayDraw(now){
   const R=RG.run,b=R.st.b,a=v.anim,g=cupGeom(u.Wu,u.Hu),w=Math.floor(u.W/2),h=Math.floor(u.H/2),k=u.d/2,n=rgDieSz(u.d);
   const X=x=>(x/u.Wu+.5)*w,Y=z=>(z/u.Hu+.5)*h;
   const G={w,h,fx0:Math.round(X(g.xL)),fx1:Math.round(X(g.xR)),fy0:Math.round(Y(-g.zH)),fy1:Math.round(Y(g.zH)),cx:Math.round(X(g.cx)),cw:Math.max(16,Math.round(2*g.R*k*.8)&~1)};
+  G.fx0=Math.max(G.cx+(G.cw>>1)+3,Math.min(G.fx0,Math.floor(.51*w-n/2)-2));G.fx1=Math.min(w-2,Math.max(G.fx1,Math.ceil(.89*w+n/2)+2));   // the felt covers every resting spot (positions(): 51..89% across); on a narrow phone a die used to rest half on the wood
   if(!v.pxc){v.pxc=document.createElement("canvas");v.pxc.className="rgtray rgpx";v.tray.prepend(v.pxc)}
   const cv=v.pxc;if(cv.width!==w||cv.height!==h){cv.width=w;cv.height=h;cv.style.width=w*2+"px";cv.style.height=h*2+"px"}
   const x=cv.getContext("2d");x.imageSmoothingEnabled=false;x.drawImage(rgTrayBg(G),0,0);
@@ -9261,7 +9396,7 @@ function rgTrayDraw(now){
     f.forEach((p,i)=>{
       if(p[7]===0)return;const q=f2[i],di=idx[i];
       const moving=Math.hypot(p[0]-q[0],p[1]-q[1],p[2]-q[2])>.04||Math.abs(p[3]*q[3]+p[4]*q[4]+p[5]*q[5]+p[6]*q[6])<.9992;
-      dice.push({i:di,x:X(p[0]),y:Y(p[2]),lift:Math.max(0,p[1]-.5)*k*.7,face:moving?-(1+((Math.floor(now/90)+i)%3)):b.dice[di]});
+      dice.push({i:di,x:X(p[0]),y:Y(p[2]),lift:Math.max(0,p[1]-.5)*k*.7,face:moving?-(1+((Math.floor(now/90)+i)%2)):b.dice[di]});
     });
   }
   else if(b.rolls>0&&!b.rolling){
@@ -9269,7 +9404,7 @@ function rgTrayDraw(now){
     if(L&&t>=1)RGT.land=null;
     for(let i=0;i<5;i++){
       if(b.held[i])continue;const tx=pos[i].x/100*w,ty=pos[i].y/100*h;
-      if(L&&L.mask[i]&&t<1){const e=1-Math.pow(1-t,3);more=true;lying=t<.7;dice.push({i,x:mouthX+(tx-mouthX)*e,y:h/2+(ty-h/2)*e,lift:Math.sin(Math.PI*t)*n*.5,face:t<.85?-(1+((Math.floor(now/90)+i)%3)):b.dice[i]})}
+      if(L&&L.mask[i]&&t<1){const e=1-Math.pow(1-t,3);more=true;lying=t<.7;dice.push({i,x:mouthX+(tx-mouthX)*e,y:h/2+(ty-h/2)*e,lift:Math.sin(Math.PI*t)*n*.5,face:t<.85?-(1+((Math.floor(now/90)+i)%2)):b.dice[i]})}
       else dice.push({i,x:tx,y:ty,lift:0,face:b.dice[i]});
     }
   }
@@ -9584,7 +9719,7 @@ function rgwSayIn(p,me){
   if(!me&&isUUID(p.uid)&&typeof opsBlocked==="function"&&opsBlocked(p.uid))return;
   const b=maskBad(p.b.replace(/\s+/g," ").trim().slice(0,100));if(!b)return;
   RGW.msgs.push({n:maskBad(String(p.n||"손님").slice(0,12)),b,me:!!me});if(RGW.msgs.length>40)RGW.msgs.shift();
-  if(!me)RGW.open=true;
+  if(!me){if(RG.watch)RGW.open=true;else if(!RGW.open)RGW.unread=(RGW.unread||0)+1}   // the player's own screen is never covered by an arriving message: the small button shows a mark instead
   rgwUI();
 }
 function rgwSay(){
@@ -9596,10 +9731,17 @@ function rgwSay(){
   try{RGW.ch.send({type:"broadcast",event:"say",payload:p})}catch(e){}
   rgwSayIn(p,true);
 }
+function rgwChip(n){
+  const side=$("rgSide");if(!side)return;if(n===undefined)n=RGW.chipN===undefined?-1:RGW.chipN;RGW.chipN=n;
+  let b=$("rgWChip");if(n<0){if(b)b.remove();side.classList.remove("haschip");return}
+  if(!b||b.parentNode!==side){if(b)b.remove();b=document.createElement("button");b.id="rgWChip";b.type="button";b.className="rg-b rg-wchip";b.onclick=()=>{RGW.open=true;rgwUI()};side.appendChild(b)}
+  const u=RGW.unread||0,t="관전 "+n+(u?" ●":"");if(b.textContent!==t)b.textContent=t;b.classList.toggle("new",!!u);b.setAttribute("aria-label","관전 "+n+"명"+(u?", 새 채팅 "+u+"개":"")+" · 눌러서 채팅 열기");side.classList.add("haschip");
+}
 function rgwUI(){
   const el=$("rgWatch");if(!el)return;
   const w=RG.watch,n=RGW.viewers.length,show=!!(RGW.ch&&(w?w.got:n||RGW.msgs.length));
-  el.hidden=!show;if(!show)return;
+  if(RGW.open)RGW.unread=0;
+  el.hidden=!show||(!w&&!RGW.open);rgwChip(show&&!w&&!RGW.open?n:-1);if(el.hidden)return;   // playing: folded = only a small button beside the relics (the bar used to cover the score sheet / the roll button)
   $("rgWTitle").textContent=w?`${w.name}의 항해 구경 중 · 관전 ${n}명`:`관전 ${n}명${n?" · "+RGW.viewers.slice(0,3).join(", ")+(n>3?" 외":""):""}`;
   $("rgWQuit").hidden=!w;el.classList.toggle("fold",!RGW.open);$("rgWFold").textContent=RGW.open?"접기":"채팅";
   const on=!!(ACC.uid&&!BAN.info);$("rgWInput").disabled=!on;$("rgWInput").placeholder=on?"채팅 (Enter로 보내기)":"로그인하면 채팅할 수 있어요";
@@ -10352,7 +10494,7 @@ $("netErr").hidden=netReady();
 renderRooms();dirStart();
 // New-version notice: every few minutes, compare our version with the one now on the site.
 // (Reloading mid-game is safe: the page rejoins the table and keeps the scores.)
-const APP_VER="2026-12-07a";
+const APP_VER="2026-12-07d";
 // version.txt (a few bytes, written on every deploy) instead of downloading the whole page
 function checkVersion(){
   if(!/^https?:$/.test(location.protocol)||document.hidden)return;
