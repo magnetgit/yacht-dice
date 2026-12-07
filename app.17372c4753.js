@@ -1709,9 +1709,8 @@ function d3PreUse(a){
 // Roll dice idx of board b in view v in 3D. Returns {dur} or null (then the 2D animation is used).
 function d3Roll(v,b,idx){
   if(!d3on()||!v.el.isConnected)return null;
-  const W=v.tray.clientWidth,H=v.tray.clientHeight;
-  if(!v.probe){v.probe=document.createElement("div");v.probe.style.cssText="position:absolute;left:0;top:0;width:var(--td);height:0;visibility:hidden;pointer-events:none";v.tray.appendChild(v.probe)}
-  const d=v.probe.offsetWidth;if(W<60||H<40||d<8)return null;
+  const {W,H,d}=traySize(v);   // the remembered size (kept fresh by the resize watcher): measuring here forced a layout in the middle of the landing frame
+  if(W<60||H<40||d<8)return null;
   const Wu=W/d,Hu=H/d;
   const live=v.anim&&v.anim.live&&v.anim.bodies.length===idx.length?v.anim:null;
   // (if, against all odds, a die would stay in the cup, pour fresh dice onto the felt instead)
@@ -1761,7 +1760,9 @@ function d3Roll(v,b,idx){
   v.anim=a;D3.anims.add(a);d3Draw(a,a.start);
   if(!D3.loop){D3.loop=true;requestAnimationFrame(d3Loop)}
   // a clack for every real hit (die on die, floor or wall)
-  if(ready()){const t0=S.ctx.currentTime,vol=isMine(v.cid)?1:.4;let lt=-1;for(const h of sim.hits){if(h.t-lt<.04||h.t/a.rate<off/1000)continue;lt=h.t;clack(t0+h.t/a.rate-off/1000,Math.min(.6,h.s/16)*vol,2200+Math.random()*1300)}}
+  if(ready()){const t0=S.ctx.currentTime,vol=isMine(v.cid)?1:.4;let lt=-1;const L=[];for(const h of sim.hits){if(h.t-lt<.04||h.t/a.rate<off/1000)continue;lt=h.t;L.push([h.t/a.rate-off/1000,Math.min(.6,h.s/16)*vol,2200+Math.random()*1300])}
+    // the sounds are still placed on the audio clock at the exact moment of each hit; they are just prepared a third of a second ahead, a few at a time, instead of all at once in the landing frame
+    L.sort((x,y)=>x[0]-y[0]);let k=0;const pump=()=>{if(a.done||!ready())return;const el=S.ctx.currentTime-t0;while(k<L.length&&L[k][0]<el+.35){clack(t0+L[k][0],L[k][1],L[k][2]);k++}if(k<L.length)setTimeout(pump,110)};pump()}
   return {dur:a.dur-off,rest:Math.max(0,rk*1000/60/a.rate-off)};
 }
 // Resting dice stay 3D: the last physics frame (or, for dice that did not just roll, a flat pose)
@@ -1859,6 +1860,8 @@ function syncTray(v,b,act,away){
   let trect=null;const TR=()=>trect||(trect=v.tray.getBoundingClientRect());
   const can=act&&b&&!rolling&&b.rolls>0&&b.rolls<3;
   let maxDur=0;const fly2d=[];
+  // asking a die for its running animations forces a style pass. Inside the loop below that came after each die had just been moved, so a landing paid for it five times (70-130 ms on a slow phone, the freeze at the start of a throw). Ask all five once, before anything is moved.
+  const preAn=landed&&sim3?v.dieEls.map(e=>e.isConnected?e.getAnimations():[]):null;
   for(let i=0;i<5;i++){
     const el=v.dieEls[i];
     el.classList.toggle("can",!!can);el.disabled=!can;
@@ -1875,7 +1878,7 @@ function syncTray(v,b,act,away){
     if(el.parentNode!==v.tray)v.tray.appendChild(el);
     el.style.left=p.x+"%";el.style.top=p.y+"%";el.style.setProperty("--r",p.r+"deg");
     el.style.visibility=v.anim&&v.anim.hide.has(i)?"hidden":"";
-    if(landed&&b.mask[i]&&sim3){el.getAnimations().forEach(a=>a.cancel());face(el,b.dice[i]);maxDur=Math.max(maxDur,sim3.dur)}
+    if(landed&&b.mask[i]&&sim3){preAn[i].forEach(a=>a.cancel());face(el,b.dice[i]);maxDur=Math.max(maxDur,sim3.dur)}
     else if(landed&&b.mask[i]){
       const dur=reduced?220:Math.round((780+i*70)/(v.cid===myCid&&opsFast()?1.8:1));maxDur=Math.max(maxDur,dur);
       const dx=(0.14-p.x/100)*TR().width,dy=(0.5-p.y/100)*TR().height;
@@ -3703,6 +3706,23 @@ $("feedbackBtn").onclick=()=>openBoard("feedback");
    One line on the start screen shows the newest version ("2026.11.25 ver 1.6 업데이트 공지");
    clicking it lists what changed, newest first. Add an entry at the top for every release. */
 const CHANGELOG=[
+  {ver:"3.01",time:"21:28",date:"2026.12.07",items:[
+    "요트 로그라이크: 조용한 폭풍에는 조용한 음악이 나와요. 짙은 안개에는 '안개 속', 무풍에는 '바람 한 점 없이'가 새로 흘러요. 나머지 폭풍은 전처럼 '폭풍 속으로'예요.",
+    "넓은 화면(PC)에서 폭풍 하늘의 구름과 수평선 사이가 비어 보이던 곳에 구름을 한 줄 더 넣었어요.",
+    "규칙, 점수, 보상은 그대로예요.",
+  ]},
+  {ver:"3.00",time:"21:05",date:"2026.12.07",items:[
+    "요트 로그라이크: 폭풍 스테이지의 배경이 폭풍 종류에 따라 움직여요. 높은 파도는 큰 너울과 세찬 비에 배가 크게 흔들리고, 역풍은 비와 바람이 옆으로 날리고, 소용돌이는 바다 한가운데 물이 돌고, 짙은 안개는 안개 띠가 깔리고, 무풍은 비도 바람도 없이 고요해요.",
+    "폭풍 때 먹구름이 흘러가고 번개가 치면 하늘이 번쩍이며 천둥이 울려요. 번쩍임은 약하게, 5초 넘는 간격으로만 나와요. 기기에서 '움직임 줄이기'를 켜 두면 움직이지 않고 번쩍이지 않아요.",
+    "보통 스테이지에도 작은 움직임이 생겼어요. 낮에는 갈매기, 노을에는 물비늘, 밤에는 반짝이는 별과 별똥별이 보여요.",
+    "폭풍 때 빗소리와 바람 소리가 작게 깔려요 (소리를 끄면 같이 꺼져요).",
+    "로그라이크 음악: 같은 곡이 계속 똑같이 반복되지 않도록 네 번에 걸쳐 편성이 조금씩 바뀌어요. 곡이 바뀔 때 더 부드럽게 넘어가고, 곡마다 달랐던 음량을 비슷하게 맞췄어요.",
+    "보이는 것과 들리는 것만 바뀌었어요. 폭풍의 규칙, 점수, 보상, 주사위는 그대로예요.",
+  ]},
+  {ver:"2.99",time:"13:25",date:"2026.12.07",items:[
+    "주사위를 던지는 순간 화면이 잠깐 멈칫하던 것을 줄였어요. 느린 휴대폰을 흉내 낸 측정에서 가장 긴 멈춤이 약 220에서 약 120으로 줄었어요 (천분의 1초 단위).",
+    "주사위 눈이 나오는 것, 소리가 나는 때, 게임 규칙은 그대로예요.",
+  ]},
   {ver:"2.98",time:"12:50",date:"2026.12.07",items:[
     "'용의 화산' 테마를 쓰는 분이 페이지를 새로 열면 잠깐(로그인하지 않았으면 계속) 기본 화면으로 보이던 것을 고쳤어요. 이제 열자마자 화산 배경이 나와요.",
     "'빅뱅' 테마 배경을 조금 다듬었어요. 은하가 더 크고 또렷하게 보이고, 따뜻한 빛 속에 푸르고 보랏빛 구름이 살짝 섞여요.",
@@ -8799,8 +8819,8 @@ const RGA={
     storm:{sky:["#12101e","#241e38","#3a3350","#5a5470"],sea:["#0c1420","#18283c","#2a4458","#6a8a98"],sun:null,cloud:["#1a1628","#342c48","#544c68"],isle:["#0a0a14","#161424"],bolt:1,rough:1}
   },
   bgOf(stage){return stage%3===0?"storm":["day","dusk","night"][Math.floor((stage-1)/3)%3]},
-  bg(kind,w,h){
-    const B=this.BG[kind]||this.BG.night,id="bg"+kind+w+"x"+h;if(this._c[id])return this._c[id];
+  bg(kind,w,h,bare){
+    const B=this.BG[kind]||this.BG.night,id="bg"+kind+w+"x"+h+(bare?"b":"");if(this._c[id])return this._c[id];
     const c=document.createElement("canvas");c.width=w;c.height=h;const x=c.getContext("2d"),D=[[0,8,2,10],[12,4,14,6],[3,11,1,9],[15,7,13,5]];
     let s=kind.length*977+w;const rnd=()=>(s=(s*16807)%2147483647)/2147483647;
     const hz=Math.round(h*.56),px=(i,y,k)=>{x.fillStyle=k;x.fillRect(i,y,1,1)};
@@ -8814,9 +8834,10 @@ const RGA={
     // clouds: rows of round lumps, flat underneath
     const cloud=(cx,cy,n,big)=>{for(let i=0;i<n;i++){const r=(big?5:3)+Math.floor(rnd()*(big?5:3)),ox=cx+i*(big?7:5);
       for(let b=-r;b<=1;b++)for(let a=-r;a<=r;a++)if(a*a+b*b*1.6<=r*r&&cy+b>=0&&cy+b<hz)px(ox+a,cy+b,b>-1?B.cloud[0]:b>-r*.55?B.cloud[1]:B.cloud[2])}};
-    if(kind==="storm"){for(let i=-1;i<w/22+1;i++)cloud(i*22+Math.floor(rnd()*8),8+Math.floor(rnd()*7),4,true);for(let i=0;i<w/30+1;i++)cloud(i*30+Math.floor(rnd()*10),20+Math.floor(rnd()*5),3,false)}
+    if(bare){}
+    else if(kind==="storm"){for(let i=-1;i<w/22+1;i++)cloud(i*22+Math.floor(rnd()*8),8+Math.floor(rnd()*7),4,true);for(let i=0;i<w/30+1;i++)cloud(i*30+Math.floor(rnd()*10),20+Math.floor(rnd()*5),3,false)}
     else for(let i=0;i<Math.max(2,w/60);i++)cloud(Math.floor(rnd()*w),5+Math.floor(rnd()*(hz*.45)),2+Math.floor(rnd()*3),rnd()<.4);
-    if(B.bolt){let bx=Math.round(w*.74),by=14;x.fillStyle="#fff3b0";for(let i=0;i<9&&by<hz-2;i++){const dx=i%2?-3:2;x.fillRect(Math.min(bx,bx+dx),by,Math.abs(dx)+1,1);bx+=dx;x.fillRect(bx,by,1,4);by+=4}}
+    if(B.bolt&&!bare){let bx=Math.round(w*.74),by=14;x.fillStyle="#fff3b0";for(let i=0;i<9&&by<hz-2;i++){const dx=i%2?-3:2;x.fillRect(Math.min(bx,bx+dx),by,Math.abs(dx)+1,1);bx+=dx;x.fillRect(bx,by,1,4);by+=4}}
     // far islands on the horizon
     for(let n=0;n<Math.max(2,Math.round(w/90));n++){const cx=Math.floor(rnd()*w),r=8+Math.floor(rnd()*14),ht=3+Math.floor(rnd()*6);
       for(let a=-r;a<=r;a++){const t=1-Math.abs(a)/r,hh=Math.round(ht*Math.sqrt(t)+(Math.sin(a*.9+n)*1));for(let b=0;b<hh;b++)px(cx+a,hz-1-b,b>hh-2?B.isle[1]:B.isle[0])}}
@@ -8825,6 +8846,19 @@ const RGA={
     for(let n=0;n<w*(h-hz)/(B.rough?60:110);n++){const y=hz+2+Math.floor(rnd()*(h-hz-3)),l=2+Math.floor(rnd()*(B.rough?8:5));x.fillStyle=y<hz+(h-hz)*.4?B.sea[3]:B.sea[2];x.fillRect(Math.floor(rnd()*w),y,l,1)}
     if(B.sun&&kind!=="day")for(let y=hz+1;y<h;y+=2){const l=Math.max(1,Math.round((kind==="dusk"?9:5)*(1-(y-hz)/(h-hz))+rnd()*3));x.fillStyle=kind==="dusk"?"#f8c06a":"#9fd6c2";x.fillRect(sx-l+Math.floor(rnd()*3)-1,y,l*2,1)}
     c._hz=hz;c._sea=B.sea;return this._c[id]=c;
+  },
+  /* a strip of storm clouds, w dots wide, that repeats when drawn side by side (for the moving sky). big: the low heavy row */
+  clouds(w,hz,big){
+    const id="cl"+w+"x"+hz+(big?"B":"s");if(this._c[id])return this._c[id];
+    const B=this.BG.storm,c=document.createElement("canvas");c.width=w;c.height=hz;const x=c.getContext("2d");
+    let s=(big?7919:104729)+w;const rnd=()=>(s=(s*16807)%2147483647)/2147483647;
+    const px=(i,y,k)=>{x.fillStyle=k;x.fillRect(((i%w)+w)%w,y,1,1)};
+    const lump=(cx,cy,n,bg)=>{for(let i=0;i<n;i++){const r=(bg?5:3)+Math.floor(rnd()*(bg?5:3)),ox=cx+i*(bg?7:5);
+      for(let b=-r;b<=1;b++)for(let a=-r;a<=r;a++)if(a*a+b*b*1.6<=r*r&&cy+b>=0&&cy+b<hz)px(ox+a,cy+b,b>-1?B.cloud[0]:b>-r*.55?B.cloud[1]:B.cloud[2])}};
+    if(big){for(let i=0;i<w/22+1;i++)lump(i*22+Math.floor(rnd()*8),8+Math.floor(rnd()*7),4,true);for(let i=0;i<w/16+1;i++)lump(i*16+Math.floor(rnd()*6),2+Math.floor(rnd()*3),3,true)}
+    else{for(let i=0;i<w/30+1;i++)lump(i*30+Math.floor(rnd()*10),20+Math.floor(rnd()*5),3,false);
+      if(hz>40)for(let i=0;i<w/26+1;i++)lump(i*26+Math.floor(rnd()*12),Math.round(hz*.6)+Math.floor(rnd()*6),3,false)}   // a tall stage (PC): one more row so the sky is not empty above the horizon
+    return this._c[id]=c;
   },
   /* ---------- relics (the things the ship carries): 16×16, shaded and outlined like the big figures ---------- */
   rel(id){
@@ -8893,7 +8927,7 @@ const RGM={style:"auto",key:"",tr:null,timer:0,next:0,step:0,out:null,bus:null,h
     calm1:{n:"잔잔한 항해",bpm:84,spb:8,div:2,style:"arp",duty:.5,lv:.085,
       ch:["C","Am","F","G","C","Em","F","G"],
       lead:["e5:2 g5:2 c6:3 -:1","a5:2 e5:2 c5:3 -:1","f5:2 a5:2 c6:2 a5:2","g5:3 d5:1 g5:4","e5:2 g5:2 e6:3 -:1","d6:2 b5:2 g5:3 -:1","a5:2 c6:2 f5:2 a5:2","g5:6 -:2"]},
-    calm2:{n:"달빛 바다",bpm:56,spb:6,div:3,style:"lull",duty:.5,lv:.085,
+    calm2:{n:"달빛 바다",bpm:56,spb:6,div:3,style:"lull",duty:.5,lv:.078,
       ch:["Am","F","C","G","Am","F","E","Am"],
       lead:["e5:3 a5:3","c6:2 a5:1 f5:3","g5:3 e5:2 g5:1","d5:3 b4:3","e5:2 a5:1 c6:3","a5:2 f5:1 a5:3","g#5:3 b5:2 g#5:1","a5:5 -:1"]},
     arc1:{n:"신나는 출항",bpm:150,spb:16,div:4,style:"arcade",duty:.25,lv:.09,
@@ -8914,7 +8948,13 @@ const RGM={style:"auto",key:"",tr:null,timer:0,next:0,step:0,out:null,bus:null,h
     harbor:{n:"항구 장터",bpm:100,spb:8,div:2,style:"harbor",duty:.5,lv:.08,
       ch:["F","Dm","Bb","C","F","Dm",["Gm","C"],"F"],
       lead:["a5:1 c6:1 f6:2 c6:1 a5:1 c6:2","f5:1 a5:1 d6:2 a5:2 f5:2","d5:1 f5:1 a#5:2 d6:2 a#5:2","c6:2 e6:1 g6:1 e6:2 c6:2","a5:1 c6:1 f6:2 a6:2 f6:2","d6:2 f6:1 d6:1 a5:2 d6:2","a#5:1 d6:1 g6:2 e6:1 g6:1 c6:2","f6:4 c6:2 f5:2"]},
-    storm:{n:"폭풍 속으로",bpm:160,spb:16,div:4,style:"storm",duty:.25,lv:.09,
+    mist:{n:"안개 속",bpm:60,spb:6,div:3,style:"lull",duty:.5,lv:.078,
+      ch:["Dm","Bb","Gm","A","Dm","F","Gm","A"],
+      lead:["d5:3 f5:3","d5:2 f5:1 a#5:3","a#5:3 g5:3","e5:3 c#5:3","a5:3 f5:2 d5:1","c6:3 a5:3","a#5:2 g5:1 d5:3","e5:5 -:1"]},
+    still:{n:"바람 한 점 없이",bpm:66,spb:8,div:2,style:"arp",duty:.5,lv:.078,
+      ch:["Am","Em","F","C","Am","Em","F","E"],
+      lead:["a5:4 e5:4","g5:4 b5:3 -:1","a5:4 c6:4","g5:6 -:2","e6:4 c6:4","b5:4 g5:3 -:1","a5:2 c6:2 f5:4","g#5:6 -:2"]},
+    storm:{n:"폭풍 속으로",bpm:160,spb:16,div:4,style:"storm",duty:.25,lv:.105,
       ch:["Cm","Cm","Ab","G","Cm","Eb",["Ab","G"],"Cm"],
       lead:["c5:2 d#5:2 g5:4 c5:2 d#5:2 g5:4","c6:2 a#5:2 g5:4 d#5:2 f5:2 g5:4","g#5:2 c6:2 d#6:4 c6:2 g#5:2 d#5:4","g5:2 b5:2 d6:4 b5:2 g5:2 d6:4",
             "c6:2 d#6:2 g6:4 f6:2 d#6:2 c6:4","a#5:2 d#6:2 g6:4 a#6:4 g6:4","g#6:2 d#6:2 c6:4 b5:2 d6:2 g6:4","c6:8 -:4 g5:2 b5:2"]}
@@ -8965,10 +9005,15 @@ function rgmHit(c,out,t,kind,vol){
 // everything that sounds on one step of a track (lead from the written melody, the rest from chord + style)
 function rgmStep(c,out,tr,step,t){
   const sd=tr.sd,spb=tr.spb,p=step%spb,cs=tr.chs[Math.floor(step/spb)%tr.chs.length],ch=cs[Math.min(cs.length-1,Math.floor(p/spb*cs.length))];
-  const e=tr.at[step%tr.len];if(e)rgmTone(c,out,t,e[0],e[1]*sd*.94,tr.lv,{duty:tr.duty,vib:1});
+  // the same tune four times over, dressed a little differently each time, so a 12 to 23 second loop does not wear thin:
+  // 1 as written / 2 the lead doubled an octave below / 3 a thinner lead and lighter drums / 4 doubled below with a faint echo an octave above. The notes are the same.
+  const pass=Math.floor(step/tr.len)%4,e=tr.at[step%tr.len];
+  if(e){rgmTone(c,out,t,e[0],e[1]*sd*.94,pass===2?tr.lv*.9:tr.lv,{duty:pass===2?(tr.duty===.5?.25:.5):tr.duty,vib:1});
+    if(pass===1||pass===3)rgmTone(c,out,t,e[0]-12,e[1]*sd*.94,tr.lv*.4,{duty:.5});
+    if(pass===3&&e[0]<=81)rgmTone(c,out,t+sd*.5,e[0]+12,Math.min(e[1]*sd*.5,.18),tr.lv*.2,{duty:.125,dec:1})}
   const root=36+ch.r+(ch.r<4?12:0),T=k=>60+ch.r+ch.t[k%ch.t.length]+12*Math.floor(k/ch.t.length)-(ch.r>6?12:0);
   const bass=(m,len,v)=>rgmTone(c,out,t,m,len*sd,v||.17,{}),arp=(k,v,d)=>rgmTone(c,out,t,T(k),sd*.9,v,{duty:d||.5,dec:1});
-  const stab=(len,v)=>{for(let k=0;k<3;k++)rgmTone(c,out,t,T(k),len*sd,v,{duty:.5,dec:1})},hit=(k,v)=>rgmHit(c,out,t,k,v);
+  const stab=(len,v)=>{for(let k=0;k<3;k++)rgmTone(c,out,t,T(k),len*sd,v,{duty:.5,dec:1})},hit=(k,v)=>rgmHit(c,out,t,k,pass===2?v*.55:v);
   switch(tr.style){
     case"arp":if(p===0)bass(root,3.6);if(p===4)bass(root+7,3.2,.12);arp([0,1,2,3,2,1,2,1][p],.034);break;
     case"lull":if(p===0)bass(root,5.4);arp([0,2,3,4,3,2][p],.036);if(p===0)hit("t",.012);break;
@@ -8990,7 +9035,7 @@ function rgmWant(){
   const ph=R.phase;if(ph==="over")return"";if(ph==="shop"||ph==="clear")return"harbor";
   const L=RGM.sets[RGM.style]||RGM.sets.auto;let h=0;for(let i=0;i<R.id.length;i++)h=(h*31+R.id.charCodeAt(i))>>>0;
   if(ph==="ship")return L[h%L.length];
-  if(R.st&&R.st.storm)return"storm";
+  if(R.st&&R.st.storm)return R.st.storm==="fog"?"mist":R.st.storm==="calm"?"still":"storm";   // the quiet storms get quiet tunes
   return L[(h+R.stage)%L.length];
 }
 function rgmTick(){
@@ -9000,14 +9045,14 @@ function rgmTick(){
 }
 function rgmStop(){
   clearInterval(RGM.timer);RGM.timer=0;RGM.key="";RGM.tr=null;
-  const o=RGM.out;RGM.out=null;if(o&&S.ctx){try{o.gain.cancelScheduledValues(S.ctx.currentTime);o.gain.setTargetAtTime(.0001,S.ctx.currentTime,.06);setTimeout(()=>{try{o.disconnect()}catch(e){}},900)}catch(e){}}
+  const o=RGM.out;RGM.out=null;if(o&&S.ctx){try{o.gain.cancelScheduledValues(S.ctx.currentTime);o.gain.setTargetAtTime(.0001,S.ctx.currentTime,.16);setTimeout(()=>{try{o.disconnect()}catch(e){}},1500)}catch(e){}}
 }
 function rgmStart(key){
   const tr=RGM.TR[key],c=S.ctx;if(!tr||!c)return;
   rgmStop();rgmBuild(tr);
   if(!RGM.bus){RGM.bus=c.createGain();RGM.bus.connect(c.destination)}
   RGM.bus.gain.value=.85*BG.vol;
-  RGM.out=c.createGain();RGM.out.gain.value=.0001;RGM.out.gain.setTargetAtTime(.9,c.currentTime,.12);RGM.out.connect(RGM.bus);
+  RGM.out=c.createGain();RGM.out.gain.value=.0001;RGM.out.gain.setTargetAtTime(.9,c.currentTime,.22);RGM.out.connect(RGM.bus);
   RGM.key=key;RGM.tr=tr;RGM.step=0;RGM.next=c.currentTime+.15;
   RGM.timer=setInterval(rgmTick,100);rgmTick();
 }
@@ -9059,6 +9104,11 @@ function rgSfx(k,a){
     case"boom":rgmHit(c,o,t,"k",a>1?.26:.2);rgmHit(c,o,t+.02,"t",.14);rgmTone(c,o,t,40,.3,.1,{slide:-9});break;
     case"splash":rgmHit(c,o,t,"t",.12);rgmTone(c,o,t,52,.18,.07,{duty:.5,slide:-6});break;
     case"sail":n(0,67,.08);n(.09,72,.08);n(.18,76,.22);break;
+    case"thunder":{ // a: 1 = close (a bolt), 0 = far away inside the clouds
+      const v=a?.2:.08,src=c.createBufferSource(),f=c.createBiquadFilter(),g=c.createGain();src.buffer=rgmNoise(c);src.loop=true;
+      f.type="lowpass";f.frequency.setValueAtTime(a?900:300,t);f.frequency.exponentialRampToValueAtTime(70,t+1.5);
+      g.gain.setValueAtTime(.0001,t);g.gain.linearRampToValueAtTime(v,t+.03);g.gain.setValueAtTime(v*.6,t+.18);g.gain.linearRampToValueAtTime(v*.9,t+.3);g.gain.exponentialRampToValueAtTime(.0001,t+1.7);
+      src.connect(f);f.connect(g);g.connect(o);src.start(t);src.stop(t+1.8);rgmTone(c,o,t,31,1.1,a?.1:.04,{slide:-7});break}
   }
 }
 /* ===== 요트 로그라이크: 화면과 조작 =====
@@ -9626,13 +9676,147 @@ function rgcPlay(o){
 /* the stage itself: called from rgRender. Draws the backdrop for this stage and width, the ship, and keeps the camera a little on the ship while the dice are shaken */
 function rgStageDraw(R,stageNo,rolling){
   const box=$("rgStageBox"),w=Math.ceil(box.clientWidth/2),h=Math.ceil(box.clientHeight/2);if(!w||!h)return;
-  const kind=RGA.bgOf(stageNo),key=kind+w+"x"+h;
-  if(RG.bgK!==key){RG.bgK=key;const c=$("rgBg"),s=RGA.bg(kind,w,h);c.width=w;c.height=h;c.style.width=w*2+"px";c.style.height=h*2+"px";c.getContext("2d").drawImage(s,0,0);
+  const kind=RGA.bgOf(stageNo),key=kind+w+"x"+h+(reduced?"r":"");
+  if(RG.bgK!==key){RG.bgK=key;const c=$("rgBg"),s=RGA.bg(kind,w,h,kind==="storm"&&!reduced);c.width=w;c.height=h;c.style.width=w*2+"px";c.style.height=h*2+"px";c.getContext("2d").drawImage(s,0,0);
     box.style.setProperty("--w1",s._sea[1]);box.style.setProperty("--w2",s._sea[2]);box.style.setProperty("--w3",s._sea[3]);box.dataset.bg=kind}
+  rgxSync(kind,R.st&&R.st.storm,w,h);
   if(RG.shipS!==R.ship){RG.shipS=R.ship;$("rgShipS").innerHTML=RGPX.img(RGA.ship(R.ship),2);$("rgShipName").textContent=(rgBy(RGD.ships,R.ship)||{n:""}).n}
   if(!RGC.busy&&!reduced){const want=rolling?"aim":"";if(RG.camK!==want){RG.camK=want;rgcCam(want?$("rgShipS"):null,1.3,600)}}
 }
 try{if(window.__yd)window.__yd.rg=RG}catch(e){}   // tests only (?debug)
+/* ---------- 전투 무대의 날씨 (wx.js): 보이는 것과 들리는 것만. 규칙·수치·보상·주사위는 건드리지 않는다 ----------
+   폭풍 스테이지(3번째마다)는 그 폭풍의 종류(core.js 의 storms)에 맞는 하늘과 바다를 보여 준다:
+     wave 높은 파도 = 큰 너울 + 세찬 비 + 천둥번개 / head 역풍 = 옆으로 날리는 비와 바람 줄기 / whirl 소용돌이 = 바다 한가운데 도는 물
+     fog 짙은 안개 = 안개 띠 + 구름 속에서만 번쩍 / calm 무풍 = 비도 바람도 없이 무거운 구름, 먼 곳의 빛
+   보통 스테이지는 가볍게: 낮 = 갈매기, 노을 = 물비늘, 밤 = 반짝이는 별과 별똥별.
+   두 장의 작은 캔버스(점 하나 = 화면 2픽셀)에 1초에 15번(보통 스테이지는 8번) 그린다: #rgSky 는 배 뒤, #rgWx 는 배 앞.
+   번쩍임: 한 번 칠 때 두 번 깜빡이고(0.26초 안), 다음 번개까지 5초 이상. "움직임 줄이기"를 켠 기기에서는 아무것도 움직이지 않고 번쩍이지 않는다. */
+const RGX={k:"",w:0,h:0,raf:0,last:0,t:0,drops:[],gusts:[],L:null,nextL:0,amb:null,ambK:"",ac:0,sky:null,fx:null,shoot:null,nextS:0};
+const RGX_K={   // rain: drops per 1000 dots / sl: dots sideways per dot fallen (minus = to the left) / sp: fall speed (dots a second) / cl: cloud speed / bolt: seconds between strikes / amb: loudness of the rain and wind
+  wave:{rain:12,sl:-.45,sp:150,cl:9,bolt:[5,10],amb:.03},
+  head:{rain:6,sl:-1.6,sp:110,cl:22,bolt:[8,14],gust:1,amb:.028},
+  whirl:{rain:3.5,sl:-.2,sp:120,cl:5,bolt:[8,14],whirl:1,amb:.016},
+  fog:{rain:1.2,sl:0,sp:60,cl:1.6,bolt:[11,18],glow:1,fog:1,amb:.008},
+  calm:{rain:0,sl:0,sp:0,cl:.5,bolt:[12,20],glow:1,still:1,amb:0}
+};
+function rgxSync(kind,storm,w,h){
+  const k=kind==="storm"?(RGX_K[storm]?storm:"wave"):kind,box=$("rgStageBox");
+  if(RGX.k!==k||RGX.w!==w||RGX.h!==h){
+    RGX.k=k;RGX.w=w;RGX.h=h;box.dataset.wx=k;RGX.L=null;RGX.nextL=0;RGX.shoot=null;RGX.nextS=0;RGX.drops=[];RGX.gusts=[];
+    for(const id of["rgSky","rgWx"]){const c=$(id);c.width=w;c.height=h;c.style.width=w*2+"px";c.style.height=h*2+"px"}
+    RGX.sky=$("rgSky").getContext("2d");RGX.fx=$("rgWx").getContext("2d");
+    const K=RGX_K[k];
+    if(K&&!reduced){const n=Math.round(K.rain*w*h/1000);for(let i=0;i<n;i++)RGX.drops.push({x:Math.random()*w,y:Math.random()*h,v:.7+Math.random()*.6,l:2+(i%2)});
+      if(K.gust)for(let i=0;i<7;i++)RGX.gusts.push({x:Math.random()*w,y:4+Math.random()*(h-10),l:6+Math.random()*9,v:120+Math.random()*90})}
+  }
+  if(!reduced&&!RGX.raf)RGX.raf=requestAnimationFrame(rgxLoop);
+}
+function rgxLoop(t){
+  RGX.raf=0;const box=$("rgStageBox");
+  if(!RG.on||!RGX.k||document.hidden||!box||!box.offsetWidth){rgxAmb("");return}   // stops here; the next render (rgStageDraw) starts it again
+  RGX.raf=requestAnimationFrame(rgxLoop);
+  if(t-RGX.last<(RGX_K[RGX.k]?64:122))return;
+  const dt=Math.min(.2,(t-RGX.last)/1000||.066);RGX.last=t;RGX.t+=dt;
+  try{rgxDraw(dt)}catch(e){}
+  if((RGX.ac+=dt)>.5){RGX.ac=0;rgxAmb(RGX.k)}
+}
+document.addEventListener("visibilitychange",()=>{if(!document.hidden&&RG.on&&RGX.k&&!RGX.raf&&!reduced)RGX.raf=requestAnimationFrame(rgxLoop)});
+function rgxStrike(w,hz,K){
+  const x=Math.round(w*(.3+Math.random()*.5)),L={t0:RGX.t,x,y:8+Math.floor(Math.random()*6),pts:[],br:[]};
+  if(!K.glow){let bx=x,by=L.y+6;const end=hz+(Math.random()<.5?2:-2);
+    while(by<end){const dx=(Math.random()<.5?-1:1)*(1+Math.floor(Math.random()*3)),dy=3+Math.floor(Math.random()*2);L.pts.push([bx,by,dx,dy]);
+      if(L.br.length<3&&L.pts.length>1&&Math.random()<.3)L.br.push([bx,by,dx>0?-1:1]);bx+=dx;by+=dy}}
+  RGX.L=L;
+  const d=250+Math.random()*700;setTimeout(()=>{if(RG.on&&RGX.k&&RGX_K[RGX.k]&&!document.hidden)rgSfx("thunder",K.glow?0:1)},d);
+}
+function rgxDraw(dt){
+  const w=RGX.w,h=RGX.h,hz=Math.round(h*.56),K=RGX_K[RGX.k],sk=RGX.sky,fx=RGX.fx,T=RGX.t;
+  sk.clearRect(0,0,w,h);fx.clearRect(0,0,w,h);
+  if(!K){rgxFair(sk,w,h,hz,T);return}
+  const S=RGA.BG.storm.sea;
+  // the rolling clouds: a far row and a heavy near row, moving against the ship
+  const far=RGA.clouds(w,hz,false),near=RGA.clouds(w,hz,true);
+  let o=Math.floor(T*K.cl*.5)%w;sk.drawImage(far,-o,0);sk.drawImage(far,w-o,0);
+  o=Math.floor(T*K.cl)%w;sk.drawImage(near,-o,0);sk.drawImage(near,w-o,0);
+  // lightning
+  if(!RGX.nextL)RGX.nextL=T+2+Math.random()*3;
+  if(T>=RGX.nextL){RGX.nextL=T+K.bolt[0]+Math.random()*(K.bolt[1]-K.bolt[0]);rgxStrike(w,hz,K)}
+  const L=RGX.L;let A=0;
+  if(L){const e=(T-L.t0)*1000;A=e<90?1:e<170?.2:e<260?.75:e<800?.5*(1-(e-260)/540):0;if(e>=800)RGX.L=null;
+    if(A>0){
+      sk.globalCompositeOperation="lighter";
+      if(K.glow){sk.fillStyle=`rgba(120,130,190,${(.5*A).toFixed(3)})`;for(let dy=-9;dy<=9;dy++){const wd=Math.round(28*Math.sqrt(1-dy*dy/90));sk.fillRect(L.x-wd,Math.max(0,L.y+4+dy),wd*2,1)}}
+      else{sk.fillStyle=`rgba(110,120,180,${(.42*A).toFixed(3)})`;sk.fillRect(0,0,w,hz)}
+      sk.globalCompositeOperation="source-over";
+      if(!K.glow){
+        if(e<90||(e>=170&&e<260)){sk.fillStyle="#fff3b0";
+          for(const[bx,by,dx,dy]of L.pts){sk.fillRect(Math.min(bx,bx+dx),by,Math.abs(dx)+1,1);sk.fillRect(bx+dx,by,1,dy)}
+          sk.fillStyle="#f4cf4a";for(const[bx,by,dir]of L.br)for(let i=1;i<6;i++)sk.fillRect(bx+dir*i*2,by+i,2,1)}
+        sk.fillStyle=`rgba(210,220,255,${(.5*A).toFixed(3)})`;for(let y=hz+2;y<h-6;y+=3)sk.fillRect(L.x-4+((y*7)%9)-4,y,3+((y*5)%5),1);
+        fx.fillStyle=`rgba(220,226,255,${(.1*A).toFixed(3)})`;fx.fillRect(0,0,w,h)}
+    }}
+  // the sea
+  if(RGX.k==="wave"){
+    for(let r=0;r<2;r++){const base=hz+4+r*7,amp=3.2+r*1.8,len=38+r*16,sp=14+r*10;
+      for(let i=0;i<w;i++){const y=Math.round(base+amp*Math.sin((i+T*sp)/len*6.283)+amp*.4*Math.sin((i-T*sp*.6)/(len*.37)*6.283));
+        sk.fillStyle=S[3];sk.fillRect(i,y,1,1);sk.fillStyle=r?S[1]:S[2];sk.fillRect(i,y+1,1,r?6:4)}}
+    // the big swell in front: the ship and the monster ride behind it
+    const base=h-9,amp=5,len=64,sp=34;
+    for(let i=0;i<w;i++){const sn=Math.sin((i+T*sp)/len*6.283),y=Math.round(base+amp*sn+1.2*Math.sin((i-T*sp*.5)/23*6.283));
+      fx.fillStyle=S[3];fx.fillRect(i,y,1,1);fx.fillStyle=S[2];fx.fillRect(i,y+1,1,2);fx.fillStyle=S[1];fx.fillRect(i,y+3,1,h-y-3);
+      if(sn<-.82&&((i*13+Math.floor(T*8)*7)%5)<2){fx.fillStyle="#e6f0f4";fx.fillRect(i,y-1-((i+Math.floor(T*8))%3),1,1)}}
+  }
+  if(K.whirl){
+    const cx=Math.round(w*.5),cy=Math.round(hz+(h-hz)*.42),mx=Math.min(40,w*.2);
+    sk.fillStyle="#0a0f18";for(let dy=-2;dy<=2;dy++){const wd=Math.round(5*Math.sqrt(1-dy*dy/6.2));sk.fillRect(cx-wd,cy+dy,wd*2,1)}
+    for(let k=0;k<5;k++){const rx=5+k*(mx-5)/4,ry=Math.max(2,rx*.3),n=Math.ceil(rx*5);sk.fillStyle=k%2?S[3]:"#9fb8c8";
+      for(let i=0;i<n;i++){const a=i/n*6.283,ph=(a*3+T*(2.8-k*.4)+k*1.1)%6.283;if(ph<2.3)sk.fillRect(Math.round(cx+rx*Math.cos(a)),Math.round(cy+ry*Math.sin(a)),1,1)}}
+  }
+  // rain
+  if(RGX.drops.length){const st=1/Math.max(1,Math.abs(K.sl));fx.fillStyle="rgba(176,196,222,.62)";
+    for(const d of RGX.drops){d.y+=K.sp*d.v*dt;d.x+=K.sl*K.sp*d.v*dt;if(d.y>h){d.y-=h+Math.random()*6;d.x=Math.random()*w}if(d.x<0)d.x+=w;
+      for(let j=0;j<d.l;j++)fx.fillRect(Math.round(d.x-j*K.sl*st),Math.round(d.y-j*st),1,1)}}
+  // wind you can see
+  if(RGX.gusts.length){for(const g of RGX.gusts){g.x-=g.v*dt;if(g.x<-g.l){g.x=w+Math.random()*30;g.y=4+Math.random()*(h-10);g.l=6+Math.random()*9}
+      fx.fillStyle="rgba(230,236,244,.32)";fx.fillRect(Math.round(g.x),Math.round(g.y),Math.round(g.l),1);fx.fillStyle="rgba(255,250,240,.6)";fx.fillRect(Math.round(g.x),Math.round(g.y),2,1)}}
+  // fog: a thin veil and slow bands of lumps, thickest on the water
+  if(K.fog){fx.fillStyle="rgba(168,176,196,.14)";fx.fillRect(0,0,w,h);fx.fillStyle="rgba(200,206,220,.13)";
+    for(let b=0;b<5;b++){const y=hz-12+b*8,off=(T*(2.2+b*.9)*(b%2?-1:1))%26;
+      for(let i=-2;i<w/26+2;i++){const hh=3+((i*7+b*3)%4+4)%4;fx.fillRect(Math.round(i*26+off+((b*11)%13)),y-(hh>>1),30,hh)}}}
+}
+/* the fair skies: a little life, nothing loud */
+function rgxFair(sk,w,h,hz,T){
+  if(RGX.k==="night"){
+    for(let i=0;i<12;i++){const x=(i*53+17)%w,y=(i*29+5)%Math.max(8,Math.round(hz*.7)),s=Math.sin(T*(1.1+i%4*.5)+i*1.7);
+      if(s>.25){sk.fillStyle="#fffaf0";sk.fillRect(x,y,1,1);if(s>.85&&i%3===0){sk.fillStyle="#9fd6c2";sk.fillRect(x-1,y,3,1);sk.fillRect(x,y-1,1,3);sk.fillStyle="#fffaf0";sk.fillRect(x,y,1,1)}}}
+    if(!RGX.nextS)RGX.nextS=T+8+Math.random()*10;
+    if(T>=RGX.nextS){RGX.nextS=T+18+Math.random()*20;RGX.shoot={t0:T,x:w*(.15+Math.random()*.5),y:3+Math.random()*hz*.25}}
+    const s=RGX.shoot;if(s){const e=T-s.t0;if(e>.9)RGX.shoot=null;else for(let j=0;j<7;j++){sk.fillStyle=j<2?"#fffaf0":j<4?"#9fd6c2":"#4fa3a5";sk.fillRect(Math.round(s.x+e*70-j*2),Math.round(s.y+e*26-j*.75),j<2?2:1,1)}}
+  }else if(RGX.k==="day"){
+    for(let i=0;i<3;i++){const x=Math.round((T*(5+i*2.5)+i*97)%(w+24))-12,y=Math.round(9+i*8+Math.sin(T*.7+i*2)*2),up=Math.floor(T*2.6+i)%2;
+      sk.fillStyle="#141e34";sk.fillRect(x,y,1,1);sk.fillStyle="#fffaf0";
+      if(up){sk.fillRect(x-2,y-2,1,1);sk.fillRect(x-1,y-1,1,1);sk.fillRect(x+1,y-1,1,1);sk.fillRect(x+2,y-2,1,1)}else{sk.fillRect(x-2,y,2,1);sk.fillRect(x+1,y,2,1)}}
+  }else if(RGX.k==="dusk"){
+    const sx=Math.round(w*.62),f=Math.floor(T*5);sk.fillStyle="#fff3b0";
+    for(let y=hz+2;y<h-7;y+=2){const r=((y*37+f*53)%17);if(r<7){const l=1+r%3;sk.fillRect(sx-6+((y*11+f*7)%13),y,l,1)}}
+  }
+}
+/* rain and wind you can hear: a quiet loop of noise through the effects volume (off when the sound is off) */
+function rgxAmb(k){
+  const K=RGX_K[k],want=(K&&K.amb&&ready())?k:"";
+  if(want===RGX.ambK)return;RGX.ambK=want;
+  const c=S.ctx,old=RGX.amb;RGX.amb=null;
+  if(old&&c){try{old.g.gain.cancelScheduledValues(c.currentTime);old.g.gain.setTargetAtTime(.0001,c.currentTime,.25);setTimeout(()=>{try{old.src.stop();old.g.disconnect()}catch(e){}},1500)}catch(e){}}
+  if(!want)return;
+  try{
+    if(!c._rgxn){const len=Math.floor(c.sampleRate*2.3),b=c.createBuffer(1,len,c.sampleRate),d=b.getChannelData(0);for(let i=0;i<len;i++)d[i]=Math.random()*2-1;c._rgxn=b}
+    const src=c.createBufferSource(),hp=c.createBiquadFilter(),lp=c.createBiquadFilter(),g=c.createGain();
+    src.buffer=c._rgxn;src.loop=true;hp.type="highpass";hp.frequency.value=K.gust?260:1300;lp.type="lowpass";lp.frequency.value=K.gust?1500:6500;
+    g.gain.value=.0001;g.gain.setTargetAtTime(K.amb,c.currentTime,.6);
+    src.connect(hp);hp.connect(lp);lp.connect(g);g.connect(S.master);src.start();RGX.amb={src,g};
+  }catch(e){}
+}
+try{if(window.__yd){window.__yd.rgx=RGX;window.__yd.rgm={RGM,rgmStep,rgmBuild};window.__yd.rgDraw=()=>render()}}catch(e){}   // tests only (?debug)
 /* ===== 요트 로그라이크: 구경하기 (rogue-src/watch.js) =====
    A run is still played alone. Others can only look and talk:
    - the player's page sends a copy of the run (never its id, so nobody else can hand it in) on a Supabase Realtime
@@ -10505,7 +10689,7 @@ $("netErr").hidden=netReady();
 renderRooms();dirStart();
 // New-version notice: every few minutes, compare our version with the one now on the site.
 // (Reloading mid-game is safe: the page rejoins the table and keeps the scores.)
-const APP_VER="2026-12-07f";
+const APP_VER="2026-12-07i";
 // version.txt (a few bytes, written on every deploy) instead of downloading the whole page
 function checkVersion(){
   if(!/^https?:$/.test(location.protocol)||document.hidden)return;
