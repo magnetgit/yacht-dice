@@ -3057,17 +3057,19 @@ let profSeq=0;
    Who is online comes from Realtime presence; messages are rows in lobby_chat (the database checks
    words, links, numbers and flooding; we also mask words before sending and when showing). */
 var LC={ch:null,msgs:[],people:[],busy:false,last:"",trackT:0};
-function lcTrackInfo(){let away=false;try{away=FR.away}catch(e){}return{name:(myName||$("nick").value.trim()||"손님").slice(0,12),uid:ACC.uid||null,where:opsOnVoyage()?"요트 로그라이크 플레이 중":mode==="online"?"게임 중":mode==="ai"?"봇전 중":"로비",g:ACH_GAME,away,rc:opsRoomCode(),ns:HUBNS,at:Date.now()}}
+/* 친구 목록·접속자에 보이는 "어디에 있는지". 요트 다이스 밖의 게임은 게임 이름을 붙여요(3D 게임 쪽 친구 목록에도 그대로 보임). */
+function lcWhere(){const gn=ACH_GAME==="yacht"?"":(GAME_NAME[ACH_GAME]||"");if(opsOnVoyage())return"요트 로그라이크 하는 중";if(mode==="online")return gn?gn+" 하는 중":"게임 중";if(mode==="ai")return gn?gn+" 봇전 중":"봇전 중";if(typeof s3rg==="function"&&s3rg())return"요트 로그라이크 첫 화면";return gn?gn+" 첫 화면":"로비"}
+function lcTrackInfo(){let away=false;try{away=FR.away}catch(e){}return{name:(myName||$("nick").value.trim()||"손님").slice(0,12),uid:ACC.uid||null,where:lcWhere(),g:ACH_GAME,away,rc:opsRoomCode(),ph:opsRoomCode()&&G?String(G.phase||""):"",ns:HUBNS,at:Date.now()}}
 // the presence update is remembered as sent only when the server says ok (it can time out while
 // the connection re-joins, e.g. right after logging in); otherwise it is tried again
-function lcTrack(){if(!LC.ch||LC.trackT)return;LC.trackT=setTimeout(()=>{LC.trackT=0;const inf=lcTrackInfo(),k=JSON.stringify([inf.name,inf.uid,inf.where,inf.away,inf.rc]);if(k===LC.last)return;LC.last=k;
+function lcTrack(){if(!LC.ch||LC.trackT)return;LC.trackT=setTimeout(()=>{LC.trackT=0;const inf=lcTrackInfo(),k=JSON.stringify([inf.name,inf.uid,inf.where,inf.away,inf.rc,inf.ph]);if(k===LC.last)return;LC.last=k;
   Promise.resolve(LC.ch.track(inf)).then(r=>{if(r!=="ok"){if(LC.last===k)LC.last="";setTimeout(lcTrack,3000)}},()=>{if(LC.last===k)LC.last="";setTimeout(lcTrack,3000)})},400)}
 function lcStart(){
   if(!ACC.sb||LC.ch)return;
   LC.ch=ACC.sb.channel("lounge",{config:{presence:{key:myCid}}});
   LC.ch.on("presence",{event:"sync"},()=>{
     const st=LC.ch.presenceState(),list=[];
-    for(const [k,arr] of Object.entries(st)){const x=arr[arr.length-1];if(x)list.push({cid:k,name:maskBad(String(x.name||"손님").slice(0,12)),uid:isUUID(x.uid)?x.uid:null,where:typeof x.where==="string"?x.where.slice(0,16):"",g:typeof x.g==="string"?x.g.slice(0,12):"yacht",away:x.away===true,rc:typeof x.rc==="string"&&/^[A-Z0-9]{4}$/.test(x.rc)&&(x.ns||"")===HUBNS?x.rc:""})}
+    for(const [k,arr] of Object.entries(st)){const x=arr[arr.length-1];if(x)list.push({cid:k,name:maskBad(String(x.name||"손님").slice(0,12)),uid:isUUID(x.uid)?x.uid:null,where:typeof x.where==="string"?x.where.slice(0,16):"",g:typeof x.g==="string"?x.g.slice(0,12):"yacht",away:x.away===true,rc:typeof x.rc==="string"&&/^[A-Z0-9]{4}$/.test(x.rc)&&(x.ns||"")===HUBNS?x.rc:"",ph:typeof x.ph==="string"?x.ph.slice(0,8):""})}
     LC.people=list.sort((a,b)=>(b.cid===myCid)-(a.cid===myCid)||a.name.localeCompare(b.name));lcRenderWho();
   });
   LC.ch.on("broadcast",{event:"freq"},m=>frOnSay("freq",m&&m.payload));
@@ -3706,6 +3708,12 @@ $("feedbackBtn").onclick=()=>openBoard("feedback");
    One line on the start screen shows the newest version ("2026.11.25 ver 1.6 업데이트 공지");
    clicking it lists what changed, newest first. Add an entry at the top for every release. */
 const CHANGELOG=[
+  {ver:"3.04",time:"13:06",date:"2026.12.08",items:[
+    "첫 화면의 '요트 로그라이크 · 혼자 하기'를 누르면 항해 화면이 바로 열려요.",
+    "항해 칸에 친구와 같이 하는 '주사위 원정대' 안내가 생겼어요.",
+    "배를 고르는 화면에 새 음악 '닻을 올려라'가 나와요. 음악을 '자동'으로 두었을 때예요.",
+    "새 게임(다트·볼링·골프·포켓볼·루도) 업적으로 받는 칭호 10개, 닉네임 효과 5개, 테마 5개가 생겼어요. 업적을 깬 뒤 로그인하면 자동으로 받아요.",
+  ]},
   {ver:"3.03",time:"23:00",date:"2026.12.07",items:[
     "꾸미기 상점 위쪽에 게임 이름이 생겼어요. 게임을 고르면 그 게임의 꾸미기만 모아서 보여요. 닉네임·칭호·테마·BGM은 '공통'에 있어요.",
     "볼링·포켓볼·골프·루도는 개발 중이에요. 조금만 기다려 주세요.",
@@ -4901,7 +4909,7 @@ function stkPicker(inputId,send){
    player chose to look away ("away"). A new request is announced on that channel so the other side
    sees it at once; the popup only re-reads the list, it never trusts the message itself. */
 const FR={list:[],inc:[],out:new Set(),loaded:0,busy:false,away:store.get("yd-away")==="1",open:false,seen:new Set()};
-const GAME_NAME={yacht:"요트다이스",onecard:"원카드",blackjack:"블랙잭",holdem:"홀덤"};
+const GAME_NAME={yacht:"요트다이스",onecard:"원카드",blackjack:"블랙잭",holdem:"홀덤",raid:"주사위 원정대",bowling:"볼링",golf:"골프",pool:"포켓볼",ludo:"루도",darts:"다트",lounge:"게임 고르는 중"};
 async function frLoad(){
   if(!ACC.sb||!ACC.uid){FR.list=[];FR.inc=[];FR.out=new Set();frBadge();if(FR.open)frRender();return}
   try{
@@ -4917,7 +4925,7 @@ function frStatus(uid){
   if(!here.length)return{k:"off",t:"오프라인"};
   const on=here.find(x=>!x.away);
   if(!on)return{k:"away",t:"자리비움"};
-  return{k:"on",t:`온라인(${GAME_NAME[on.g]||"요트다이스"})`,g:on.g,rc:on.rc||""};
+  return{k:"on",t:on.where&&on.where!=="로비"?on.where:`온라인(${GAME_NAME[on.g]||"요트다이스"})`,g:on.g,rc:on.rc||"",ph:on.ph||""};
 }
 function frBadge(){
   const b=$("frBtn");if(!b)return;
@@ -4960,7 +4968,7 @@ function frRender(){
   const order={on:0,away:1,off:2};
   const fl=FR.list.map(f=>({f,s:frStatus(f.id)})).sort((a,b)=>order[a.s.k]-order[b.s.k]||String(a.f.name).localeCompare(String(b.f.name)));
   const rows=fl.map(({f,s})=>`<li><i class="frdot ${s.k}" aria-hidden="true"></i><span class="frn">${plink(f.id,maskBad(f.name||"?"))}${f.memo?`<em class="frmemo">${esc(f.memo)}</em>`:""}</span><span class="frs ${s.k}">${s.t}</span>
-      ${s.rc&&!(s.g===ACH_GAME&&mode==="online"&&code===s.rc)?`<button class="btn small frgo" type="button" data-frgo="${f.id}" title="친구가 있는 방으로 들어가요">같이 하기</button>`:""}<button class="btn ghost small" type="button" data-frmemo="${f.id}" title="메모">메모</button><button class="btn ghost small frx" type="button" data-frdel="${f.id}" data-name="${esc(f.name||"")}" title="친구 지우기" aria-label="친구 지우기">✕</button></li>`).join("");
+      ${s.rc&&!(s.g===ACH_GAME&&mode==="online"&&code===s.rc)?`<button class="btn small frgo" type="button" data-frgo="${f.id}" title="${s.ph&&s.ph!=="lobby"&&s.g!=="yacht"?"이미 게임이 시작된 방이라 관전으로 들어가요":"친구가 있는 방으로 들어가요"}">${s.ph&&s.ph!=="lobby"&&s.g!=="yacht"?"관전하기":"같이 하기"}</button>`:""}<button class="btn ghost small" type="button" data-frmemo="${f.id}" title="메모">메모</button><button class="btn ghost small frx" type="button" data-frdel="${f.id}" data-name="${esc(f.name||"")}" title="친구 지우기" aria-label="친구 지우기">✕</button></li>`).join("");
   box.innerHTML=(inc?`<h3>받은 요청</h3><ul class="frul">${inc}</ul>`:"")+`<h3>친구 ${FR.list.length}명</h3>`+(rows?`<ul class="frul">${rows}</ul>`:'<p class="note">아직 친구가 없어요. 라운지나 순위에서 닉네임을 누르면 친구 추가를 할 수 있어요.</p>');
   $("frAway").checked=FR.away;
 }
@@ -6810,6 +6818,175 @@ async function rwClaim(){
 setInterval(()=>{if(ACC.uid&&RW.uid!==ACC.uid){RW.uid=ACC.uid;setTimeout(rwClaim,4000)}if(!ACC.uid)RW.uid=null},1500);
 /* ---------- /달성 보상 ---------- */
 /*RW-JS-END*/
+/*G3W-JS-BEGIN*/
+/* ---------- 새 3D 게임 보상 (g3w-src/g3w.js, 붙이기: python g3w-src/paste.py) ----------
+   다트·볼링·골프·포켓볼·루도 업적으로 받는 테마 5개의 장면과 이름 등록. 칭호·닉네임 효과 모양은 g3w.css.
+   아이템 자체(이름, 받는 업적)는 g3-src/sql/g3-4-acct-rewards.sql 이 넣고, 주는 일은 g3_claim_items 가 한다.
+   규칙(사용자 요청): 번쩍임·깜빡임 없음. 모든 움직임은 느리게 흐르거나 천천히 숨 쉬는 것만. */
+// a soft round light (used by several scenes)
+function g3wGlow(c,x,y,r,col,a){const g=c.createRadialGradient(x,y,0,x,y,r);g.addColorStop(0,`rgba(${col},${a})`);g.addColorStop(1,`rgba(${col},0)`);c.fillStyle=g;c.fillRect(x-r,y-r,2*r,2*r)}
+// a hanging lamp: cord, shade, warm pool of light under it
+function g3wLamp(c,x,y,u,s,shade){c.strokeStyle="rgba(20,14,10,.8)";c.lineWidth=1.4*u;c.beginPath();c.moveTo(x,0);c.lineTo(x,y-14*u*s);c.stroke();
+  c.fillStyle=shade;c.beginPath();c.moveTo(x-30*u*s,y);c.quadraticCurveTo(x,y-26*u*s,x+30*u*s,y);c.closePath();c.fill();c.fillStyle="#ffe7b0";c.beginPath();c.ellipse(x,y,22*u*s,4*u*s,0,0,7);c.fill()}
+
+// ----- 다트: 선술집의 밤. 벽돌 벽, 과녁, 등불 셋이 천천히 숨 쉼, 창밖에 눈 -----
+SCENES.g3pub={
+  init(w,h){const u=this.u=uOf(h),R=stRand(180),nar=w<700;this.bx=w*(nar?.5:.66);this.by=h*.42;this.br=(nar?84:118)*u;
+    this.lamps=[w*.16,w*.5,w*.84].map((x,i)=>({x,y:h*.16+i%2*14*u,ph:i*2.1}));
+    this.sn=many(Math.round(40*area(w,h)),()=>({x:rr(0,1),y:rr(0,1),v:rr(.03,.07),s:rr(1,2.4)}));
+    this.wx=w*(nar?.08:.12);this.wy=h*.3;this.ww=(nar?90:150)*u;this.wh=(nar?120:170)*u;
+    this.L=stLayer(w,h,c=>{
+      c.fillStyle="#3a1f17";c.fillRect(0,0,w,h);
+      // bricks
+      const bw=46*u,bh=20*u;for(let y=0,r=0;y<h*.78;y+=bh,r++)for(let x=-(r%2)*bw/2;x<w;x+=bw){const k=R(.75,1.1);c.fillStyle=`rgb(${92*k|0},${46*k|0},${32*k|0})`;c.fillRect(x+1.2*u,y+1.2*u,bw-2.4*u,bh-2.4*u)}
+      // window with the night outside
+      c.fillStyle="#0e1630";c.fillRect(this.wx,this.wy,this.ww,this.wh);c.strokeStyle="#5a3520";c.lineWidth=7*u;c.strokeRect(this.wx,this.wy,this.ww,this.wh);c.lineWidth=3*u;c.beginPath();c.moveTo(this.wx+this.ww/2,this.wy);c.lineTo(this.wx+this.ww/2,this.wy+this.wh);c.moveTo(this.wx,this.wy+this.wh/2);c.lineTo(this.wx+this.ww,this.wy+this.wh/2);c.stroke();
+      // the board: cabinet, rings and wedges drawn plainly
+      const bx=this.bx,by=this.by,br=this.br;c.fillStyle="#2a160d";c.fillRect(bx-br*1.45,by-br*1.35,br*2.9,br*2.7);c.fillStyle="#140b07";c.beginPath();c.arc(bx,by,br*1.12,0,7);c.fill();
+      for(let i=0;i<20;i++){const a0=(i-.5)*Math.PI/10-Math.PI/2,a1=a0+Math.PI/10;for(const[r0,r1,ca,cb]of[[.1,.58,"#f1e3c2","#1b1410"],[.58,.64,"#2f7d4a","#b8322b"],[.64,.94,"#f1e3c2","#1b1410"],[.94,1,"#2f7d4a","#b8322b"]]){c.fillStyle=i%2?ca:cb;c.beginPath();c.arc(bx,by,br*r1,a0,a1);c.arc(bx,by,br*r0,a1,a0,true);c.fill()}}
+      c.fillStyle="#2f7d4a";c.beginPath();c.arc(bx,by,br*.1,0,7);c.fill();c.fillStyle="#b8322b";c.beginPath();c.arc(bx,by,br*.045,0,7);c.fill();
+      // three darts in the board
+      for(const[dx,dy,a]of[[.05,-.12,-.5],[-.3,.22,-.7],[.4,.05,-.35]]){const x=bx+dx*br,y=by+dy*br;c.strokeStyle="#c9ced6";c.lineWidth=2*u;c.beginPath();c.moveTo(x,y);c.lineTo(x+Math.cos(a)*30*u,y+Math.sin(a)*30*u);c.stroke();c.fillStyle="#d84a3a";c.beginPath();c.moveTo(x+Math.cos(a)*30*u,y+Math.sin(a)*30*u);c.lineTo(x+Math.cos(a-.5)*44*u,y+Math.sin(a-.5)*44*u);c.lineTo(x+Math.cos(a+.3)*46*u,y+Math.sin(a+.3)*46*u);c.fill()}
+      // bar counter at the bottom
+      let g=c.createLinearGradient(0,h*.78,0,h);g.addColorStop(0,"#6b3a1e");g.addColorStop(.08,"#4a2512");g.addColorStop(1,"#1e0e07");c.fillStyle=g;c.fillRect(0,h*.78,w,h*.22);c.fillStyle="rgba(255,210,150,.18)";c.fillRect(0,h*.78,w,2*u);
+      // glasses on the counter
+      for(let i=0;i<5;i++){const x=R(w*.05,w*.95),y=h*.78;c.fillStyle="rgba(255,200,90,.55)";c.fillRect(x-7*u,y-24*u,14*u,22*u);c.fillStyle="rgba(255,250,230,.7)";c.fillRect(x-7*u,y-27*u,14*u,4*u)}
+    });},
+  draw(c,t,dt,w,h){const u=this.u;c.drawImage(this.L,0,0,w,h);
+    // slow snow in the window
+    c.save();c.beginPath();c.rect(this.wx,this.wy,this.ww,this.wh);c.clip();c.fillStyle="rgba(235,240,255,.8)";
+    for(const s of this.sn){s.y+=s.v*dt;if(s.y>1)s.y-=1;const x=this.wx+((s.x+Math.sin(t*.4+s.y*6)*.03)%1)*this.ww,y=this.wy+s.y*this.wh;c.beginPath();c.arc(x,y,s.s*u,0,7);c.fill()}c.restore();
+    // lamps: a warm pool that breathes very slowly (no flicker)
+    for(const L of this.lamps){const b=.85+.15*Math.sin(t*.5+L.ph);g3wGlow(c,L.x,L.y+60*u,220*u,"255,190,110",.22*b);g3wLamp(c,L.x,L.y,u,1,"#7a3b1f")}
+    g3wGlow(c,this.bx,this.by,this.br*1.6,"255,200,140",.08);
+  }};
+
+// ----- 볼링: 달밤 볼링장. 레인 셋이 멀리 이어지고, 레인 불빛이 천천히 흘러감, 창밖 달 -----
+SCENES.g3alley={
+  init(w,h){const u=this.u=uOf(h),R=stRand(300);this.vx=w*.5;this.vy=h*.36;
+    this.L=stLayer(w,h,c=>{
+      let g=c.createLinearGradient(0,0,0,h);g.addColorStop(0,"#160f33");g.addColorStop(.36,"#3b2a6b");g.addColorStop(.37,"#20183f");g.addColorStop(1,"#0b0818");c.fillStyle=g;c.fillRect(0,0,w,h);
+      // moon and stars over the pin deck
+      for(let i=0;i<80;i++){c.fillStyle=`rgba(255,255,255,${R(.2,.7)})`;c.fillRect(R(0,w),R(0,h*.3),1.4*u,1.4*u)}
+      c.fillStyle="#ffe9b8";c.beginPath();c.arc(w*.8,h*.12,24*u,0,7);c.fill();
+      // hills on the masking panel
+      for(const[yy,col]of[[h*.3,"#3a2b66"],[h*.33,"#241c48"]]){c.fillStyle=col;c.beginPath();c.moveTo(0,h*.37);for(let x=0;x<=w;x+=8*u)c.lineTo(x,yy+Math.sin(x*.01/u+yy)*8*u);c.lineTo(w,h*.37);c.fill()}
+      // three lanes in perspective
+      const vx=this.vx,vy=this.vy;for(let k=-1;k<=1;k++){const tw=w*.07,bw=w*.34,x0=vx+k*tw*1.4,x1=vx+k*bw*1.25;
+        g=c.createLinearGradient(0,vy,0,h);g.addColorStop(0,"#8a6a44");g.addColorStop(1,"#d9a868");c.fillStyle=g;c.beginPath();c.moveTo(x0-tw/2,vy);c.lineTo(x0+tw/2,vy);c.lineTo(x1+bw/2,h);c.lineTo(x1-bw/2,h);c.fill();
+        c.strokeStyle="rgba(90,53,23,.35)";c.lineWidth=1;for(let i=1;i<14;i++){const f=i/14;c.beginPath();c.moveTo(x0-tw/2+tw*f,vy);c.lineTo(x1-bw/2+bw*f,h);c.stroke()}
+        // arrows
+        c.fillStyle="#5a3517";for(let i=-3;i<=3;i++){const f=.62,ax=(x0+(x1-x0)*f)+i*bw*(.1+.9*f)*.11,ay=vy+(h-vy)*f;c.beginPath();c.moveTo(ax,ay-10*u);c.lineTo(ax+3*u,ay);c.lineTo(ax-3*u,ay);c.fill()}
+        // pins far away
+        for(let r=0;r<4;r++)for(let i=0;i<=r;i++){const px=x0+(i-r/2)*tw*.18,py=vy-2*u-r*2.2*u;c.fillStyle="#f6f3ea";c.fillRect(px-1.6*u,py-7*u,3.2*u,7*u);c.fillStyle="#c8322b";c.fillRect(px-1.6*u,py-5.5*u,3.2*u,1*u)}
+        // gutters
+        c.fillStyle="#2a2c38";for(const s of[-1,1]){c.beginPath();c.moveTo(x0+s*tw/2,vy);c.lineTo(x0+s*tw*.62,vy);c.lineTo(x1+s*bw*.62,h);c.lineTo(x1+s*bw/2,h);c.fill()}}
+    });},
+  draw(c,t,dt,w,h){const u=this.u;c.drawImage(this.L,0,0,w,h);
+    // soft bands of light gliding down the lanes toward the pins, then a calm glow on the pins
+    c.save();c.globalCompositeOperation="lighter";for(let k=-1;k<=1;k++){const f=((t*.12+k*.33)%1+1)%1,y=h-(h-this.vy)*f,x=this.vx+k*(w*.34*1.25*(1-f)+w*.07*1.4*f),r=(80*(1-f)+16*f)*u;g3wGlow(c,x,y,r,"160,140,255",.14*(1-f*.6))}
+    g3wGlow(c,this.vx,this.vy,w*.3,"255,120,180",.06+.03*Math.sin(t*.4));c.restore();
+  }};
+
+// ----- 골프: 바람 언덕. 겹친 언덕, 깃발이 바람에 흔들리고 구름이 흘러감 -----
+SCENES.g3hill={
+  init(w,h){const u=this.u=uOf(h),R=stRand(918);this.cl=many(6,()=>({x:rr(0,w),y:rr(h*.06,h*.3),s:rr(.7,1.4),v:rr(6,14)}));this.fx=w*.68;this.fy=h*.56;
+    this.L=stLayer(w,h,c=>{
+      let g=c.createLinearGradient(0,0,0,h);g.addColorStop(0,"#3f97e0");g.addColorStop(.5,"#d8efff");g.addColorStop(.5,"#9bd36a");g.addColorStop(1,"#4e8a3c");c.fillStyle=g;c.fillRect(0,0,w,h);
+      const hill=(y,amp,col,ph)=>{c.fillStyle=col;c.beginPath();c.moveTo(0,h);for(let x=0;x<=w;x+=6*u)c.lineTo(x,y+Math.sin(x/w*3.2+ph)*amp*u+Math.sin(x/w*7+ph*2)*amp*.3*u);c.lineTo(w,h);c.fill()};
+      hill(h*.46,18,"#9cc7a0",0);hill(h*.52,22,"#7fbf5e",1.3);
+      // fairway band and the green with the flag
+      hill(h*.6,16,"#6aab46",2.4);c.fillStyle="#92d868";c.beginPath();c.ellipse(this.fx,this.fy+8*u,80*u,18*u,0,0,7);c.fill();c.fillStyle="#1d2a14";c.beginPath();c.ellipse(this.fx,this.fy+8*u,5*u,2*u,0,0,7);c.fill();
+      // sand bunker and pond
+      c.fillStyle="#ecdcaa";c.beginPath();c.ellipse(this.fx-130*u,this.fy+40*u,46*u,12*u,0,0,7);c.fill();c.fillStyle="#2f88bd";c.beginPath();c.ellipse(w*.22,h*.74,90*u,20*u,0,0,7);c.fill();
+      hill(h*.78,12,"#4e8a3c",4);
+      // a few round trees
+      for(let i=0;i<9;i++){const x=R(0,w),y=h*R(.48,.6),r=R(10,20)*u;c.fillStyle="#2f6b33";c.beginPath();c.arc(x,y-r,r,0,7);c.fill();c.fillStyle="#3c7d3a";c.beginPath();c.arc(x-r*.3,y-r*1.2,r*.6,0,7);c.fill()}
+    });},
+  draw(c,t,dt,w,h){const u=this.u;
+    // clouds sit behind the hills, so draw sky first: the base layer already has the sky; clouds go on top but only above the horizon
+    c.drawImage(this.L,0,0,w,h);c.save();c.beginPath();c.rect(0,0,w,h*.46);c.clip();
+    for(const k of this.cl){k.x+=k.v*dt;if(k.x>w+120*u)k.x=-120*u;for(let i=0;i<4;i++)g3wGlow(c,k.x+(i-1.5)*30*u*k.s,k.y+Math.sin(i*1.7)*6*u,40*u*k.s,"255,255,255",.55)}c.restore();
+    // flag on the pin, waving slowly
+    const x=this.fx,y=this.fy+8*u;c.strokeStyle="#f2f2f2";c.lineWidth=2*u;c.beginPath();c.moveTo(x,y);c.lineTo(x,y-70*u);c.stroke();
+    c.fillStyle="#e8604c";c.beginPath();c.moveTo(x,y-70*u);for(let i=0;i<=10;i++){const f=i/10;c.lineTo(x+f*34*u,y-70*u+Math.sin(t*2.2-f*4)*3*u*f)}for(let i=10;i>=0;i--){const f=i/10;c.lineTo(x+f*34*u,y-52*u+Math.sin(t*2.2-f*4)*3*u*f-f*4*u)}c.fill();
+  }};
+
+// ----- 포켓볼: 늦은 당구장. 초록 천 위 낮은 등 하나, 공 몇 개, 연기가 천천히 피어오름 -----
+SCENES.g3pool={
+  init(w,h){const u=this.u=uOf(h),R=stRand(808),nar=w<700;this.cx=w*.5;this.cy=h*.62;this.tw=(nar?.92:.7)*w;this.th=this.tw*.34;
+    this.sm=many(9,(i)=>({k:i/9,o:rr(-1,1),s:rr(.7,1.3)}));
+    this.L=stLayer(w,h,c=>{
+      c.fillStyle="#120c0a";c.fillRect(0,0,w,h);
+      // wood panel wall
+      for(let x=0;x<w;x+=60*u){c.fillStyle=`rgb(${38+R(0,10)|0},${24+R(0,6)|0},${18})`;c.fillRect(x+2*u,0,56*u,h*.5)}
+      const cx=this.cx,cy=this.cy,tw=this.tw,th=this.th;
+      // table: rail, cloth, pockets, a few balls
+      c.fillStyle="#3a2112";c.beginPath();c.ellipse(cx,cy,tw/2+26*u,th/2+20*u,0,0,7);c.fill();
+      c.fillStyle="#5a331c";c.fillRect(cx-tw/2-14*u,cy-th/2-14*u,tw+28*u,th+28*u);
+      let g=c.createRadialGradient(cx,cy,0,cx,cy,tw*.6);g.addColorStop(0,"#2a9a68");g.addColorStop(1,"#155a3c");c.fillStyle=g;c.fillRect(cx-tw/2,cy-th/2,tw,th);
+      c.fillStyle="#0a0806";for(const px of[-1,0,1])for(const py of[-1,1]){c.beginPath();c.arc(cx+px*tw/2,cy+py*th/2,9*u,0,7);c.fill()}
+      const BC=["#f4f1e6","#f0c02c","#2456b8","#d2312c","#5c3a92","#ee7b22","#1d1d20"];
+      for(let i=0;i<7;i++){const x=cx+R(-.4,.4)*tw,y=cy+R(-.35,.35)*th,r=7*u;c.fillStyle="rgba(0,0,0,.35)";c.beginPath();c.ellipse(x+2*u,y+3*u,r,r*.6,0,0,7);c.fill();c.fillStyle=BC[i];c.beginPath();c.arc(x,y,r,0,7);c.fill();c.fillStyle="rgba(255,255,255,.5)";c.beginPath();c.arc(x-2.5*u,y-2.5*u,2*u,0,7);c.fill()}
+      // cue lying across the rail
+      c.strokeStyle="#e3c796";c.lineWidth=4*u;c.lineCap="round";c.beginPath();c.moveTo(cx-tw*.45,cy+th/2+30*u);c.lineTo(cx+tw*.1,cy+th/2+6*u);c.stroke();c.strokeStyle="#6b3a1e";c.lineWidth=6*u;c.beginPath();c.moveTo(cx-tw*.45,cy+th/2+30*u);c.lineTo(cx-tw*.25,cy+th/2+21*u);c.stroke();
+    });},
+  draw(c,t,dt,w,h){const u=this.u;c.drawImage(this.L,0,0,w,h);
+    // the lamp light breathes very slowly
+    const b=.9+.1*Math.sin(t*.35);c.save();c.globalCompositeOperation="lighter";g3wGlow(c,this.cx,this.cy,this.tw*.55,"255,230,170",.12*b);c.restore();g3wLamp(c,this.cx,this.cy-this.th*.95,u,1.8,"#1f5a3c");
+    // smoke rising and curling
+    for(const s of this.sm){const k=(s.k+t*.025)%1,x=this.cx+this.tw*.3+(s.o*12+Math.sin(k*5+s.o)*30*k)*u,y=this.cy-k*h*.6,r=(10+k*60)*u*s.s;g3wGlow(c,x,y,r,"200,200,210",(1-k)*.12*Math.min(1,k*6))}
+  }};
+
+// ----- 루도: 거실의 오후. 창으로 드는 햇살, 탁자 위 말판, 찻잔 김이 천천히 오름 -----
+SCENES.g3room={
+  init(w,h){const u=this.u=uOf(h),R=stRand(44),nar=w<700;this.bx=w*.5;this.by=h*.66;this.bs=(nar?.46:.3)*w;
+    this.dust=many(Math.round(30*area(w,h)),()=>({x:rr(0,1),y:rr(0,1),v:rr(.01,.03),s:rr(.8,1.8),ph:rr(0,6)}));
+    this.L=stLayer(w,h,c=>{
+      c.fillStyle="#f0dcc0";c.fillRect(0,0,w,h*.55);
+      // wallpaper stripes and a window
+      for(let x=0;x<w;x+=34*u){c.fillStyle="rgba(200,150,110,.12)";c.fillRect(x,0,12*u,h*.55)}
+      const wx=w*.08,wy=h*.08,ww=w*.3,wh=h*.34;c.fillStyle="#bfe6ff";c.fillRect(wx,wy,ww,wh);c.fillStyle="#d8f0ff";c.fillRect(wx,wy+wh*.6,ww,wh*.4);c.fillStyle="#9bd36a";c.fillRect(wx,wy+wh*.78,ww,wh*.22);
+      c.strokeStyle="#fffaf0";c.lineWidth=8*u;c.strokeRect(wx,wy,ww,wh);c.lineWidth=4*u;c.beginPath();c.moveTo(wx+ww/2,wy);c.lineTo(wx+ww/2,wy+wh);c.stroke();
+      // floor
+      let g=c.createLinearGradient(0,h*.55,0,h);g.addColorStop(0,"#8a5a3a");g.addColorStop(1,"#5a3b28");c.fillStyle=g;c.fillRect(0,h*.55,w,h*.45);
+      for(let y=h*.55;y<h;y+=22*u){c.fillStyle="rgba(0,0,0,.12)";c.fillRect(0,y,w,1.2*u)}
+      // round rug and low table
+      c.fillStyle="#3f6a66";c.beginPath();c.ellipse(this.bx,this.by+20*u,this.bs*.95,this.bs*.32,0,0,7);c.fill();c.strokeStyle="#f0d9ae";c.lineWidth=4*u;c.beginPath();c.ellipse(this.bx,this.by+20*u,this.bs*.85,this.bs*.27,0,0,7);c.stroke();
+      // the board, seen at a slant: four colour corners and the cross
+      const s=this.bs*.62,bx=this.bx,by=this.by;c.save();c.translate(bx,by);c.scale(1,.42);c.rotate(.2);
+      c.fillStyle="#6b4226";c.fillRect(-s/2-8*u,-s/2-8*u,s+16*u,s+16*u);c.fillStyle="#fffaf0";c.fillRect(-s/2,-s/2,s,s);
+      const COL=["#e8604c","#f0b429","#2fa58e","#6a6fd8"];[[-1,1],[-1,-1],[1,-1],[1,1]].forEach((q,i)=>{c.fillStyle=COL[i];c.beginPath();c.arc(q[0]*s*.3,q[1]*s*.3,s*.16,0,7);c.fill()});
+      c.fillStyle="rgba(176,138,90,.5)";c.fillRect(-s*.09,-s/2,s*.18,s);c.fillRect(-s/2,-s*.09,s,s*.18);c.restore();
+      // a few tokens standing on it
+      [[-.2,-.05,0],[.15,.02,2],[.02,.1,3]].forEach(p=>{const x=bx+p[0]*s,y=by+p[1]*s,col=["#e8604c","#f0b429","#2fa58e","#6a6fd8"][p[2]];c.fillStyle="rgba(0,0,0,.25)";c.beginPath();c.ellipse(x,y+2*u,8*u,3*u,0,0,7);c.fill();c.fillStyle=col;c.beginPath();c.moveTo(x-7*u,y);c.lineTo(x-3*u,y-16*u);c.lineTo(x+3*u,y-16*u);c.lineTo(x+7*u,y);c.fill();c.beginPath();c.arc(x,y-19*u,5*u,0,7);c.fill()});
+      // tea cup
+      this.tx=bx+s*.75;this.ty=by-4*u;c.fillStyle="#f2ead9";c.beginPath();c.ellipse(this.tx,this.ty,16*u,6*u,0,0,7);c.fill();c.fillRect(this.tx-14*u,this.ty-18*u,28*u,18*u);c.fillStyle="#8a4b22";c.beginPath();c.ellipse(this.tx,this.ty-18*u,14*u,4*u,0,0,7);c.fill();
+    });},
+  draw(c,t,dt,w,h){const u=this.u;c.drawImage(this.L,0,0,w,h);
+    // sunbeam from the window and slow dust in it
+    c.save();c.globalCompositeOperation="lighter";c.fillStyle=`rgba(255,236,190,${.07+.02*Math.sin(t*.3)})`;c.beginPath();c.moveTo(w*.08,h*.08);c.lineTo(w*.38,h*.08);c.lineTo(w*.78,h*.95);c.lineTo(w*.38,h*.95);c.fill();
+    c.fillStyle="rgba(255,245,215,.6)";for(const d of this.dust){d.y-=d.v*dt;if(d.y<0)d.y+=1;const k=d.y,x=w*(.08+.3*d.x+.4*(1-k)),y=h*(.08+.87*(1-k))+Math.sin(t*.5+d.ph)*6*u;c.beginPath();c.arc(x,y,d.s*u,0,7);c.fill()}c.restore();
+    // steam over the tea
+    for(let i=0;i<3;i++){const k=((t*.18+i/3)%1);c.strokeStyle=`rgba(255,255,255,${(1-k)*.35})`;c.lineWidth=2*u;c.beginPath();for(let j=0;j<=8;j++){const f=j/8,y=this.ty-22*u-k*40*u-f*20*u,x=this.tx+(i-1)*6*u+Math.sin(f*5+t*1.2+i)*4*u;j?c.lineTo(x,y):c.moveTo(x,y)}c.stroke()}
+  }};
+
+// ----- 이름 등록 -----
+Object.assign(SITE_TH,{g3pub:{n:"선술집의 밤",scene:"g3pub",bgm:"autumn"},g3alley:{n:"달밤 볼링장",scene:"g3alley",bgm:"bossa"},g3hill:{n:"바람 언덕",scene:"g3hill",bgm:"spring"},g3pool:{n:"늦은 당구장",scene:"g3pool",bgm:"jazz"},g3room:{n:"거실의 오후",scene:"g3room",bgm:"sakura"}});
+for(const k of["g3bull","g3180","g3turkey","g3perfect","g3birdie","g3ace","g3cue","g3break","g3chase","g3king"])TITLE_ST.add(k);
+for(const k of["g3rings","g3lane","g3breeze","g3chalk","g3petal"])NICK_FX.add(k);
+/* ---------- /새 3D 게임 보상 ---------- */
+/* 라운지에 로그인하면 새 3D 게임 업적으로 받을 꾸미기를 한 번 챙겨요(g3_claim_items, 서버 함수가 없으면 조용히 넘어감) */
+const G3W={uid:null,busy:false};
+async function g3wClaim(){
+  if(!ACC.sb||!ACC.uid||G3W.busy)return;G3W.busy=true;
+  try{const r=await ACC.sb.rpc("g3_claim_items");const got=r&&!r.error&&Array.isArray(r.data)?r.data:[];
+    if(got.length){for(const g of got){if(typeof SHOP!=="undefined"&&SHOP.owned)SHOP.owned.add(g.id)}
+      toast(`🎯 새 게임 업적 보상을 받았어요: ${got.map(g=>g.name).join(", ")}`);try{if(!$("shop").hidden)loadShop()}catch(e){}}
+  }catch(e){}finally{G3W.busy=false}
+}
+setInterval(()=>{if(ACC.uid&&G3W.uid!==ACC.uid){G3W.uid=ACC.uid;setTimeout(g3wClaim,5000)}if(!ACC.uid)G3W.uid=null},1500);
+/*G3W-JS-END*/
 /*UIK-JS-BEGIN*/
 // 테마별 UI 한 벌의 제목 글꼴: 그 테마를 쓸 때만 받아 온다 (skins/uikit_gen.py 가 만든 블록)
 const UIK_FONT={"lavender": "Gowun+Dodum", "mint": "Jua", "coral": "Bagel+Fat+One", "midnight": "Orbit", "mocha": "Gowun+Batang", "spring": "Gaegu", "summer": "Jua", "autumn": "Song+Myung", "winter": "Hi+Melody", "halloween": "Kirang+Haerang", "ocean": "Do+Hyeon", "cave": "Gugi", "deep": "Sunflower:wght@500", "sakura": "Yeon+Sung", "resort": "Bagel+Fat+One", "steam": "Stylish", "starobs": "Orbit", "nova": "Gugi", "noir": "Black+And+White+Picture", "galleon": "Song+Myung", "pirate": "Black+And+White+Picture", "blackhole": "Orbit", "bigbang": "Gugi"};
@@ -7811,6 +7988,43 @@ setInterval(()=>{
 },1500);
 try{if(window.__yd)window.__yd.quest={load:qstLoad,render:qstRender,get data(){return QST.data},set data(v){QST.data=v;qstRender()}}}catch(e){}
 /*RW2-JS-END*/
+/*S3-JS-BEGIN*/
+/* ---- 3D 게임과 같은 첫 화면 구성(html.s3: 요트 로그라이크 ?rg=1, 주사위 원정대). 그림체는 그대로 둡니다. ---- */
+function s3on(){return document.documentElement.classList.contains("s3")}
+function s3rg(){return document.documentElement.classList.contains("s3rg")}
+(function(){
+  if(!s3on())return;
+  const home=$("home");
+  const back=document.createElement("a");back.className="s3back";back.href="/";back.textContent="← 게임 라운지";home.prepend(back);
+  if(s3rg()){
+    document.title="요트 로그라이크";
+    const h1=document.querySelector("header .brand h1");if(h1)h1.innerHTML="<small>Yacht Roguelike</small>요트 로그라이크";
+  }else{
+    const hero=document.querySelector("#home .hero > div"),h1=document.querySelector("header .brand h1");
+    if(hero&&h1){const t=document.createElement("h2");t.className="s3title";t.textContent=(h1.lastChild&&h1.lastChild.textContent||"").trim()||document.title;hero.prepend(t)}
+  }
+  /* 계정 줄에 '친구' 버튼(받은 요청 수 표시). 떠 있는 친구 버튼 대신이에요. */
+  const base=acctUI;
+  acctUI=function(){
+    base();
+    const acts=document.querySelector("#acctBox .acts");if(!acts||!ACC.uid)return;
+    let b=acts.querySelector('[data-a="fr"]');
+    if(!b){b=document.createElement("button");b.type="button";b.className="btn ghost small";b.dataset.a="fr";acts.insertBefore(b,acts.children[1]||null)}
+    const n=(typeof FR==="object"&&FR.inc)?FR.inc.length:0,h="친구"+(n?` <span class="s3dot">${n>9?"9+":n}</span>`:"");
+    if(b.innerHTML!==h)b.innerHTML=h;
+  };
+  $("acctBox").addEventListener("click",e=>{const b=e.target.closest('[data-a="fr"]');if(!b)return;try{FR.open?frClose():frOpen()}catch(x){}});
+  setInterval(()=>{try{acctUI()}catch(x){}},4000);
+  /* 채팅: 오른쪽 아래 버튼으로 라운지 채팅 카드를 열고 닫아요 */
+  const cb=document.createElement("button");cb.id="s3Chat";cb.type="button";cb.className="btn";cb.innerHTML='<span>채팅</span><b class="n" hidden></b>';
+  document.body.append(cb);let seen=0;
+  const cnt=()=>{try{return LC.msgs.length}catch(x){return 0}};
+  cb.onclick=()=>{const on=document.documentElement.classList.toggle("s3chat");seen=cnt();cb.querySelector(".n").hidden=true;cb.querySelector("span").textContent=on?"닫기":"채팅";
+    if(on)setTimeout(()=>{const m=$("lcMsgs");if(m)m.scrollTop=m.scrollHeight;const i=$("lcInput");if(i&&!i.disabled&&matchMedia("(pointer:fine)").matches)i.focus()},30)};
+  setTimeout(()=>{seen=cnt()},4000);
+  setInterval(()=>{if(document.documentElement.classList.contains("s3chat")){seen=cnt();return}const d=cnt()-seen,n=cb.querySelector(".n");if(d>0){n.hidden=false;n.textContent=d>99?"99+":d}},1500);
+})();
+/*S3-JS-END*/
 /*RG-JS-BEGIN*/
 /* ===== 요트 로그라이크: 규칙 (화면 없이 돌아가는 부분) =====
    A run ("항해") is a series of stages. A stage gives a few turns; each turn is a normal yacht turn
@@ -8953,6 +9167,9 @@ const RGM={style:"auto",key:"",tr:null,timer:0,next:0,step:0,out:null,bus:null,h
     pir2:{n:"럼주 통 춤",bpm:132,spb:8,div:2,style:"shanty",duty:.25,lv:.095,
       ch:["Em","G","D","Em","Em","G",["D","B"],"Em"],
       lead:["e5:2 b5:1 b5:1 a5:1 g5:1 a5:2","g5:2 b5:2 d6:2 b5:2","a5:1 f#5:1 d5:2 f#5:1 a5:1 d6:2","b5:2 g5:1 e5:1 e5:4","e6:2 d6:1 b5:1 g5:2 b5:2","d6:1 b5:1 g5:1 b5:1 d6:2 g6:2","f#6:2 d6:1 a5:1 b5:2 d#6:2","e6:3 b5:1 e5:4"]},
+    rgship:{n:"닻을 올려라",bpm:108,spb:8,div:2,style:"shanty",duty:.25,lv:.09,
+      ch:["D","G","A","D","Bm","G","A","D"],
+      lead:["f#5:2 a5:2 d6:3 -:1","b5:2 g5:1 b5:1 d6:4","c#6:2 e6:2 a5:3 -:1","d6:2 a5:1 f#5:1 d5:4","f#5:1 a5:1 b5:2 d6:2 b5:2","g5:2 b5:2 d6:2 g6:2","e6:2 c#6:2 a5:2 c#6:2","d6:6 -:2"]},
     harbor:{n:"항구 장터",bpm:100,spb:8,div:2,style:"harbor",duty:.5,lv:.08,
       ch:["F","Dm","Bb","C","F","Dm",["Gm","C"],"F"],
       lead:["a5:1 c6:1 f6:2 c6:1 a5:1 c6:2","f5:1 a5:1 d6:2 a5:2 f5:2","d5:1 f5:1 a#5:2 d6:2 a#5:2","c6:2 e6:1 g6:1 e6:2 c6:2","a5:1 c6:1 f6:2 a6:2 f6:2","d6:2 f6:1 d6:1 a5:2 d6:2","a#5:1 d6:1 g6:2 e6:1 g6:1 c6:2","f6:4 c6:2 f5:2"]},
@@ -8987,7 +9204,7 @@ function rgmWave(c,d){
 function rgmTone(c,out,t,m,dur,vol,o){
   o=o||{};dur=Math.max(.03,dur);
   const os=c.createOscillator(),g=c.createGain(),f=440*Math.pow(2,(m-69)/12);
-  if(o.duty)os.setPeriodicWave(rgmWave(c,o.duty));else os.type="triangle";
+  if(o.wave)os.type=o.wave;else if(o.duty)os.setPeriodicWave(rgmWave(c,o.duty));else os.type="triangle";   // wave "sine": the soft flute and pad of the quiet tunes
   os.frequency.setValueAtTime(f,t);if(o.slide)os.frequency.exponentialRampToValueAtTime(440*Math.pow(2,(m+o.slide-69)/12),t+dur);
   if(o.vib&&dur>.3){const l=c.createOscillator(),lg=c.createGain();l.frequency.value=6;lg.gain.setValueAtTime(0,t);lg.gain.setValueAtTime(f*.008,t+.18);l.connect(lg);lg.connect(os.frequency);l.start(t);l.stop(t+dur+.05)}
   g.gain.setValueAtTime(0,t);g.gain.linearRampToValueAtTime(vol,t+.004);
@@ -9016,12 +9233,13 @@ function rgmStep(c,out,tr,step,t){
   // the same tune four times over, dressed a little differently each time, so a 12 to 23 second loop does not wear thin:
   // 1 as written / 2 the lead doubled an octave below / 3 a thinner lead and lighter drums / 4 doubled below with a faint echo an octave above. The notes are the same.
   const pass=Math.floor(step/tr.len)%4,e=tr.at[step%tr.len];
-  if(e){rgmTone(c,out,t,e[0],e[1]*sd*.94,pass===2?tr.lv*.9:tr.lv,{duty:pass===2?(tr.duty===.5?.25:.5):tr.duty,vib:1});
-    if(pass===1||pass===3)rgmTone(c,out,t,e[0]-12,e[1]*sd*.94,tr.lv*.4,{duty:.5});
+  if(e){rgmTone(c,out,t,e[0],e[1]*sd*.94,pass===2?tr.lv*.9:tr.lv,{duty:pass===2?(tr.duty===.5?.25:.5):tr.duty,vib:1,wave:tr.wave});
+    if(pass===1||pass===3)rgmTone(c,out,t,e[0]-12,e[1]*sd*.94,tr.lv*.4,{duty:.5,wave:tr.wave});
     if(pass===3&&e[0]<=81)rgmTone(c,out,t+sd*.5,e[0]+12,Math.min(e[1]*sd*.5,.18),tr.lv*.2,{duty:.125,dec:1})}
   const root=36+ch.r+(ch.r<4?12:0),T=k=>60+ch.r+ch.t[k%ch.t.length]+12*Math.floor(k/ch.t.length)-(ch.r>6?12:0);
   const bass=(m,len,v)=>rgmTone(c,out,t,m,len*sd,v||.17,{}),arp=(k,v,d)=>rgmTone(c,out,t,T(k),sd*.9,v,{duty:d||.5,dec:1});
   const stab=(len,v)=>{for(let k=0;k<3;k++)rgmTone(c,out,t,T(k),len*sd,v,{duty:.5,dec:1})},hit=(k,v)=>rgmHit(c,out,t,k,pass===2?v*.55:v);
+  const harp=(k,v,len)=>rgmTone(c,out,t,T(k),(len||2.5)*sd,v,{dec:1}),pad=(len,v)=>{for(let k=0;k<3;k++)rgmTone(c,out,t,T(k)-12,len*sd,v,{wave:"sine"})};
   switch(tr.style){
     case"arp":if(p===0)bass(root,3.6);if(p===4)bass(root+7,3.2,.12);arp([0,1,2,3,2,1,2,1][p],.034);break;
     case"lull":if(p===0)bass(root,5.4);arp([0,2,3,4,3,2][p],.036);if(p===0)hit("t",.012);break;
@@ -9032,6 +9250,13 @@ function rgmStep(c,out,tr,step,t){
     case"shanty":if(p===0)bass(root,3.2);if(p===4)bass(root+7,3,.14);if(p===2||p===6){stab(.9,.03);hit("s",.085)}
       if(p===0||p===4)hit("k",.25);if(p%2)hit("h",.022);break;
     case"harbor":if(p%2===0)bass(root+[0,ch.t[1],7,ch.t[1]][p/2],1.7,.14);if(p===3||p===7)stab(.8,.026);if(p===0)hit("k",.14);if(p%2)hit("h",.02);break;
+    // 2026-12-08: march (원정대 집결), camp (모닥불, 6/8), rest (쉼터, 느린 찬가), boss (보스전)
+    case"march":if(p%2===0)bass(root+(p%4===2?7:0),1.8,p%4===2?.13:.17);if(p===1||p===5)stab(.7,.024);
+      if(p===0||p===4)hit("k",.2);if(p===2||p===6)hit("s",.08);if(p===7&&(step/spb|0)%4===3)hit("s",.05);if(p%2)hit("h",.014);break;
+    case"camp":if(p===0){bass(root,5.6,.12);pad(5.8,.016)}harp([0,1,2,3,2,1][p],.03);if(p===0)hit("t",.01);if(p===3)hit("t",.006);break;
+    case"rest":if(p===0){bass(root,7.6,.1);pad(7.8,.018)}if(p%2===0)harp([0,1,2,3][p/2],.024,3.5);break;
+    case"boss":if(p%2===0)bass(root+(p%8===6?12:0),1.7,.15);arp(3+[0,1,2,1][p%4],.02,.125);if(p===0)stab(1.6,.03);
+      if(p%4===0)hit("k",.27);if(p===4||p===12)hit("s",.11);if(p%2)hit("h",.02);break;
     case"storm":bass(root+(p%4===3?12:0),.8,.12);if(p%2===0)arp(3+[0,2,1,2][(p/2)%4],.026,.125);
       if(p===0||p===6||p===8)hit("k",.27);if(p===4||p===12)hit("s",.11);hit("h",p%2?.016:.03);break;
   }
@@ -9042,7 +9267,7 @@ function rgmWant(){
   const R=RG.run;if(!RG.on||!R||RGM.style==="off"||Date.now()<RGM.hush)return"";
   const ph=R.phase;if(ph==="over")return"";if(ph==="shop"||ph==="clear")return"harbor";
   const L=RGM.sets[RGM.style]||RGM.sets.auto;let h=0;for(let i=0;i<R.id.length;i++)h=(h*31+R.id.charCodeAt(i))>>>0;
-  if(ph==="ship")return L[h%L.length];
+  if(ph==="ship")return RGM.style==="auto"?"rgship":L[h%L.length];   // 배 고르기: 출항 준비 곡 (고른 분위기가 있으면 그 곡)
   if(R.st&&R.st.storm)return R.st.storm==="fog"?"mist":R.st.storm==="calm"?"still":"storm";   // the quiet storms get quiet tunes
   return L[(h+R.stage)%L.length];
 }
@@ -9603,6 +9828,8 @@ bgmRefresh=function(){
   if(RGM.timer)rgmStop();rgBaseBgm();
 };
 rgHomeUI();
+/* 홈 카드의 "요트 로그라이크 · 혼자"(?rg=1)로 오면 3D 게임처럼 이 모드의 첫 화면(html.s3rg, s3-src)이 열려요.
+   주소의 rg 는 남겨 둬서 새로고침해도 같은 화면이에요. 항해는 첫 화면의 버튼으로 시작해요. */
 /* ---------- 전투 무대: 카메라와 공격 연출 (보이는 것만. 점수·턴·보상 계산은 건드리지 않는다) ----------
    처음에는 배와 괴물이 한 화면에 마주 서 있다. 점수를 내면 카메라가 내 배로 다가가 포를 쏘고, 포탄을 따라 괴물까지 옮겨 가 맞는 것을 보여 준 뒤 물러난다.
    턴을 하나 쓰면 괴물이 받아친다(턴이 하나 줄었다는 것을 그림으로 보여 주는 것뿐이다). 크게 맞히거나 넓게 치는 공격(복어 가시, 크라켄)은 전체 화면으로 보여 준다. */
@@ -10409,7 +10636,7 @@ function opsFollowArrive(h){
   }catch(e){}
 }
 // my room code in presence follows the room I am in (joined, left, made public/private)
-let opsRcWas="";setInterval(()=>{const rc=opsRoomCode();if(rc!==opsRcWas){opsRcWas=rc;try{lcTrack()}catch(e){}}},1000);
+let opsRcWas="";setInterval(()=>{const rc=opsRoomCode()+(opsRoomCode()&&G?":"+G.phase:"");if(rc!==opsRcWas){opsRcWas=rc;try{lcTrack()}catch(e){}}},1000);
 try{if(window.__yd)window.__yd.ops={get FR(){return FR},frRender:()=>frRender(),frOpen:()=>frOpen(),get BLK(){return BLK},get chat(){return chat},enter:(c)=>enterTable(c,false),myLook:()=>lookOfUid(ACC.uid)}}catch(e){}
 
 /* ----- shop: try an item on for one game. Only my own screen changes: other players' pages read what I really wear
@@ -10737,7 +10964,7 @@ $("netErr").hidden=netReady();
 renderRooms();dirStart();
 // New-version notice: every few minutes, compare our version with the one now on the site.
 // (Reloading mid-game is safe: the page rejoins the table and keeps the scores.)
-const APP_VER="2026-12-08c";
+const APP_VER="2026-12-08d";
 // version.txt (a few bytes, written on every deploy) instead of downloading the whole page
 function checkVersion(){
   if(!/^https?:$/.test(location.protocol)||document.hidden)return;
