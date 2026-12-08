@@ -1536,6 +1536,38 @@ html.pvlock #pvGate{display:grid;position:fixed;inset:0;z-index:34;place-items:c
 @media (prefers-reduced-motion:reduce){.ttl[class*=" ts-rg"]::after,.ttl.ts-lvbh,.ttl.ts-lvbh::after,.ttl.ts-lvbb,.ttl.ts-lvbb::after,.nk-tempest,.nk-tempest::before,.nk-tempest::after,.nk-bigbang,.nk-bigbang::after,.nk-bigbang::before,.card.back.pat-stormchart .bp::after,.card.back.pat-stormchart .bp::before,.card.back.pat-blackhole .bp::after,.card.cf-abyss::after,.card.cf-abyss::before,.card.cf-bigbang::after,.card.back.pat-constel .bp::before,.card.cf-starnight::before,.lvb.l7,.lvb.l8{animation:none}.ttl[class*=" ts-rg"]::after,.nk-tempest::after,.card.back.pat-stormchart .bp::before,.card.cf-abyss::before,.card.back.pat-constel .bp::before,.card.cf-starnight::before{opacity:0}}
 /* ---------- /달성 보상 ---------- */
 /*RW-CSS-END*/
+/*G3W-CSS-BEGIN*/
+/* ---------- 새 3D 게임 보상: 칭호·닉네임 효과·테마 색 (g3w-src/g3w.css) ----------
+   번쩍임·깜빡임 없음. 움직임은 8초 이상 걸리는 느린 흐름뿐이고, 움직임 줄이기 설정이면 멈춘다. */
+@keyframes g3wDrift{to{background-position:200% 0}}
+@keyframes g3wSpin{to{transform:rotate(360deg)}}
+@keyframes g3wSway{0%,100%{background-position:0 0}50%{background-position:30px 0}}
+/* ----- 칭호 ----- */
+.ttl.ts-g3bull{color:#fff4dc;background:radial-gradient(circle at 12px 50%,#b8322b 0 3px,#f1e3c2 3px 6px,#2f7d4a 6px 7.5px,transparent 8px),linear-gradient(180deg,#5a3520,#2c1810);border:1px solid #c9a24a;padding-left:22px}
+.ttl.ts-g3180{color:#fff3c4;background:linear-gradient(100deg,#2c1810,#7a3b1f 40%,#c9962c 50%,#7a3b1f 60%,#2c1810) 0 0/200% 100%;border:1px solid #ffd668;text-shadow:0 1px 2px #1a0c06;animation:g3wDrift 9s linear infinite}
+.ttl.ts-g3turkey{color:#f4ecff;background:linear-gradient(180deg,#3b2a6b,#20183f);border:1px solid #8f7bff}
+.ttl.ts-g3perfect{color:#fff;background:linear-gradient(100deg,#20183f,#5a3fd6 35%,#ff7fc0 50%,#5a3fd6 65%,#20183f) 0 0/200% 100%;border:1px solid #c58bff;text-shadow:0 1px 2px #120f33;animation:g3wDrift 10s linear infinite}
+.ttl.ts-g3birdie{color:#f2fff0;background:linear-gradient(180deg,#74b84e,#3f7d2c);border:1px solid #d8efff}
+.ttl.ts-g3ace{color:#fffbe8;background:linear-gradient(100deg,#2f6b33,#4e8a3c 35%,#e0ab35 50%,#4e8a3c 65%,#2f6b33) 0 0/200% 100%;border:1px solid #ffe9a0;text-shadow:0 1px 2px #1a3a14;animation:g3wDrift 10s linear infinite}
+.ttl.ts-g3cue{color:#e8fff4;background:linear-gradient(180deg,#1f7a52,#0f4a30);border:1px solid #e3c796}
+.ttl.ts-g3break{color:#eef4ff;background:linear-gradient(180deg,#2a62a8,#163a6a);border:1px solid #cfe2f2}
+.ttl.ts-g3chase{color:#fff;background:linear-gradient(90deg,#e8604c 0 25%,#f0b429 25% 50%,#2fa58e 50% 75%,#6a6fd8 75%);border:1px solid #fffaf0;text-shadow:0 1px 2px rgba(0,0,0,.55)}
+.ttl.ts-g3king{color:#fff6da;background:linear-gradient(100deg,#6b1f2b,#a93a2a 30%,#e6c878 50%,#44489f 70%,#6b1f2b) 0 0/200% 100%;border:1px solid #ffd766;text-shadow:0 1px 2px #2a0a10;animation:g3wDrift 11s linear infinite}
+/* ----- 닉네임 효과 (.nk-<fx>) ----- */
+.nk-g3rings{font-weight:800;color:#fff4dc;padding:0 .4em;border-radius:.4em;background:repeating-radial-gradient(circle at 50% 50%,#2c1810 0 6px,#3f2416 6px 12px);text-shadow:0 0 6px rgba(255,190,110,.55),0 1px 1px #000}
+.nk-g3lane{font-weight:800;color:transparent;background:linear-gradient(90deg,#c58bff,#8fb8ff,#ff7fc0,#c58bff) 0 0/200% 100%;-webkit-background-clip:text;background-clip:text;animation:g3wDrift 12s linear infinite}
+.nk-g3breeze{font-weight:800;color:transparent;background:linear-gradient(90deg,#4e8a3c,#9bd36a,#d8efff,#9bd36a,#4e8a3c) 0 0/200% 100%;-webkit-background-clip:text;background-clip:text;animation:g3wDrift 14s linear infinite}
+.nk-g3chalk{font-weight:800;color:#dff3ff;text-shadow:0 0 4px rgba(79,176,255,.6),0 0 1px #1a4f8a;letter-spacing:.02em}
+.nk-g3petal{font-weight:800;color:transparent;background:linear-gradient(90deg,#e8604c 0 25%,#f0b429 25% 50%,#2fa58e 50% 75%,#6a6fd8 75% 100%);-webkit-background-clip:text;background-clip:text}
+@media (prefers-reduced-motion:reduce){.ttl.ts-g3180,.ttl.ts-g3perfect,.ttl.ts-g3ace,.ttl.ts-g3king,.nk-g3lane,.nk-g3breeze{animation:none}}
+/* ----- 테마 색 (장면은 g3w.js) ----- */
+html[data-site="g3pub"]{--accent:#c9962c;--accent2:#7a3b1f;--accent-ink:#fff4dc;--brass:#e3b54a;--brass2:#fff0c8}
+html[data-site="g3alley"]{--accent:#8f7bff;--accent2:#3b2a6b;--accent-ink:#ffffff;--brass:#ff7fc0;--brass2:#ffe3ef}
+html[data-site="g3hill"]{--accent:#4e8a3c;--accent2:#2f6b33;--accent-ink:#ffffff;--brass:#e0ab35;--brass2:#fff0b5}
+html[data-site="g3pool"]{--accent:#1f7a52;--accent2:#0f4a30;--accent-ink:#ffffff;--brass:#e3c796;--brass2:#fff6d0}
+html[data-site="g3room"]{--accent:#e8604c;--accent2:#a93a2a;--accent-ink:#ffffff;--brass:#f0b429;--brass2:#fff6da}
+/* ---------- /새 3D 게임 보상 ---------- */
+/*G3W-CSS-END*/
 /*UIK-CSS-BEGIN*/
 /* 테마별 UI 한 벌: skins/uikit_gen.py 가 만든 블록 (직접 고치지 말 것) */
 html[data-site]:not([data-site=""]) body:not(.rgpx) .btn:not(.ghost){border-radius:var(--uk-r);border:var(--uk-bb,0);background:var(--uk-bg,linear-gradient(180deg,var(--accent),var(--accent2)));color:var(--uk-ink,var(--accent-ink));box-shadow:var(--uk-bs);text-shadow:var(--uk-bt,none)}
@@ -1708,6 +1740,51 @@ html[data-site="volcano"]{--accent:#ff6a2b;--accent2:#c23a12;--accent-ink:#fffff
 .nk-sakura{filter:drop-shadow(0 1px 0 rgba(150,30,80,.4))}
 .nk-ocean{filter:drop-shadow(0 1px 0 rgba(5,40,80,.45))}
 /*NK2-END*/
+/*S3-CSS-BEGIN*/
+/* ---- 3D 게임과 같은 첫 화면 구성(html.s3). 색·글꼴·도트 그림은 이 페이지 것을 그대로 씁니다. ----
+   위에서부터: ← 게임 라운지 / 계정 줄(마이페이지·친구·상점·순위) / 게임 소개와 시작 버튼 / 방 목록. 채팅은 오른쪽 아래 버튼으로 엽니다. */
+html.s3 #home{max-width:600px;gap:12px}
+html.s3 .s3back{align-self:flex-start;display:inline-flex;align-items:center;gap:6px;padding:8px 16px;border-radius:999px;border:1.5px solid var(--brass2);
+  background:color-mix(in srgb,var(--brass2) 14%,var(--panel));color:var(--ink);font-weight:800;font-size:15px;text-decoration:none;line-height:1.2}
+html.s3 .s3back:hover,html.s3 .s3back:focus-visible{background:color-mix(in srgb,var(--brass2) 26%,var(--panel));outline:none}
+html.s3 .hero{padding:0}
+html.s3 .hero .eyebrow,html.s3 .hero .homeback{display:none}
+html.s3rg .hero .lead{display:none}
+/* 한 줄로 쌓기: 계정 → (로그라이크 카드) → 원정대의 방 만들기·입장 → 방 목록 */
+html.s3 .home-grid{display:flex!important;flex-direction:column;align-items:stretch!important;gap:12px}
+html.s3 .home-grid>.home-col>*{grid-area:auto!important}
+html.s3 .me-card{order:1}html.s3 .a-rogue{order:2}html.s3 .a-join{order:3}html.s3 .a-create{order:4}html.s3 .rooms{order:5}
+html.s3 .rooms .rlist{max-height:360px;min-height:0}
+html.s3rg .a-ai,html.s3rg .a-create,html.s3rg .a-join,html.s3rg #homeMore,html.s3rg [aria-controls="homeMore"]{display:none!important}
+html.s3rg .me-card>label[for="nick"],html.s3rg .me-card>#nick,html.s3rg #quickBtn,html.s3rg .quicknote,html.s3rg #tutAsk{display:none!important}
+/* 머리줄의 게임 이름은 좁은 화면에서 잘려서, 첫 화면 제목으로 옮겨요 */
+@media (max-width:640px){html.s3 header .brand h1{display:none}}
+html.s3 .s3title{margin:2px 0 0;font-size:26px;line-height:1.25}
+/* 계정 줄: 3D 게임처럼 버튼 넷을 한 줄에 */
+html.s3 .me-card .acct .acts{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:6px;width:100%}
+html.s3 .me-card .acct .acts:has(> :nth-child(2):last-child){grid-template-columns:repeat(2,minmax(0,1fr))}
+html.s3 .me-card .acct .acts .btn{padding-inline:4px;white-space:nowrap;position:relative}
+html.s3 .s3dot{display:inline-block;min-width:16px;height:16px;line-height:16px;border-radius:999px;background:var(--accent);color:var(--accent-ink);font-size:10.5px;font-weight:800;margin-left:3px;padding:0 4px;vertical-align:1px}
+html.s3 .a-rogue .rg-homebtns .btn:first-child{flex:1 1 100%;min-height:52px;font-size:17px}
+html.s3 .a-rogue .rg-homebtns .btn:not(:first-child){flex:1 1 0}
+/* 채팅: 첫 화면에서는 오른쪽 아래 '채팅' 버튼으로 열고 닫아요 */
+html.s3 #frBtn{display:none!important}
+#s3Chat{display:none}
+html.s3 #s3Chat{display:flex;align-items:center;gap:6px;position:fixed;right:14px;bottom:calc(14px + env(safe-area-inset-bottom));z-index:60;border-radius:999px;padding:9px 16px;box-shadow:0 6px 18px rgba(0,0,0,.28)}
+html.s3 body:has(#home[hidden]) #s3Chat{display:none}
+html.s3 #s3Chat .n{min-width:18px;height:18px;line-height:18px;border-radius:999px;background:var(--accent);color:var(--accent-ink);font-size:11px;padding:0 5px}
+html.s3 #home .lchat{display:none;position:fixed;right:14px;bottom:calc(64px + env(safe-area-inset-bottom));z-index:61;width:min(400px,calc(100vw - 28px));max-height:calc(100dvh - 100px);overflow:auto;box-shadow:0 14px 40px rgba(0,0,0,.35)}
+html.s3.s3chat #home .lchat{display:flex}
+html.s3 #home .lchat .lcmsgs{height:min(260px,40dvh)}
+html.s3 #app{padding-bottom:80px}
+@media (max-width:640px){html.s3 #app>header .brand{display:none}html.s3 #app>header .soundbar{margin-left:auto}}
+html.s3rg .me-card .acct{margin-top:0;padding-top:0;border-top:0}
+
+/* 요트 로그라이크 첫 화면: 방 목록 대신 '지금 항해 중인 사람'(구경하기)만 보여요. 아무도 없으면 카드째 숨겨요. */
+html.s3rg .rooms>*:not(#rgwList){display:none!important}
+html.s3rg .rooms::before{content:"지금 항해 중인 사람 · 눌러서 구경해요";font-weight:800;font-size:15px}
+html.s3rg .rooms:not(:has(#rgwList:not([hidden]))){display:none!important}
+/*S3-CSS-END*/
 /*RG-CSS-BEGIN*/
 /* 요트 로그라이크 (혼자 하는 항해 모드) */
 .a-rogue{grid-area:rogue;background:linear-gradient(160deg,color-mix(in srgb,#2f7fb8 10%,var(--panel)),var(--panel) 70%)}
