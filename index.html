@@ -7,7 +7,9 @@
 <meta name="robots" content="noai, noimageai">
 <!--S3-HEAD-BEGIN-->
 <script>/* 3D 게임과 같은 첫 화면 구성(html.s3): 요트 로그라이크(?rg=1)와 주사위 원정대(/raid/)에서만 켭니다. 그림체는 그대로 둡니다. */
-try{var s3q=/[?&]rg=/.test(location.search),s3r=/(^|\/)raid(\/|\.html|$)/i.test(location.pathname);if(s3q||s3r)document.documentElement.classList.add("s3",s3q?"s3rg":"s3rd")}catch(e){}</script>
+try{var s3q=/[?&]rg=/.test(location.search),s3r=/(^|\/)raid(\/|\.html|$)/i.test(location.pathname);if(s3q||s3r)document.documentElement.classList.add("s3",s3q?"s3rg":"s3rd");
+/* 예전 2D 라운지 첫 화면은 더 쓰지 않아요(2026-12-14): 요트 로그라이크(?rg=1)가 아니면 새 화면으로 보내요. 결산(?wrap=)은 새 첫 화면, 나머지는 3D 요트 다이스. */
+if(!s3q&&!s3r){var w=/[?&]wrap=(\d{4})/.exec(location.search);location.replace(w?"/?wrap="+w[1]:"/yacht/")}}catch(e){}</script>
 <!--S3-HEAD-END-->
 <script>try{var t=localStorage.getItem("yd-theme");if(t==="light"||t==="dark")document.documentElement.setAttribute("data-theme",t)}catch(e){}</script>
 <script>/* Preview build flag. Empty on the real site. The preview deploy (tools-claude/preview.py) writes a build stamp here, and
