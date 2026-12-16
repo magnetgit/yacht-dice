@@ -7220,7 +7220,7 @@ function bgmRefresh(){
 function bgmToggle(){BG.on=!BG.on;store.set("yd-bgm",BG.on?"on":"off");if(BG.on)unlock();bgmRefresh();toast(BG.on?`♪ ${BG_TR[bgWant()].n}`:"배경 음악을 껐어요.")}
 function bgmPick(k){BG.pick=k&&BG_TR[k]?k:"auto";store.set("yd-bgmpick",BG.pick);bgmRefresh()}
 // the music has its own volume (each person's own; the sound slider is for effects and voices)
-function bgmVol(v){BG.vol=Math.min(1,Math.max(0,v));store.set("yd-bgmvol",String(Math.round(BG.vol*100)));if(BG.bus&&S.ctx)try{BG.bus.gain.setTargetAtTime(BG.vol,S.ctx.currentTime,.03)}catch(e){}}
+function bgmVol(v){BG.vol=Math.min(1,Math.max(0,v));store.set("yd-bgmvol",String(Math.round(BG.vol*100)));if(BG.bus&&S.ctx)try{BG.bus.gain.setTargetAtTime(BG.vol,S.ctx.currentTime,.03)}catch(e){}try{if(RGM.bus)RGM.bus.gain.value=.85*BG.vol}catch(e){}}
 // the tracks I may choose from: the free one and those I bought
 async function bgmLoadOwned(){
   if(typeof ACC==="undefined"||!ACC.sb||!ACC.uid){BG.owned=new Set();BG.ownedFor="";return}
@@ -11022,7 +11022,7 @@ $("netErr").hidden=netReady();
 renderRooms();dirStart();
 // New-version notice: every few minutes, compare our version with the one now on the site.
 // (Reloading mid-game is safe: the page rejoins the table and keeps the scores.)
-const APP_VER="2026-12-16b";
+const APP_VER="2026-12-16c";
 // version.txt (a few bytes, written on every deploy) instead of downloading the whole page
 function checkVersion(){
   if(!/^https?:$/.test(location.protocol)||document.hidden)return;
