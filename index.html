@@ -11,6 +11,7 @@ try{var s3q=/[?&]rg=/.test(location.search),s3r=/(^|\/)raid(\/|\.html|$)/i.test(
 /* 예전 2D 라운지 첫 화면은 더 쓰지 않아요(2026-12-14): 요트 로그라이크(?rg=1)가 아니면 새 화면으로 보내요. 결산(?wrap=)은 새 첫 화면, 나머지는 3D 요트 다이스. */
 if(!s3q&&!s3r){var w=/[?&]wrap=(\d{4})/.exec(location.search);location.replace(w?"/?wrap="+w[1]:"/yacht/")}}catch(e){}</script>
 <!--S3-HEAD-END-->
+<script type="importmap">{"imports":{"three":"https://cdn.jsdelivr.net/npm/three@0.160.0/build/three.module.min.js"}}</script>
 <script>try{var t=localStorage.getItem("yd-theme");if(t==="light"||t==="dark")document.documentElement.setAttribute("data-theme",t)}catch(e){}</script>
 <script>/* Preview build flag. Empty on the real site. The preview deploy (tools-claude/preview.py) writes a build stamp here, and
    that is the ONLY difference between the preview file and the real one. When set: the page opens only for a logged-in admin
@@ -524,7 +525,7 @@ var PREVIEW="";if(PREVIEW){document.documentElement.className+=" pv pvlock";var 
 </div>
 
 <script src="https://unpkg.com/peerjs@1.5.4/dist/peerjs.min.js"></script>
-<script src="app.d78a6a79a2.js?v=1216-vol" onerror="__loadFail()"></script>
+<script src="app.d78a6a79a2.js?v=1219-p3d" onerror="__loadFail()"></script>
 <script src="sndvol.js?v=1216-vol"></script>
 <script src="../raid/qall.js?v=1218-qall-live"></script>
 </body>

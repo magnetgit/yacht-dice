@@ -6997,15 +6997,35 @@ setInterval(()=>{if(ACC.uid&&G3W.uid!==ACC.uid){G3W.uid=ACC.uid;setTimeout(g3wCl
 const UIK_FONT={"lavender": "Gowun+Dodum", "mint": "Jua", "coral": "Bagel+Fat+One", "midnight": "Orbit", "mocha": "Gowun+Batang", "spring": "Gaegu", "summer": "Jua", "autumn": "Song+Myung", "winter": "Hi+Melody", "halloween": "Kirang+Haerang", "ocean": "Do+Hyeon", "cave": "Gugi", "deep": "Sunflower:wght@500", "sakura": "Yeon+Sung", "resort": "Bagel+Fat+One", "steam": "Stylish", "starobs": "Orbit", "nova": "Gugi", "noir": "Black+And+White+Picture", "galleon": "Song+Myung", "pirate": "Black+And+White+Picture", "blackhole": "Orbit", "bigbang": "Gugi"};
 function uikFont(k){const f=UIK_FONT[k];if(!f||document.getElementById("uikf-"+k))return;try{const l=document.createElement("link");l.id="uikf-"+k;l.rel="stylesheet";l.href="https://fonts.googleapis.com/css2?family="+f+"&display=swap";document.head.appendChild(l)}catch(e){}}
 /*UIK-JS-END*/
+/* 3D 풍경 (2026-12-19): 게임 라운지의 /g3kit/pano3d.js 에 그 테마의 3D 장면이 있으면 2D 그림 대신 3D 로 그린다(라운지 첫 화면·3D 요트와 같은 그림).
+   불러오지 못하거나(오래된 기기·WebGL 없음) 장면이 없는 테마는 2D 그림 그대로. 항해 화면(자기 배경이 다 덮음) 동안은 3D 를 꺼서 쉬게 한다.
+   '배경 움직임' 끄기·절전이면 한 장만 그리고 멈춘다. */
+const PANO={url:"/g3kit/pano3d.js?v=1218-p3d-live",p:null,on:"",bad:false};
+function stPanoLoad(){return PANO.p||(PANO.p=import(PANO.url).then(()=>window.G3PANO||null,()=>null))}
+function st2dOff(){ST.scene=null;if(ST.raf){cancelAnimationFrame(ST.raf);ST.raf=0}if(ST.cv){ST.cv.remove();ST.cv=null}}
+function st2dOn(th){
+  if(!ST.cv){ST.cv=document.createElement("canvas");ST.cv.id="siteBg";ST.cv.setAttribute("aria-hidden","true");document.body.prepend(ST.cv);ST.ctx=ST.cv.getContext("2d")}
+  ST.scene=Object.create(SCENES[th.scene]);ST.t=0;stSize();ST.scene.draw(ST.ctx,0,.016,ST.w,ST.h);stKick();
+}
+function stPanoSync(){
+  const P=window.G3PANO;if(!P)return;
+  const th=SITE_TH[ST.key],k=!PANO.bad&&th&&th.scene&&P.has(ST.key)?ST.key:"";
+  let run=false;try{run=!!RG.on}catch(e){}
+  if(!k){if(PANO.on){P.apply("");PANO.on=""}return}
+  if(run){if(PANO.on){P.apply("");PANO.on=""}st2dOff();return}
+  if(PANO.on!==k){st2dOff();if(P.apply(k))PANO.on=k;else{PANO.on="";PANO.bad=true;st2dOn(th);return}}
+  try{if(opsBgStill()){const s=P._st;if(s&&s.raf){cancelAnimationFrame(s.raf);s.raf=0}}}catch(e){}
+}
 function applySiteTheme(key){
   const th=SITE_TH[key]||null;ST.key=th?key:"";
   const root=document.documentElement;root.dataset.site=ST.key;
   for(const v of ["bg","bg2","accent","accent2","brass","brass2","felt","felt2"])root.style.removeProperty("--"+v);
   if(th&&th.col){const dark=root.dataset.theme==="dark"||(root.dataset.theme!=="light"&&matchMedia("(prefers-color-scheme: dark)").matches);const c=th.col[dark?"d":"l"];for(const k in c)root.style.setProperty("--"+k,c[k])}
   if(th&&th.scene){
-    if(!ST.cv){ST.cv=document.createElement("canvas");ST.cv.id="siteBg";ST.cv.setAttribute("aria-hidden","true");document.body.prepend(ST.cv);ST.ctx=ST.cv.getContext("2d")}
-    ST.scene=Object.create(SCENES[th.scene]);ST.t=0;stSize();ST.scene.draw(ST.ctx,0,.016,ST.w,ST.h);stKick();
-  }else{ST.scene=null;if(ST.cv){ST.cv.remove();ST.cv=null}}
+    const P=window.G3PANO;
+    if(P&&!PANO.bad&&P.has(key))stPanoSync();
+    else{if(P&&PANO.on){P.apply("");PANO.on=""}st2dOn(th);if(!P&&!PANO.p)stPanoLoad().then(stPanoSync)}
+  }else{st2dOff();if(PANO.on&&window.G3PANO){G3PANO.apply("");PANO.on=""}}
   root.classList.toggle("scenic",!!(th&&th.scene));
   uikFont(ST.key);
   store.set("yd-site",ST.key);
@@ -7275,9 +7295,10 @@ function bgmPopOpen(){
   p.style.width=w+"px";p.style.left=Math.max(8,Math.min(innerWidth-w-8,r.right-w))+"px";p.style.top=(r.bottom+8)+"px";
   p.hidden=false;bgmPopPaint();bgmLoadOwned().then(bgmPopPaint);
 }
-document.addEventListener("visibilitychange",bgmRefresh);
+/* 이름으로 부름: 로그라이크가 나중에 bgmRefresh 를 바꿔 끼우므로, 처음 함수를 붙잡아 두면 항해 중에도 라운지 음악이 다시 켜졌다(2026-12-19) */
+document.addEventListener("visibilitychange",()=>bgmRefresh());
 for(const ev of ["pointerdown","keydown"])document.addEventListener(ev,()=>setTimeout(bgmRefresh,250),true);
-setInterval(bgmRefresh,4000);   // follows the sound switch and the theme
+setInterval(()=>bgmRefresh(),4000);   // follows the sound switch and the theme
 (function bgmInit(){
   const bar=document.querySelector(".soundbar");if(!bar)return;
   const b=document.createElement("button");b.id="bgmBtn";b.type="button";b.className="btn ghost small vbtn";b.setAttribute("aria-label","배경 음악");
@@ -9873,6 +9894,7 @@ render=function(){
 const rgBaseBgm=bgmRefresh;
 bgmRefresh=function(){
   rgLimit(RG.on);
+  try{stPanoSync()}catch(e){}
   if(RG.on){if(BG.timer)bgStop();rgMusicSync();rgSndUI();return}
   if(RGM.timer)rgmStop();rgBaseBgm();
 };
@@ -11022,7 +11044,7 @@ $("netErr").hidden=netReady();
 renderRooms();dirStart();
 // New-version notice: every few minutes, compare our version with the one now on the site.
 // (Reloading mid-game is safe: the page rejoins the table and keeps the scores.)
-const APP_VER="2026-12-16c";
+const APP_VER="2026-12-19a";
 // version.txt (a few bytes, written on every deploy) instead of downloading the whole page
 function checkVersion(){
   if(!/^https?:$/.test(location.protocol)||document.hidden)return;
