@@ -3498,7 +3498,7 @@ async function openProfile(uid){
     body.innerHTML=`<div class="pcard" style="${fa&&fb?`--pa:${fa};--pb:${fb}`:""}">
         <span class="pav" aria-hidden="true">${esc([...(d.name||"?")][0]||"?")}</span>
         <div class="pid"><b>${nickHTML(d.name,lk)}${lvHTML(lvOfUid(d.id))}${medalHTML(d.wins)}${adminTag(d.id)}</b><div class="ptitle">${titleHTML(lk)}</div><div class="lvbox" data-lvbox="${d.id}"></div>
-          <span class="pmeta2">@${esc(d.username)} · ${day(d.joined)} 가입${d.last_played?` · 마지막 판 ${day(d.last_played)}`:""}</span></div>
+          <span class="pmeta2">${d.username?"@"+esc(d.username)+" · ":""}${day(d.joined)} 가입${d.last_played?` · 마지막 판 ${day(d.last_played)}`:""}</span></div>
         <div class="pchips"><span><b>${d.wins}</b>승</span><span><b>${lose}</b>패</span><span><b>${rate===null?"-":rate+"%"}</b>승률</span><span><b>${best?best.score:"-"}</b>최고점</span>${mine&&pt?`<span class="pp"><b>${pt.balance}</b>P</span>`:""}</div>
       </div>
       <div class="ptabs" role="tablist">${tabs.map((t,k)=>`<button type="button" role="tab" data-ptab="${t[0]}" aria-selected="${k===0}">${t[1]}</button>`).join("")}</div>
@@ -3520,7 +3520,7 @@ async function openProfile(uid){
     const ps=$("profShop");if(ps)ps.onclick=()=>{$("prof").hidden=true;openShop()};
     wireVoicePane(body);if(mine){loadTitlePane(body);loadAttPane(body)}else frProfileBtn(body,d.id);
     achSection(d.id,mine).then(h=>{if(seq===profSeq){const a=body.querySelector('[data-pane="ach"]');if(a)a.innerHTML=h;const n=/업적 (\d+)/.exec(h);const t=body.querySelector('[data-ptab="ach"]');if(n&&t)t.textContent="업적 "+n[1]}});
-    if(!mine){const rb=document.createElement("button");rb.className="btn ghost small repb";rb.type="button";rb.textContent="이 사람 신고하기";rb.style.alignSelf="flex-start";rb.onclick=()=>openReport({uid:d.id,name:d.name+" (@"+d.username+")"});body.appendChild(rb);opsBlockBtn(body,d.id,d.name)}
+    if(!mine){const rb=document.createElement("button");rb.className="btn ghost small repb";rb.type="button";rb.textContent="이 사람 신고하기";rb.style.alignSelf="flex-start";rb.onclick=()=>openReport({uid:d.id,name:d.name+(d.username?" (@"+d.username+")":"")});body.appendChild(rb);opsBlockBtn(body,d.id,d.name)}
   }catch(e){if(seq===profSeq)body.innerHTML='<p class="note">프로필을 불러오지 못했어요. 잠시 후 다시 해 주세요.</p>'}
 }
 document.addEventListener("click",e=>{const b=e.target.closest("[data-prof]");if(b){e.preventDefault();openProfile(b.dataset.prof)}});
